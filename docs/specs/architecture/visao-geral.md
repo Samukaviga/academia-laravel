@@ -1,0 +1,47 @@
+# Arquitetura
+
+```yaml
+id: SPEC-ACAD-ARCH
+status: accepted
+```
+
+## Produto
+
+O professor cadastra exercícios, monta treinos prontos e atribui treinos aos alunos. O aluno abre o treino do dia, marca exercícios e conclui a sessão. A marca na interface é Academia FocusFit.
+
+## Papéis
+
+| `tipo_usuario` | Papel | Entrada após login |
+|----------------|-------|--------------------|
+| `1` | Professor | `GET /professor` |
+| `0` | Aluno | `GET /alunos` |
+
+`GET /` redireciona para o login se não houver sessão; com sessão, manda para a home do papel.
+
+Rotas de professor ficam no grupo de middleware `teste`, que só deixa passar `tipo_usuario = 1`. Qualquer outro autenticado volta para `/alunos`.
+
+## Camadas
+
+| Camada | Onde |
+|--------|------|
+| Rotas | `routes/web.php`, `routes/auth.php` |
+| Regra e dados da tela | `app/Http/Controllers/ProfessorController.php`, `AlunoController.php` |
+| Modelos | `app/Models` |
+| Páginas | `resources/js/pages` via Inertia |
+| Menu | `resources/js/components/layout/AppSidebar.tsx` |
+
+A página não chama a API por conta própria. O formulário Inertia posta na rota já definida na spec da tela.
+
+## Menu
+
+Professor: Início, Adicionar exercício, Treino pronto (agrupamentos A, B e C), Enviar e-mail.
+
+Aluno: Início e Treinos A, B e C. O treino D aparece no menu e na home só quando `treino_adicional` está ligado.
+
+## Arquivos
+
+GIF de exercício vai para o disco `public`, pasta `assets/gifs`. Imagem de e-mail vai para `assets/email`. A URL pública usa `storage/`.
+
+## Auth pronta do Laravel
+
+Login, cadastro, esqueci a senha, verificação de e-mail e perfil (`/profile`) vêm do starter. Não são fluxo de treino. A troca de senha do aluno logado é a rota `/alterarSenha`, spec própria.

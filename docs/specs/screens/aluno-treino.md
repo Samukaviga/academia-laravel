@@ -1,0 +1,45 @@
+# Treino do aluno
+
+```yaml
+id: SPEC-ACAD-SCREEN-ALUNO-TREINO
+status: accepted
+papel: aluno
+rotas:
+  - GET /aluno/{id}/treino/{tipo}
+  - PATCH /alunos/treino/{treino}/concluido
+  - GET /alunos/{id}/concluir/{tipo}
+  - GET /alunos/gif/{id_treino}
+pagina: Aluno/Treino
+gif: Aluno/Gif
+```
+
+## Propósito
+
+Executar um tipo de treino: ver exercícios, marcar "Feito", abrir o GIF e concluir a sessão.
+
+## Lista
+
+Cada item mostra rótulo (`A1`, `A2`, …), nome do exercício e série. Lista vazia: "Nenhum exercício neste treino."
+
+O checkbox "Feito" alterna `treino.concluido` e permanece na mesma tela.
+
+O nome do exercício abre o GIF: nome, observação e imagem. Sem imagem, a tela segue sem o GIF.
+
+## Concluir
+
+O botão **Concluir** grava um `treino_concluido` do tipo, do aluno logado, com a data e hora atuais, e zera `concluido` de todos os exercícios daquele tipo. Volta para `/alunos` com a mensagem "Treino {tipo} concluido com sucesso!".
+
+Se já existir conclusão daquele tipo naquele dia, não cria outra linha. Os marcadores "Feito" ainda assim são zerados.
+
+## Regras
+
+- `{id}` é o aluno logado. Outro id responde 403.
+- O patch de "Feito" só altera treino cujo `id_user` é o aluno logado.
+- O GIF só abre exercício desse aluno.
+
+## Aceite
+
+- [ ] Marcar e desmarcar "Feito" não sai da página
+- [ ] Concluir duas vezes no mesmo dia deixa um único histórico
+- [ ] Depois de concluir, os checkboxes daquele tipo começam desmarcados
+- [ ] Treino de outro aluno não abre
