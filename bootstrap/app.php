@@ -12,9 +12,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        
-        $middleware->group('teste', [CheckUser::class]);
+        $middleware->redirectUsersTo('/');
 
+        $middleware->web(append: [
+            \App\Http\Middleware\HandleInertiaRequests::class,
+        ]);
+
+        $middleware->group('teste', [CheckUser::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

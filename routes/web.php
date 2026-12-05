@@ -5,21 +5,18 @@ use App\Http\Controllers\ProfessorController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 Route::get('/', function () {
+    if (! Auth::check()) {
+        return redirect()->route('login');
+    }
 
-    if(Auth::check() && Auth::user()->tipo = 1) {
+    if ((int) Auth::user()->tipo_usuario === 1) {
         return redirect('/professor');
     }
 
-    if(Auth::check() && Auth::user()->tipo = 0) {
-        return redirect('/alunos');
-    }
-
-
-    return view('auth.login');
-
-
+    return redirect('/alunos');
 });
 /*
 Route::get('/dashboard', function () {
@@ -28,6 +25,8 @@ Route::get('/dashboard', function () {
 */
 
 Route::middleware('auth')->group(function () {
+    Route::get('/app', fn () => Inertia::render('Painel'))->name('painel');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -55,6 +54,8 @@ Route::middleware('auth')->group(function () {
 
     
     Route::get('/alunos/{id}/concluir/{tipo}', [AlunoController::class, 'concluirTreino'])->name('aluno.concluir');
+
+    Route::patch('/alunos/treino/{treino}/concluido', [AlunoController::class, 'alternarConcluido'])->name('aluno.treino.concluido');
 
 
 });

@@ -10,64 +10,77 @@ use App\Models\TreinoConcluido;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Mail;
-
-use function PHPUnit\Framework\isEmpty;
+use Inertia\Inertia;
 
 class ProfessorController extends Controller
 {
-
-    public function index()
+    public function index(Request $request)
     {
-
-        $mensagemSucesso = session('mensagem.sucesso');
-
         $alunos = User::where('tipo_usuario', 0)->orderByDesc('id')->paginate(10);
 
-
-        return view('professor.index')->with('alunos', $alunos)->with('mensagemSucesso', $mensagemSucesso)->with('paginate', $paginate = true);
+        return Inertia::render('Professor/Index', [
+            'alunos' => $this->paginaAlunos($alunos),
+            'filtro' => (string) $request->input('nome', ''),
+        ]);
     }
 
     public function dadosAluno(int $id)
     {
-        $aluno = User::find($id);
-
+        $aluno = User::findOrFail($id);
 
         Carbon::setLocale('pt_BR');
 
+        $treinosConcluidos = TreinoConcluido::where('user_id', $id)->get()->map(fn (TreinoConcluido $item) => [
+            'id' => $item->id,
+            'tipo' => $item->tipo,
+            'data' => Carbon::parse($item->data)->translatedFormat('d \d\e F, Y'),
+            'hora' => Carbon::parse($item->data)->format('H:i'),
+        ]);
 
-        $treinosConcluidos = TreinoConcluido::where("user_id", $id)->get();
-
-
-        $aluno->data_nascimento = date_format(Carbon::parse($aluno->data_nascimento), 'd/m/Y');
-        $aluno->data_inicio = date_format(Carbon::parse($aluno->data_inicio), 'd/m/Y');
-        $aluno->data_troca = date_format(Carbon::parse($aluno->data_troca), 'd/m/Y');
-
-
-        return view('professor.dadosAluno')->with('aluno', $aluno)->with('treinosConcluidos', $treinosConcluidos);
+        return Inertia::render('Professor/DadosAluno', [
+            'aluno' => [
+                'id' => $aluno->id,
+                'name' => $aluno->name,
+                'data_nascimento' => $this->dataExibicao($aluno->data_nascimento),
+                'data_inicio' => $this->dataExibicao($aluno->data_inicio),
+                'data_troca' => $this->dataExibicao($aluno->data_troca),
+                'saude_medicamento' => $aluno->saude_medicamento,
+                'objetivo' => $aluno->objetivo,
+                'treino_adicional' => (bool) $aluno->treino_adicional,
+            ],
+            'treinosConcluidos' => $treinosConcluidos,
+        ]);
     }
 
-    public function treinoAluno(int $id, string $tipo)
+    public function treinoAluno(Request $request, int $id, string $tipo)
     {
-        $mensagemSucesso = session('mensagem.sucesso');
+        $treinos = Treino::with('exercicio')
+            ->where('id_user', $id)
+            ->where('tipo', $tipo)
+            ->get()
+            ->values()
+            ->map(fn (Treino $treino, int $index) => [
+                'id' => $treino->id,
+                'rotulo' => $treino->tipo.($index + 1),
+                'nome' => $treino->exercicio?->nome,
+                'serie' => $treino->serie,
+            ]);
 
-        $treinos = Treino::where('id_user', $id)->where('tipo', $tipo)->get();
-
-
-        return view('professor.treinoAluno')->with('tipo', $tipo)
-            ->with('id', $id)
-            ->with('mensagemSucesso', $mensagemSucesso)
-            ->with('treinos', $treinos);
+        return Inertia::render('Professor/TreinoAluno', [
+            'tipo' => $tipo,
+            'alunoId' => $id,
+            'treinos' => $treinos,
+            'exercicios' => $this->exerciciosFiltrados($request),
+        ]);
     }
 
     public function inserindoTreinoALuno(Request $request)
     {
-        $validated = $request->validate([
+        $request->validate([
             'agrupamento' => 'required',
             'exercicio' => 'required',
             'serie' => 'required',
         ]);
-
 
         $treino = Treino::create([
             'serie' => $request->serie,
@@ -75,47 +88,42 @@ class ProfessorController extends Controller
             'id_exercicio' => $request->exercicio,
             'id_user' => $request->id,
             'obs' => $request->obs,
-            'concluido' => false
+            'concluido' => false,
         ]);
 
         $nomeExercicio = $treino->exercicio->nome;
 
-        return to_route('treinoAluno', ['id' => $request->id, 'tipo' => $request->tipo])->with('mensagem.sucesso', "Treino de $nomeExercicio adicionado");
+        return to_route('treinoAluno', ['id' => $request->id, 'tipo' => $request->tipo])
+            ->with('mensagem.sucesso', "Treino de $nomeExercicio adicionado");
     }
 
-    public function deletarTreino(int $id_exercicio, Request $request)
+    public function deletarTreino(int $id_treino, Request $request)
     {
+        Treino::destroy($id_treino);
 
-        Treino::destroy($id_exercicio);
-
-        return to_route('treinoAluno', ['id' => $request->id, 'tipo' => $request->tipo])->with('mensagemSucesso', "Treino excluido com sucesso!");
+        return to_route('treinoAluno', ['id' => $request->id, 'tipo' => $request->tipo])
+            ->with('mensagemSucesso', 'Treino excluido com sucesso!');
     }
 
     public function adicionarExercicio()
     {
-
-        $mensagemSucesso = session('mensagem.sucesso');
-
-        return view('professor.adicionarExercicio')->with('mensagemSucesso', $mensagemSucesso);
+        return Inertia::render('Professor/Exercicio');
     }
 
     public function adicionarExercicioPost(Request $request)
     {
-
-        $validated = $request->validate([
+        $request->validate([
             'agrupamento' => 'required',
             'nome' => 'required',
             'imagem' => 'required',
         ]);
 
-        $coverPath = $request->hasFile('imagem') ? $request->file('imagem')->store('assets/gifs', 'public') : $coverPath = null; //armazena em um lugar permanente. O Laravel cria uma pasta com o nome 'series_cover' e retorna o caminho salvo e salva em public (config/filesystems)
+        $coverPath = $request->hasFile('imagem') ? $request->file('imagem')->store('assets/gifs', 'public') : null;
 
-        $request->coverPath = $coverPath;
-
-        $exercicio = Exercicio::create([
+        Exercicio::create([
             'agrupamento' => $request->agrupamento,
             'nome' => $request->nome,
-            'imagem' => $request->coverPath,
+            'imagem' => $coverPath,
         ]);
 
         return redirect('/professor/exercicio')->with('mensagem.sucesso', "Exercicio $request->nome adicionado");
@@ -123,206 +131,251 @@ class ProfessorController extends Controller
 
     public function agrupamentos(Request $request)
     {
-        $mensagemSucesso = session('mensagem.sucesso');
-
-        return view('professor.agrupamentos')->with('mensagemSucesso', $mensagemSucesso)->with('tipo', $request->tipo);
-
+        return Inertia::render('Professor/Agrupamentos', [
+            'tipo' => $request->tipo,
+        ]);
     }
 
-    public function editarAgrupamento(Request $request) 
+    public function editarAgrupamento(Request $request)
     {
-        $mensagemSucesso = session('mensagem.sucesso');
+        $agrupamentos = Agrupamento::with('exercicio')
+            ->where('tipo', $request->tipo)
+            ->where('nivel', $request->nivel)
+            ->get()
+            ->values()
+            ->map(fn (Agrupamento $item, int $index) => [
+                'id' => $item->id,
+                'rotulo' => $item->tipo.($index + 1),
+                'nome' => $item->exercicio?->nome,
+                'serie' => $item->serie,
+            ]);
 
-        $agrupamento = Agrupamento::where(['tipo' => $request->tipo])->where(['nivel' => $request->nivel])->get();
-
-        return view('professor.editarAgrupamento')->with('mensagemSucesso', $mensagemSucesso)
-                                                            ->with('tipo', $request->tipo)
-                                                                ->with('nivel', $request->nivel)
-                                                                    ->with('agrupamentos', $agrupamento);
+        return Inertia::render('Professor/EditarAgrupamento', [
+            'tipo' => $request->tipo,
+            'nivel' => (string) $request->nivel,
+            'agrupamentos' => $agrupamentos,
+            'exercicios' => $this->exerciciosFiltrados($request),
+        ]);
     }
 
     public function adicionarAgrupamentoPost(Request $request)
     {
-    
-
-        $validated = $request->validate([
+        $request->validate([
             'agrupamento' => 'required',
             'exercicio' => 'required',
             'serie' => 'required',
         ]);
 
-
-        $agrupamento = Agrupamento::create([
+        Agrupamento::create([
             'serie' => $request->serie,
             'tipo' => $request->tipo,
-            'nivel' => $request->nivel,      
-            'id_exercicio' => $request->exercicio,      
-            'agrupamento' => $request->agrupamento,
+            'nivel' => $request->nivel,
+            'id_exercicio' => $request->exercicio,
             'obs' => $request->obs,
         ]);
 
+        return redirect("/professor/agrupamento/$request->tipo/editar/$request->nivel")
+            ->with('mensagem.sucesso', 'Treino adicionado');
+    }
 
-        return redirect("/professor/agrupamento/$request->tipo/editar/$request->nivel")->with('mensagem.sucesso', "Treino adicionado");
-    }   
-
-    public function deletarAgrupamento(Request $request) 
+    public function deletarAgrupamento(Request $request)
     {
-
         Agrupamento::destroy($request->id);
 
-        return redirect("/professor/agrupamento/$request->agrupamento/editar/$request->nivel")->with('mensagemSucesso', "Agrupamento excluido com sucesso!");
+        return redirect("/professor/agrupamento/$request->agrupamento/editar/$request->nivel")
+            ->with('mensagemSucesso', 'Agrupamento excluido com sucesso!');
     }
 
     public function adicionarAgrupamentoAoTreinoAluno(Request $request)
     {
-        //id_aluno
-
-        //  dd(empty($agrupamentos['itens']));
-
         $agrupamentos = Agrupamento::where(['nivel' => $request->nivel])->where(['tipo' => $request->tipo])->get();
 
-
         if ($agrupamentos->isEmpty()) {
-
             return back()->withErrors(['mensagem.erro' => 'Nenhum treino adicionado a esse agrupamento']);
-        
-        } else {
-            
-            Treino::where(['id_user' => $request->id_aluno])->delete();
+        }
 
-        foreach ($agrupamentos as $agrupamento) { 
+        Treino::where(['id_user' => $request->id_aluno])->delete();
 
-             Treino::create([
+        foreach ($agrupamentos as $agrupamento) {
+            Treino::create([
                 'serie' => $agrupamento->serie,
                 'tipo' => $agrupamento->tipo,
                 'id_exercicio' => $agrupamento->id_exercicio,
                 'id_user' => $request->id_aluno,
                 'obs' => $agrupamento->obs,
-                'concluido' => false
+                'concluido' => false,
             ]);
         }
 
-        return to_route('treinoAluno', ['id' => $request->id_aluno, 'tipo' => $agrupamento->tipo])->with('mensagem.sucesso', "Agrupamento adicionado ao Treino com sucesso!");
-
-
-        }
-
-        
-       
+        return to_route('treinoAluno', ['id' => $request->id_aluno, 'tipo' => $agrupamento->tipo])
+            ->with('mensagem.sucesso', 'Agrupamento adicionado ao Treino com sucesso!');
     }
 
-    public function gif(int $treino_id)
+    public function gif(int $id_treino)
     {
+        $treino = Treino::with('exercicio')->findOrFail($id_treino);
+        $imagem = $treino->exercicio?->imagem;
 
-        $treino = Treino::find($treino_id);
-
-        $mensagemSucesso = session('mensagem.sucesso');
-
-        return view('professor.gif')->with('treino', $treino)->with('mensagemSucesso', $mensagemSucesso);
+        return Inertia::render('Aluno/Gif', [
+            'treino' => [
+                'nome' => $treino->exercicio?->nome ?? 'Exercício',
+                'serie' => $treino->serie,
+                'obs' => $treino->obs,
+                'imagem' => $imagem ? asset('storage/'.$imagem) : null,
+            ],
+            'editarHref' => '/professor/aluno/editarDadosExercicio/'.$treino->id,
+            'voltarHref' => '/professor/'.$treino->id_user.'/aluno/treino/'.$treino->tipo,
+            'voltarLabel' => 'Treino '.$treino->tipo,
+        ]);
     }
 
     public function editarDadosExercicio(int $id_treino)
     {
-        $treino = Treino::find($id_treino);
+        $treino = Treino::with('exercicio')->findOrFail($id_treino);
 
-        $mensagemSucesso = session('mensagem.sucesso');
-
-        return view('professor.editarDadosExercicio')->with('treino', $treino)->with('mensagemSucesso', $mensagemSucesso);
+        return Inertia::render('Professor/EditarExercicio', [
+            'treino' => [
+                'id' => $treino->id,
+                'nome' => $treino->exercicio?->nome,
+                'serie' => $treino->serie ?? '',
+                'obs' => $treino->obs ?? '',
+            ],
+        ]);
     }
 
     public function editarDadosExercicioPost(Request $request)
     {
-
-        $treino = Treino::find($request->id_treino);
-        $treino->fill($request->all());
+        $treino = Treino::findOrFail($request->id_treino);
+        $treino->serie = $request->serie;
+        $treino->obs = $request->obs;
         $treino->save();
 
         return to_route('gif', ['id_treino' => $treino->id])
-            ->with('mensagem.sucesso', "Treino atualizado com sucesso");
+            ->with('mensagem.sucesso', 'Treino atualizado com sucesso');
     }
 
     public function editarAluno(int $id)
     {
-        $aluno = User::find($id);
+        $aluno = User::findOrFail($id);
 
-        return view('professor.editarAluno')->with('aluno', $aluno);
+        return Inertia::render('Professor/EditarAluno', [
+            'aluno' => [
+                'id' => $aluno->id,
+                'name' => $aluno->name,
+                'data_inicio' => $this->dataInput($aluno->data_inicio),
+                'data_troca' => $this->dataInput($aluno->data_troca),
+            ],
+        ]);
     }
 
     public function editarAlunoPost(Request $request)
     {
-        $user = User::find($request->id_aluno);
-        $user->fill($request->all());
+        $user = User::findOrFail($request->id_aluno);
+        $user->data_inicio = $request->data_inicio ?: null;
+        $user->data_troca = $request->data_troca ?: null;
         $user->save();
 
-        return to_route('professor')
-            ->with('mensagem.sucesso', "Dados do aluno atualizado com sucesso");
+        return to_route('professor')->with('mensagem.sucesso', 'Dados do aluno atualizado com sucesso');
     }
 
     public function pesquisar(User $alunos, Request $request)
     {
-
-        $mensagemSucesso = session('mensagem.sucesso');
-
         $aluno = $alunos::where('name', 'LIKE', "%{$request->nome}%")->where('tipo_usuario', 0)->get();
 
-        return view('professor.index')->with('alunos', $aluno)
-            ->with('paginate', $paginate = false)
-            ->with('mensagemSucesso', $mensagemSucesso);
+        return Inertia::render('Professor/Index', [
+            'alunos' => $this->paginaAlunos($aluno),
+            'filtro' => (string) $request->input('nome', ''),
+        ]);
     }
 
     public function excluirAluno(Request $request)
-    {   
-    
+    {
         User::destroy($request->id);
 
-        $alunos = User::where('tipo_usuario', 0)->orderByDesc('id')->paginate(10);
-
-        return view('professor.index')->with('alunos', $alunos)->with('mensagemSucesso', "Aluno excluido com sucesso")->with('paginate', $paginate = true);
-    
+        return to_route('professor')->with('mensagem.sucesso', 'Aluno excluido com sucesso');
     }
 
     public function enviarEmailPost(Request $request)
-    {   
+    {
+        $coverPath = $request->hasFile('imagem') ? $request->file('imagem')->store('assets/email', 'public') : null;
 
-        $coverPath = $request->hasFile('imagem') ? $request->file('imagem')->store('assets/email', 'public') : $coverPath = null;
-        
-        /*
-        $imageData = file_get_contents($image->getRealPath());  // Lê os dados da imagem
-        $base64Image = base64_encode($imageData); 
-        */
-        
-        /*
         $nome = 'João Silva';
-        $url = 'https://example.com';
 
-        Mail::to('samuelgomes2021@gmail.com')->send(new EnviarEmailTeste($nome, $request->mensagem, $coverPath));
-
-        return 'E-mail enviado com sucesso!'; 
-        */
-
-        
-        $nome = 'João Silva';
-        $url = 'https://example.com';
-
-       return new EnviarEmailTeste($nome, $request->mensagem, $coverPath);
-        
+        return new EnviarEmailTeste($nome, $request->mensagem, $coverPath);
     }
 
-    public function enviarEmail(){
-
-        $mensagemSucesso = session('mensagem.sucesso');
-
-        return view('emails.index')->with('mensagemSucesso', $mensagemSucesso);
-
+    public function enviarEmail()
+    {
+        return Inertia::render('Professor/EnviarEmail');
     }
 
     public function treinoAdicional(Request $request)
     {
-       
         $user = User::find($request->id);
         $user->treino_adicional = true;
         $user->save();
 
         return back();
+    }
+
+    private function exerciciosFiltrados(Request $request): array
+    {
+        $agrupamento = (string) $request->query('agrupamento', '');
+
+        if ($agrupamento === '') {
+            return [];
+        }
+
+        return Exercicio::query()
+            ->where('agrupamento', 'like', '%'.$agrupamento.'%')
+            ->orderBy('nome')
+            ->get(['id', 'nome'])
+            ->map(fn (Exercicio $item) => [
+                'id' => $item->id,
+                'nome' => $item->nome,
+            ])
+            ->all();
+    }
+
+    private function paginaAlunos($alunos): array
+    {
+        $map = fn (User $aluno) => [
+            'id' => $aluno->id,
+            'name' => $aluno->name,
+        ];
+
+        if ($alunos instanceof \Illuminate\Contracts\Pagination\Paginator) {
+            return [
+                'data' => collect($alunos->items())->map($map)->values(),
+                'links' => $alunos->linkCollection()->map(fn ($link) => [
+                    'url' => $link['url'],
+                    'label' => trim(html_entity_decode(strip_tags((string) $link['label']))),
+                    'active' => (bool) $link['active'],
+                ])->values(),
+            ];
+        }
+
+        return [
+            'data' => collect($alunos)->map($map)->values(),
+            'links' => [],
+        ];
+    }
+
+    private function dataExibicao(mixed $valor): string
+    {
+        if ($valor === null || $valor === '') {
+            return '—';
+        }
+
+        return Carbon::parse($valor)->format('d/m/Y');
+    }
+
+    private function dataInput(mixed $valor): string
+    {
+        if ($valor === null || $valor === '') {
+            return '';
+        }
+
+        return Carbon::parse($valor)->format('Y-m-d');
     }
 }

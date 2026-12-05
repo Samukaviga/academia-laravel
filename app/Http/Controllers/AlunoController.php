@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Inertia\Inertia;
 
 class AlunoController extends Controller
 {
@@ -16,27 +17,61 @@ class AlunoController extends Controller
 
     public function index()
     {
-   
         Carbon::setLocale('pt_BR');
 
-        $treinosConcluidos = TreinoConcluido::where("user_id", Auth::user()->id)->get();
+        $user = Auth::user();
 
-        $mensagemSucesso = session('mensagem.sucesso');
+        $treinosConcluidos = TreinoConcluido::where('user_id', $user->id)->get()->map(fn (TreinoConcluido $item) => [
+            'id' => $item->id,
+            'tipo' => $item->tipo,
+            'data' => Carbon::parse($item->data)->translatedFormat('d \d\e F, Y'),
+            'hora' => Carbon::parse($item->data)->format('H:i'),
+        ]);
 
-        return view('alunos.index')->with('mensagemSucesso', $mensagemSucesso)->with('treinosConcluidos', $treinosConcluidos);
-
+        return Inertia::render('Aluno/Index', [
+            'aluno' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'data_nascimento' => $this->dataExibicao($user->data_nascimento),
+                'data_inicio' => $this->dataExibicao($user->data_inicio),
+                'data_troca' => $this->dataExibicao($user->data_troca),
+                'saude_medicamento' => $user->saude_medicamento,
+                'objetivo' => $user->objetivo,
+                'treino_adicional' => (bool) $user->treino_adicional,
+            ],
+            'treinosConcluidos' => $treinosConcluidos,
+        ]);
     }
 
     public function treino(Request $request)
     {
+        $treinos = Treino::with('exercicio')
+            ->where('id_user', $request->id)
+            ->where('tipo', $request->tipo)
+            ->get()
+            ->values()
+            ->map(fn (Treino $treino, int $index) => [
+                'id' => $treino->id,
+                'rotulo' => $treino->tipo.($index + 1),
+                'nome' => $treino->exercicio?->nome,
+                'serie' => $treino->serie,
+                'concluido' => (bool) $treino->concluido,
+            ]);
 
-        $treinos = Treino::where('id_user', $request->id)->where('tipo', $request->tipo)->get();
+        return Inertia::render('Aluno/Treino', [
+            'tipo' => $request->tipo,
+            'treinos' => $treinos,
+        ]);
+    }
 
-        $mensagemSucesso = session('mensagem.sucesso');
+    public function alternarConcluido(Treino $treino)
+    {
+        abort_unless((int) $treino->id_user === (int) Auth::id(), 403);
 
-        return view('alunos.treino')->with('tipo', $request->tipo)
-                                            ->with('treinos', $treinos)
-                                                ->with('mensagemSucesso', $mensagemSucesso);
+        $treino->concluido = $treino->concluido ? 0 : 1;
+        $treino->save();
+
+        return back();
     }
 
     public function concluirTreino(Request $request)
@@ -72,28 +107,44 @@ class AlunoController extends Controller
 
     public function gif(Request $request)
     {
+        $treino = Treino::with('exercicio')->findOrFail($request->id_treino);
+        $imagem = $treino->exercicio?->imagem;
 
-        $treino = Treino::find($request->id_treino);
-
-        return view('alunos.gif')->with('treino', $treino);
+        return Inertia::render('Aluno/Gif', [
+            'treino' => [
+                'nome' => $treino->exercicio?->nome ?? 'Exercício',
+                'obs' => $treino->obs,
+                'imagem' => $imagem ? asset('storage/'.$imagem) : null,
+            ],
+        ]);
     }
 
     public function edit(Request $request)
     {
-        $aluno = User::find($request->id);
+        $aluno = User::findOrFail($request->id);
 
-        $mensagemSucesso = session('mensagem.sucesso');
-
-        return view('alunos.edit')->with('aluno', $aluno)
-            ->with('mensagemSucesso', $mensagemSucesso);
+        return Inertia::render('Aluno/Edit', [
+            'aluno' => [
+                'id' => $aluno->id,
+                'name' => $aluno->name,
+                'saude_medicamento' => $aluno->saude_medicamento ?? '',
+                'objetivo' => $aluno->objetivo ?? '',
+                'data_nascimento' => $this->dataInput($aluno->data_nascimento),
+            ],
+        ]);
     }
 
     public function atualizandoDadosAluno(Request $request)
     {
 
 
-        $user = User::find($request->id);
-        $user->fill($request->all());
+        $user = User::findOrFail($request->id);
+
+        if ($request->input('data_nascimento') === '') {
+            $request->merge(['data_nascimento' => null]);
+        }
+
+        $user->fill($request->only(['name', 'saude_medicamento', 'objetivo', 'data_nascimento']));
         $user->save();
 
         return to_route('aluno.editar', ['id' => $user->id])
@@ -102,9 +153,7 @@ class AlunoController extends Controller
 
     public function alterarSenha()
     {
-        $mensagemSucesso = session('mensagem.sucesso');
-
-        return view('alunos.alterarSenha')->with('mensagemSucesso', $mensagemSucesso);
+        return Inertia::render('Auth/AlterarSenha');
     }
 
     public function alterarSenhaPost(Request $request) 
@@ -135,6 +184,24 @@ class AlunoController extends Controller
         $user->password = Hash::make($request->input('new_password'));
         $user->save();
 
-        return back()->with('mensagemSucesso', 'Senha alterada com sucesso!');
+        return back()->with('mensagem.sucesso', 'Senha alterada com sucesso!');
+    }
+
+    private function dataExibicao(mixed $valor): string
+    {
+        if (! $valor) {
+            return '—';
+        }
+
+        return Carbon::parse($valor)->format('d/m/Y');
+    }
+
+    private function dataInput(mixed $valor): string
+    {
+        if (! $valor) {
+            return '';
+        }
+
+        return Carbon::parse($valor)->format('Y-m-d');
     }
 }

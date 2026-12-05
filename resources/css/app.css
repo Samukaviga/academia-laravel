@@ -1,3 +1,79 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    :root {
+        --background: 210 20% 98%;
+        --foreground: 220 25% 12%;
+
+        --card: 0 0% 100%;
+        --card-foreground: 220 25% 12%;
+
+        --popover: 0 0% 100%;
+        --popover-foreground: 220 25% 12%;
+
+        --primary: 85 78% 40%;
+        --primary-foreground: 0 0% 100%;
+        --primary-hover: 85 78% 35%;
+
+        --secondary: 78 45% 30%;
+        --secondary-foreground: 0 0% 100%;
+
+        --muted: 220 14% 96%;
+        --muted-foreground: 220 10% 46%;
+
+        --accent: 85 65% 92%;
+        --accent-foreground: 78 45% 25%;
+
+        --destructive: 0 72% 51%;
+        --destructive-foreground: 0 0% 100%;
+
+        --success: 142 76% 36%;
+        --success-foreground: 0 0% 100%;
+
+        --border: 220 13% 91%;
+        --input: 220 13% 91%;
+        --ring: 85 78% 40%;
+
+        --radius: 0.625rem;
+
+        --sidebar-background: 220 25% 14%;
+        --sidebar-foreground: 220 10% 85%;
+        --sidebar-primary: 85 78% 45%;
+        --sidebar-primary-foreground: 0 0% 100%;
+        --sidebar-accent: 220 20% 20%;
+        --sidebar-accent-foreground: 220 10% 90%;
+        --sidebar-border: 220 20% 22%;
+        --sidebar-ring: 85 78% 45%;
+        --sidebar-muted: 220 15% 35%;
+
+        --shadow-sm: 0 1px 2px 0 hsl(220 25% 12% / 0.05);
+        --shadow-md: 0 4px 6px -1px hsl(220 25% 12% / 0.07), 0 2px 4px -2px hsl(220 25% 12% / 0.05);
+        --shadow-lg: 0 10px 15px -3px hsl(220 25% 12% / 0.08), 0 4px 6px -4px hsl(220 25% 12% / 0.05);
+        --shadow-xl: 0 20px 25px -5px hsl(220 25% 12% / 0.1), 0 8px 10px -6px hsl(220 25% 12% / 0.05);
+    }
+
+    * {
+        @apply border-border;
+    }
+
+    body {
+        @apply bg-background text-foreground antialiased;
+    }
+}
+
+@layer components {
+    .sidebar-item-active {
+        @apply relative;
+        background: linear-gradient(90deg, hsl(var(--sidebar-primary) / 0.2), transparent);
+    }
+
+    .sidebar-item-active::before {
+        content: '';
+        @apply absolute left-0 top-0 h-full w-1 rounded-r-full;
+        background: hsl(var(--sidebar-primary));
+    }
+}
