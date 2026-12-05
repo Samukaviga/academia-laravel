@@ -8,9 +8,10 @@ import {
     ListChecks,
     Mail,
     Layers,
+    X,
     type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useSidebar } from '@/contexts/SidebarContext';
 import { cn } from '@/lib/utils';
@@ -115,9 +116,11 @@ function NavAnchor({
     active: boolean;
     compact: boolean;
 }) {
+    const { setMobileOpen } = useSidebar();
     const link = (
         <Link
             href={href}
+            onClick={() => setMobileOpen(false)}
             className={cn(
                 'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200',
                 active
@@ -228,48 +231,85 @@ function NavGroup({ item, path, compact }: { item: NavGroupItem; path: string; c
 }
 
 export function AppSidebar() {
-    const { collapsed, setCollapsed } = useSidebar();
+    const { collapsed, setCollapsed, isMobile, mobileOpen, setMobileOpen } = useSidebar();
     const { auth } = usePage<SharedProps>().props;
     const path = currentPath(usePage().url);
     const user = auth.user;
     const items = user ? menuFor(user) : [];
     const homeHref = user?.tipo_usuario === 1 ? '/professor' : '/alunos';
     const roleLabel = user?.tipo_usuario === 1 ? 'Professor' : 'Aluno';
+    const compact = !isMobile && collapsed;
+    const drawerOpen = !isMobile || mobileOpen;
+    const closeRef = useRef<HTMLButtonElement>(null);
+
+    useEffect(() => {
+        if (!isMobile || !mobileOpen) {
+            return;
+        }
+
+        closeRef.current?.focus();
+
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                setMobileOpen(false);
+            }
+        };
+
+        window.addEventListener('keydown', onKey);
+
+        return () => window.removeEventListener('keydown', onKey);
+    }, [isMobile, mobileOpen, setMobileOpen]);
 
     return (
+        <>
+            {isMobile && mobileOpen ? (
+                <button
+                    type="button"
+                    aria-label="Fechar menu"
+                    className="fixed inset-0 z-40 bg-foreground/40"
+                    onClick={() => setMobileOpen(false)}
+                />
+            ) : null}
         <aside
+            id="app-sidebar"
+            inert={isMobile && !mobileOpen ? true : undefined}
+            aria-hidden={isMobile && !mobileOpen}
             className={cn(
-                'fixed left-0 top-0 z-40 flex h-screen flex-col bg-sidebar transition-all duration-300',
-                collapsed ? 'w-[72px]' : 'w-[260px]',
+                'fixed left-0 top-0 z-50 flex h-screen w-[260px] flex-col bg-sidebar transition-transform duration-300',
+                !isMobile && 'z-40 transition-all',
+                compact && 'w-[72px]',
+                drawerOpen ? 'translate-x-0' : '-translate-x-full',
+                isMobile && mobileOpen && 'shadow-2xl',
             )}
         >
             <div
                 className={cn(
                     'flex h-16 items-center border-b border-sidebar-border px-4',
-                    collapsed ? 'justify-center' : 'justify-between',
+                    compact ? 'justify-center' : 'justify-between',
                 )}
             >
-                <Link href={homeHref} className="flex min-w-0 items-center">
+                <Link href={homeHref} onClick={() => setMobileOpen(false)} className="flex min-w-0 items-center">
                     <img
                         src="/logo/logo-academia.jpg"
                         alt="Academia"
-                        className={cn('object-contain', collapsed ? 'h-10 w-10 rounded-md' : 'h-10 w-auto max-w-[150px]')}
+                        className={cn('object-contain', compact ? 'h-10 w-10 rounded-md' : 'h-10 w-auto max-w-[150px]')}
                     />
                 </Link>
-                {!collapsed && (
+                {!compact && (
                     <button
+                        ref={closeRef}
                         type="button"
-                        onClick={() => setCollapsed(true)}
-                        aria-label="Recolher menu"
+                        onClick={() => (isMobile ? setMobileOpen(false) : setCollapsed(true))}
+                        aria-label={isMobile ? 'Fechar menu' : 'Recolher menu'}
                         className="rounded-lg p-2 text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
                     >
-                        <ChevronLeft className="h-5 w-5" />
+                        {isMobile ? <X className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
                     </button>
                 )}
             </div>
 
             <nav className="flex-1 overflow-y-auto p-3">
-                {!collapsed && (
+                {!compact && (
                     <p className="px-3 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-wider text-sidebar-muted">
                         {roleLabel}
                     </p>
@@ -283,17 +323,17 @@ export function AppSidebar() {
                                     label={item.label}
                                     icon={item.icon}
                                     active={isActive(path, item.href, item.exact)}
-                                    compact={collapsed}
+                                    compact={compact}
                                 />
                             ) : (
-                                <NavGroup item={item} path={path} compact={collapsed} />
+                                <NavGroup item={item} path={path} compact={compact} />
                             )}
                         </li>
                     ))}
                 </ul>
             </nav>
 
-            {collapsed ? (
+            {compact ? (
                 <div className="border-t border-sidebar-border p-3">
                     <button
                         type="button"
@@ -318,5 +358,6 @@ export function AppSidebar() {
                 </div>
             )}
         </aside>
+        </>
     );
 }

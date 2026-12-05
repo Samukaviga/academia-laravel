@@ -78,7 +78,7 @@ export default function Index({ alunos, filtro }: Props) {
                     </div>
                 </form>
 
-                <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+                <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
                     <table className="w-full text-left text-sm">
                         <thead className="border-b border-border bg-muted/50 text-muted-foreground">
                             <tr>

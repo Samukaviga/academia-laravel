@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
 
 function Shell({ children }: { children: ReactNode }) {
-    const { collapsed } = useSidebar();
+    const { collapsed, isMobile } = useSidebar();
     const { flash } = usePage<SharedProps>().props;
     const mensagem = typeof flash.mensagemSucesso === 'string' ? flash.mensagemSucesso : null;
 
@@ -19,10 +19,10 @@ function Shell({ children }: { children: ReactNode }) {
             <main
                 className={cn(
                     'min-h-screen pt-16 transition-all duration-300',
-                    collapsed ? 'pl-[72px]' : 'pl-[260px]',
+                    isMobile ? 'pl-0' : collapsed ? 'pl-[72px]' : 'pl-[260px]',
                 )}
             >
-                <div className="p-6">
+                <div className="p-4 md:p-6">
                     {mensagem ? (
                         <div className="mb-4 rounded-lg border border-success/30 bg-success/10 px-4 py-3 text-sm text-foreground">
                             {mensagem}

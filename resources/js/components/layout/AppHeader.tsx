@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { KeyRound, LogOut } from 'lucide-react';
+import { KeyRound, LogOut, Menu } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,7 +25,7 @@ function initials(name: string): string {
 }
 
 export function AppHeader() {
-    const { collapsed } = useSidebar();
+    const { collapsed, isMobile, mobileOpen, setMobileOpen } = useSidebar();
     const { auth } = usePage<SharedProps>().props;
     const user = auth.user;
     const [loggingOut, setLoggingOut] = useState(false);
@@ -38,10 +38,23 @@ export function AppHeader() {
     return (
         <header
             className={cn(
-                'fixed right-0 top-0 z-30 flex h-16 items-center justify-end border-b border-border bg-background/95 px-6 backdrop-blur transition-all duration-300',
-                collapsed ? 'left-[72px]' : 'left-[260px]',
+                'fixed right-0 top-0 z-30 flex h-16 items-center border-b border-border bg-background/95 backdrop-blur transition-all duration-300',
+                isMobile ? 'left-0 justify-between px-3' : 'justify-end px-6',
+                !isMobile && (collapsed ? 'left-[72px]' : 'left-[260px]'),
             )}
         >
+            {isMobile ? (
+                <button
+                    type="button"
+                    onClick={() => setMobileOpen(true)}
+                    aria-label="Abrir menu"
+                    aria-controls="app-sidebar"
+                    aria-expanded={mobileOpen}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-accent"
+                >
+                    <Menu className="h-5 w-5" />
+                </button>
+            ) : null}
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button
