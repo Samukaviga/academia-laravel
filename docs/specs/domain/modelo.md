@@ -16,7 +16,7 @@ Aluno e professor são a mesma tabela.
 | `id_professor` | Professor responsável, quando preenchido |
 | `objetivo` | Texto livre do aluno |
 | `data_nascimento` | Aluno edita |
-| `data_inicio`, `data_troca` | Professor edita |
+| `data_inicio`, `data_troca` | Professor edita. `data_troca` é o dia em que o treino deve ser trocado. Vazia, hoje ou anterior: precisa trocar. Posterior a hoje: em dia. O dia segue o fuso da aplicação |
 | `saude_medicamento` | Aluno edita. Vazio na tela vira "Sem problemas de saúde" |
 | `treino_adicional` | `0` ou `1`. Liga o treino D |
 | `ativo` | `1` aluno em atividade, `0` inativo. Padrão `1`. Vale para o aluno; o professor não usa essa flag na lista |

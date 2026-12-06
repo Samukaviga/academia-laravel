@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { BadgeCheck, BadgeX, Filter, Search, X } from 'lucide-react';
+import { BadgeCheck, BadgeX, CalendarClock, CircleCheck, Filter, Search, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { AlunosContadores, type ContadoresAlunos } from '@/components/professor/AlunosContadores';
@@ -15,6 +15,8 @@ type AlunoItem = {
     id: number;
     name: string;
     ativo: boolean;
+    data_troca: string;
+    precisa_trocar: boolean;
 };
 
 type LinkPagina = {
@@ -36,6 +38,7 @@ type Props = {
     };
     filtro: string;
     situacao: string;
+    troca: string;
     contadores: ContadoresAlunos;
 };
 
@@ -65,6 +68,24 @@ function corAvatar(nome: string): string {
     return coresAvatar[codigo % coresAvatar.length];
 }
 
+function StatusTroca({ precisaTrocar }: { precisaTrocar: boolean }) {
+    if (precisaTrocar) {
+        return (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300">
+                <CalendarClock className="h-3.5 w-3.5" />
+                Precisa trocar
+            </span>
+        );
+    }
+
+    return (
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-success/20 bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
+            <CircleCheck className="h-3.5 w-3.5" />
+            Em dia
+        </span>
+    );
+}
+
 function Situacao({ ativo }: { ativo: boolean }) {
     if (ativo) {
         return (
@@ -84,9 +105,9 @@ function Situacao({ ativo }: { ativo: boolean }) {
 }
 
 const BUSCA_MS = 400;
-const PROPS_LISTA = ['alunos', 'filtro', 'situacao'] as const;
+const PROPS_LISTA = ['alunos', 'filtro', 'situacao', 'troca'] as const;
 
-function parametrosBusca(nome: string, situacao: string): Record<string, string> {
+function parametrosBusca(nome: string, situacao: string, troca: string): Record<string, string> {
     const params: Record<string, string> = {};
     const nomeLimpo = nome.trim();
 
@@ -96,22 +117,26 @@ function parametrosBusca(nome: string, situacao: string): Record<string, string>
     if (situacao === 'ativos' || situacao === 'inativos') {
         params.situacao = situacao;
     }
+    if (troca === 'precisa' || troca === 'em_dia') {
+        params.troca = troca;
+    }
 
     return params;
 }
 
-export default function Index({ alunos, filtro, situacao, contadores }: Props) {
+export default function Index({ alunos, filtro, situacao, troca, contadores }: Props) {
     const [nome, setNome] = useState(filtro ?? '');
     const [buscando, setBuscando] = useState(false);
     const [acao, setAcao] = useState<AcaoAluno | null>(null);
     const buscaId = useRef(0);
     const situacaoAtual = situacao === 'ativos' || situacao === 'inativos' ? situacao : '';
-    const filtrado = (filtro ?? '').trim() !== '' || situacaoAtual !== '';
+    const trocaAtual = troca === 'precisa' || troca === 'em_dia' ? troca : '';
+    const filtrado = (filtro ?? '').trim() !== '' || situacaoAtual !== '' || trocaAtual !== '';
 
-    const consultar = useCallback((proximoNome: string, proximaSituacao: string) => {
+    const consultar = useCallback((proximoNome: string, proximaSituacao: string, proximaTroca: string) => {
         const id = ++buscaId.current;
         router.cancelAll({ async: true, sync: false, prefetch: false });
-        router.get('/professor', parametrosBusca(proximoNome, proximaSituacao), {
+        router.get('/professor', parametrosBusca(proximoNome, proximaSituacao, proximaTroca), {
             only: [...PROPS_LISTA],
             preserveState: true,
             preserveScroll: true,
@@ -140,14 +165,14 @@ export default function Index({ alunos, filtro, situacao, contadores }: Props) {
             return;
         }
 
-        const timer = window.setTimeout(() => consultar(nome, situacaoAtual), BUSCA_MS);
+        const timer = window.setTimeout(() => consultar(nome, situacaoAtual, trocaAtual), BUSCA_MS);
 
         return () => window.clearTimeout(timer);
-    }, [nome, filtro, situacaoAtual, consultar]);
+    }, [nome, filtro, situacaoAtual, trocaAtual, consultar]);
 
     const pesquisar = (event: FormEvent) => {
         event.preventDefault();
-        consultar(nome, situacaoAtual);
+        consultar(nome, situacaoAtual, trocaAtual);
     };
 
     const confirmarAcao = () => {
@@ -206,7 +231,7 @@ export default function Index({ alunos, filtro, situacao, contadores }: Props) {
                             </Button>
                         ) : null}
                     </div>
-                    <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         <div className="min-w-0 sm:col-span-2">
                             <Label htmlFor="nome" className="text-xs font-medium text-muted-foreground">
                                 Nome
@@ -230,11 +255,26 @@ export default function Index({ alunos, filtro, situacao, contadores }: Props) {
                                 id="situacao"
                                 value={situacaoAtual || 'todos'}
                                 className="mt-1.5"
-                                onChange={(event) => consultar(nome, event.target.value === 'todos' ? '' : event.target.value)}
+                                onChange={(event) => consultar(nome, event.target.value === 'todos' ? '' : event.target.value, trocaAtual)}
                             >
                                 <option value="todos">Todos</option>
                                 <option value="ativos">Ativos</option>
                                 <option value="inativos">Inativos</option>
+                            </Select>
+                        </div>
+                        <div className="min-w-0">
+                            <Label htmlFor="troca" className="text-xs font-medium text-muted-foreground">
+                                Status
+                            </Label>
+                            <Select
+                                id="troca"
+                                value={trocaAtual || 'todos'}
+                                className="mt-1.5"
+                                onChange={(event) => consultar(nome, situacaoAtual, event.target.value === 'todos' ? '' : event.target.value)}
+                            >
+                                <option value="todos">Todos</option>
+                                <option value="precisa">Precisa trocar</option>
+                                <option value="em_dia">Em dia</option>
                             </Select>
                         </div>
                     </div>
@@ -261,9 +301,13 @@ export default function Index({ alunos, filtro, situacao, contadores }: Props) {
                                                 <div className="min-w-0">
                                                     <p className="truncate font-medium text-foreground">{aluno.name}</p>
                                                     <p className="text-xs text-muted-foreground">ID {aluno.id}</p>
+                                                    <p className="text-xs text-muted-foreground">Troca {aluno.data_troca}</p>
                                                 </div>
                                             </div>
-                                            <Situacao ativo={aluno.ativo} />
+                                            <div className="flex shrink-0 flex-col items-end gap-1">
+                                                <Situacao ativo={aluno.ativo} />
+                                                <StatusTroca precisaTrocar={aluno.precisa_trocar} />
+                                            </div>
                                         </div>
                                         <div className="grid grid-cols-2 gap-2">
                                             <Button asChild size="sm" variant="outline" className="w-full">
@@ -289,6 +333,8 @@ export default function Index({ alunos, filtro, situacao, contadores }: Props) {
                                         <tr>
                                             <th className="px-4 py-3 font-medium">Aluno</th>
                                             <th className="px-4 py-3 font-medium">Situação</th>
+                                            <th className="px-4 py-3 font-medium">Data de troca</th>
+                                            <th className="px-4 py-3 font-medium">Status</th>
                                             <th className="px-4 py-3 font-medium">Ações</th>
                                         </tr>
                                     </thead>
@@ -313,6 +359,10 @@ export default function Index({ alunos, filtro, situacao, contadores }: Props) {
                                                 </td>
                                                 <td className="px-4 py-3">
                                                     <Situacao ativo={aluno.ativo} />
+                                                </td>
+                                                <td className="whitespace-nowrap px-4 py-3 text-foreground">{aluno.data_troca}</td>
+                                                <td className="px-4 py-3">
+                                                    <StatusTroca precisaTrocar={aluno.precisa_trocar} />
                                                 </td>
                                                 <td className="px-4 py-3">
                                                     <div className="flex gap-2">

@@ -19,13 +19,15 @@ class ProfessorController extends Controller
     {
         $nome = trim((string) $request->input('nome', ''));
         $situacao = $this->situacaoFiltro($request);
+        $troca = $this->trocaFiltro($request);
 
-        $alunos = $this->consultaAlunos($nome, $situacao)->paginate(10)->withQueryString();
+        $alunos = $this->consultaAlunos($nome, $situacao, $troca)->paginate(10)->withQueryString();
 
         return Inertia::render('Professor/Index', [
             'alunos' => $this->paginaAlunos($alunos),
             'filtro' => $nome,
             'situacao' => $situacao,
+            'troca' => $troca,
             'contadores' => $this->contadoresAlunos(),
         ]);
     }
@@ -348,10 +350,12 @@ class ProfessorController extends Controller
     {
         $nome = trim((string) $request->input('nome', ''));
         $situacao = $this->situacaoFiltro($request);
+        $troca = $this->trocaFiltro($request);
 
         return to_route('professor', array_filter([
             'nome' => $nome,
             'situacao' => $situacao,
+            'troca' => $troca,
         ], fn (string $valor) => $valor !== ''));
     }
 
@@ -515,7 +519,14 @@ class ProfessorController extends Controller
         return in_array($situacao, ['ativos', 'inativos'], true) ? $situacao : '';
     }
 
-    private function consultaAlunos(string $nome, string $situacao)
+    private function trocaFiltro(Request $request): string
+    {
+        $troca = (string) $request->input('troca', '');
+
+        return in_array($troca, ['precisa', 'em_dia'], true) ? $troca : '';
+    }
+
+    private function consultaAlunos(string $nome, string $situacao, string $troca = '')
     {
         $consulta = User::query()->where('tipo_usuario', 0)->orderByDesc('id');
 
@@ -528,6 +539,16 @@ class ProfessorController extends Controller
             $consulta->where('ativo', true);
         } elseif ($situacao === 'inativos') {
             $consulta->where('ativo', false);
+        }
+
+        $hoje = Carbon::today()->toDateString();
+
+        if ($troca === 'precisa') {
+            $consulta->where(function ($filtro) use ($hoje) {
+                $filtro->whereNull('data_troca')->orWhereDate('data_troca', '<=', $hoje);
+            });
+        } elseif ($troca === 'em_dia') {
+            $consulta->whereDate('data_troca', '>', $hoje);
         }
 
         return $consulta;
@@ -552,6 +573,8 @@ class ProfessorController extends Controller
             'id' => $aluno->id,
             'name' => $aluno->name,
             'ativo' => (bool) $aluno->ativo,
+            'data_troca' => $this->dataExibicao($aluno->data_troca),
+            'precisa_trocar' => $this->precisaTrocar($aluno->data_troca),
         ];
 
         if ($alunos instanceof \Illuminate\Contracts\Pagination\Paginator) {
@@ -569,6 +592,15 @@ class ProfessorController extends Controller
             'data' => collect($alunos)->map($map)->values(),
             'links' => [],
         ];
+    }
+
+    private function precisaTrocar(mixed $valor): bool
+    {
+        if ($valor === null || $valor === '') {
+            return true;
+        }
+
+        return Carbon::parse($valor)->startOfDay()->lte(Carbon::today());
     }
 
     private function dataExibicao(mixed $valor): string

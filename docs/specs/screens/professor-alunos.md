@@ -14,17 +14,19 @@ pagina: Professor/Index
 
 ## Propósito
 
-Ver os alunos da academia, filtrar por nome, abrir a ficha ou inativar um aluno.
+Ver os alunos da academia, filtrar por nome, situação e status da troca, abrir a ficha ou inativar um aluno.
 
 ## Lista
 
-Só usuários com `tipo_usuario = 0`, ativos e inativos, do mais recente para o mais antigo, 10 por página. Cada linha tem o nome, a situação (`ativo`), um link para a ficha e a ação da situação.
+Só usuários com `tipo_usuario = 0`, ativos e inativos, do mais recente para o mais antigo, 10 por página. Cada linha tem o nome, a data de troca (`users.data_troca`, `d/m/Y` ou —), a situação (`ativo`), o status da troca, um link para a ficha e a ação da situação.
+
+**Precisa trocar** quando `data_troca` está vazia, é hoje ou é anterior. **Em dia** quando `data_troca` é posterior a hoje. O servidor calcula o status; a página só exibe.
 
 **Ativo** é `users.ativo = 1`. **Inativo** é `users.ativo = 0`. Quem já existia na migração entra como ativo.
 
 ## Filtro
 
-`GET /professor` aceita `nome` e `situacao`.
+`GET /professor` aceita `nome`, `situacao` e `troca`.
 
 | `situacao` | Lista |
 |------------|--------|
@@ -32,7 +34,13 @@ Só usuários com `tipo_usuario = 0`, ativos e inativos, do mais recente para o 
 | `ativos` | Só `ativo = 1` |
 | `inativos` | Só `ativo = 0` |
 
-`nome` casa com `LIKE`. A digitação dispara a busca sozinha. Trocar a situação também. A busca é parcial e assíncrona: só a lista é trocada, a página não recarrega. Não há botão Filtrar. **Limpar** volta para `GET /professor` sem query. A paginação conserva `nome` e `situacao` e também troca só a lista.
+| `troca` | Lista |
+|---------|--------|
+| vazio ou `todos` | Precisa trocar e em dia |
+| `precisa` | `data_troca` vazia, hoje ou anterior |
+| `em_dia` | `data_troca` posterior a hoje |
+
+`nome` casa com `LIKE`. A digitação dispara a busca sozinha. Trocar a situação ou o status também. A busca é parcial e assíncrona: só a lista é trocada, a página não recarrega. Não há botão Filtrar. **Limpar** volta para `GET /professor` sem query. A paginação conserva `nome`, `situacao` e `troca` e também troca só a lista.
 
 `POST /professor/pesquisar` redireciona para esse `GET`, com os mesmos parâmetros.
 
@@ -52,12 +60,13 @@ Acima do filtro, três números de todos os alunos, sem aplicar nome nem situaç
 
 ## Layout
 
-Ordem: cabeçalho, contadores, filtro, lista. No celular os contadores ficam um por linha, o filtro empilha nome e situação e a lista vira cartão. A partir da largura `md`, a lista é tabela. Na paginação do celular ficam a página atual, Anterior e Próxima.
+Ordem: cabeçalho, contadores, filtro, lista. No celular os contadores ficam um por linha, o filtro empilha nome, situação e status e a lista vira cartão. A partir da largura `md`, a lista é tabela. Na paginação do celular ficam a página atual, Anterior e Próxima.
 
 ## Aceite
 
 - [ ] Professor não aparece na lista
 - [x] Filtro de nome e de situação encontra a lista certa, a paginação conserva a query e a busca dispara sem o botão Filtrar
+- [x] Status da troca segue `data_troca` e o filtro `troca` restringe a lista
 - [x] Inativar grava `ativo = 0`, o aluno continua na lista e os treinos permanecem
 - [ ] Aluno autenticado recebe "Acesso negado." e vai para `/alunos`
 - [x] Total, ativos e inativos seguem a coluna `ativo` e não mudam ao filtrar o nome
