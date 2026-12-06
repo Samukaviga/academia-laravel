@@ -1,14 +1,18 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import type { FormEvent, ReactNode } from 'react';
+import { ImageIcon, Layers, Plus } from 'lucide-react';
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { FormExercicio } from '@/components/treino/FormExercicio';
-import { ListaExercicios, type ExercicioTreinoItem } from '@/components/treino/ListaExercicios';
 import type { ExercicioOpcao } from '@/components/professor/CamposExercicio';
-import { niveis } from '@/constants/agrupamentos';
+import { FormExercicio } from '@/components/treino/FormExercicio';
+import type { ExercicioTreinoItem } from '@/components/treino/ListaExercicios';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
+import { niveis } from '@/constants/agrupamentos';
 import AppLayout from '@/Layouts/AppLayout';
+import { cn } from '@/lib/utils';
 
 type Props = {
     tipo: string;
@@ -17,8 +21,84 @@ type Props = {
     exercicios: ExercicioOpcao[];
 };
 
+function rotuloQuantidade(total: number): string {
+    return total === 1 ? '1 exercício' : `${total} exercícios`;
+}
+
+function Dialogo({
+    aberto,
+    titulo,
+    onFechar,
+    children,
+    estreito = false,
+}: {
+    aberto: boolean;
+    titulo: string;
+    onFechar: () => void;
+    children: ReactNode;
+    estreito?: boolean;
+}) {
+    const tituloId = useId();
+    const painel = useRef<HTMLDivElement>(null);
+    const fechar = useRef(onFechar);
+    fechar.current = onFechar;
+
+    useEffect(() => {
+        if (!aberto) {
+            return;
+        }
+
+        painel.current?.focus();
+        const anterior = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        const tecla = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                fechar.current();
+            }
+        };
+
+        document.addEventListener('keydown', tecla);
+
+        return () => {
+            document.body.style.overflow = anterior;
+            document.removeEventListener('keydown', tecla);
+        };
+    }, [aberto]);
+
+    if (!aberto) {
+        return null;
+    }
+
+    return createPortal(
+        <div className="fixed inset-0 z-[70] flex items-end justify-center p-3 sm:items-center sm:p-4">
+            <button type="button" className="absolute inset-0 bg-foreground/40" aria-label="Fechar" onClick={onFechar} />
+            <div
+                ref={painel}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={tituloId}
+                tabIndex={-1}
+                className={cn(
+                    'relative z-[71] max-h-[calc(100dvh-1.5rem)] w-full overflow-y-auto rounded-xl border border-border bg-card p-4 shadow-lg outline-none sm:p-6',
+                    estreito ? 'max-w-md' : 'max-w-2xl',
+                )}
+            >
+                <h2 id={tituloId} className="text-lg font-semibold text-foreground">
+                    {titulo}
+                </h2>
+                <div className="mt-4">{children}</div>
+            </div>
+        </div>,
+        document.body,
+    );
+}
+
 export default function TreinoAluno({ tipo, alunoId, treinos, exercicios }: Props) {
     const erros = usePage().props.errors as Record<string, string>;
+    const [formularioAberto, setFormularioAberto] = useState(false);
+    const [prontoAberto, setProntoAberto] = useState(false);
+    const [pendente, setPendente] = useState<ExercicioTreinoItem | null>(null);
     const form = useForm({
         agrupamento: '',
         exercicio: '',
@@ -35,40 +115,149 @@ export default function TreinoAluno({ tipo, alunoId, treinos, exercicios }: Prop
         event.preventDefault();
         form.post(`/professor/${alunoId}/aluno/treino/${tipo}`, {
             preserveScroll: true,
-            onSuccess: () => form.reset(),
+            onSuccess: () => {
+                form.reset();
+                setFormularioAberto(false);
+            },
         });
     };
+
+    const fecharFormulario = useCallback(() => {
+        setFormularioAberto(false);
+        form.reset();
+        form.clearErrors();
+    }, [form]);
+
+    useEffect(() => {
+        if (form.errors.agrupamento || form.errors.exercicio || form.errors.serie) {
+            setFormularioAberto(true);
+        }
+    }, [form.errors.agrupamento, form.errors.exercicio, form.errors.serie]);
 
     const aplicarPronto = (event: FormEvent) => {
         event.preventDefault();
-        pronto.post('/professor/agrupamento/treino');
+        pronto.post('/professor/agrupamento/treino', {
+            preserveScroll: true,
+            onSuccess: () => {
+                pronto.reset('nivel');
+                setProntoAberto(false);
+            },
+        });
     };
 
-    const excluir = (id: number) => {
-        router.delete(`/professor/${id}/aluno/treino`, {
+    const fecharPronto = useCallback(() => {
+        setProntoAberto(false);
+        pronto.reset('nivel');
+        pronto.clearErrors();
+    }, [pronto]);
+
+    const erroPronto = erros['mensagem.erro'];
+
+    useEffect(() => {
+        if (erroPronto) {
+            setProntoAberto(true);
+        }
+    }, [erroPronto]);
+
+    const confirmarExclusao = () => {
+        if (!pendente) {
+            return;
+        }
+
+        router.delete(`/professor/${pendente.id}/aluno/treino`, {
             data: { id: alunoId, tipo },
             preserveScroll: true,
         });
+        setPendente(null);
     };
+
+    const fecharExclusao = useCallback(() => setPendente(null), []);
+    const nivelSelecionado = niveis.find((nivel) => nivel.value === pronto.data.nivel)?.label;
 
     return (
         <>
             <Head title={`Treino ${tipo}`} />
-            <div className="mx-auto max-w-3xl space-y-8">
-                <PageHeader backHref={`/professor/${alunoId}/aluno`} backLabel="Voltar" title={`Treino ${tipo}`} />
+            <div className="space-y-6">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                        <PageHeader
+                            backHref={`/professor/${alunoId}/aluno`}
+                            backLabel="Ficha do aluno"
+                            title={`Treino ${tipo}`}
+                            description="Inclua exercícios, abra o GIF ou aplique um modelo pronto deste tipo."
+                            titleClassName="text-xl font-bold sm:text-2xl"
+                        />
+                    </div>
+                    <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
+                        <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => setProntoAberto(true)}>
+                            <Layers className="h-4 w-4" />
+                            Treino pronto
+                        </Button>
+                        <Button type="button" className="w-full sm:w-auto" onClick={() => setFormularioAberto(true)}>
+                            <Plus className="h-4 w-4" />
+                            Adicionar exercício
+                        </Button>
+                    </div>
+                </div>
 
                 {erros['mensagem.erro'] ? (
-                    <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{erros['mensagem.erro']}</p>
+                    <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                        {erros['mensagem.erro']}
+                    </p>
                 ) : null}
 
-                <ListaExercicios
-                    itens={treinos}
-                    vazio="Nenhum exercício neste treino."
-                    href={(treino) => `/professor/aluno/gif/${treino.id}`}
-                    onExcluir={excluir}
-                />
+                <section className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+                        <header className="flex items-center gap-3 border-b border-border bg-muted/50 px-4 py-3">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+                                {tipo}
+                            </div>
+                            <div className="min-w-0">
+                                <h2 className="font-semibold text-foreground">Exercícios</h2>
+                                <p className="text-xs text-muted-foreground">{rotuloQuantidade(treinos.length)}</p>
+                            </div>
+                        </header>
 
+                        {treinos.length === 0 ? (
+                            <p className="px-4 py-8 text-center text-sm text-muted-foreground">Nenhum exercício neste treino.</p>
+                        ) : (
+                            <ul className="divide-y divide-border">
+                                {treinos.map((item) => (
+                                    <li key={item.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <span className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 px-2 text-xs font-semibold text-primary">
+                                                {item.rotulo}
+                                            </span>
+                                            <div className="min-w-0">
+                                                <p className="break-words font-medium text-foreground">{item.nome || 'Exercício'}</p>
+                                                {item.serie ? <p className="break-words text-xs text-muted-foreground">{item.serie}</p> : null}
+                                            </div>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
+                                            <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
+                                                <Link href={`/professor/aluno/gif/${item.id}`}>
+                                                    <ImageIcon className="h-4 w-4" />
+                                                    GIF
+                                                </Link>
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                variant="destructive"
+                                                size="sm"
+                                                className="w-full sm:w-auto"
+                                                onClick={() => setPendente(item)}
+                                            >
+                                                Excluir
+                                            </Button>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+            </div>
+            <Dialogo aberto={formularioAberto} titulo="Adicionar exercício" onFechar={fecharFormulario}>
                 <FormExercicio
+                    embutido
                     agrupamento={form.data.agrupamento}
                     exercicio={form.data.exercicio}
                     serie={form.data.serie}
@@ -83,14 +272,23 @@ export default function TreinoAluno({ tipo, alunoId, treinos, exercicios }: Prop
                     onSerie={(valor) => form.setData('serie', valor)}
                     onObs={(valor) => form.setData('obs', valor)}
                     onSubmit={adicionar}
+                    onCancelar={fecharFormulario}
                 />
-
-                <form onSubmit={aplicarPronto} className="space-y-4 rounded-xl border border-border bg-card p-6 shadow-sm">
-                    <h2 className="text-lg font-semibold text-foreground">Treino pronto — {tipo}</h2>
+            </Dialogo>
+            <Dialogo aberto={prontoAberto} titulo="Treino pronto" estreito onFechar={fecharPronto}>
+                <form onSubmit={aplicarPronto} className="space-y-4">
+                    <p className="text-sm text-muted-foreground">Aplica um modelo pronto no treino {tipo}.</p>
                     <div>
-                        <Label htmlFor="nivel">Treino</Label>
-                        <Select id="nivel" value={pronto.data.nivel} onChange={(event) => pronto.setData('nivel', event.target.value)}>
-                            <option value="">Treino</option>
+                        <Label htmlFor="nivel" className="text-xs font-medium text-muted-foreground">
+                            Nível
+                        </Label>
+                        <Select
+                            id="nivel"
+                            value={pronto.data.nivel}
+                            className="mt-1.5"
+                            onChange={(event) => pronto.setData('nivel', event.target.value)}
+                        >
+                            <option value="">Selecione</option>
                             {niveis.map((nivel) => (
                                 <option key={nivel.value} value={nivel.value}>
                                     {nivel.label}
@@ -98,16 +296,29 @@ export default function TreinoAluno({ tipo, alunoId, treinos, exercicios }: Prop
                             ))}
                         </Select>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <Button type="submit" disabled={pronto.processing}>
-                            Adicionar
-                        </Button>
-                        <Button asChild variant="outline">
+                    {erros['mensagem.erro'] ? <p className="text-sm text-destructive">{erros['mensagem.erro']}</p> : null}
+                    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                        <Button asChild variant="outline" className="w-full sm:w-auto">
                             <Link href="/professor/agrupamentos">Editar agrupamentos</Link>
+                        </Button>
+                        <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={fecharPronto}>
+                            Cancelar
+                        </Button>
+                        <Button type="submit" className="w-full sm:w-auto" disabled={pronto.processing || pronto.data.nivel === ''}>
+                            {nivelSelecionado ? `Aplicar ${nivelSelecionado}` : 'Aplicar modelo'}
                         </Button>
                     </div>
                 </form>
-            </div>
+            </Dialogo>
+            <ConfirmDialog
+                aberto={pendente !== null}
+                titulo="Excluir exercício"
+                descricao={`Excluir ${pendente?.nome || 'este exercício'} do treino ${tipo}?`}
+                rotuloConfirmar="Excluir"
+                destrutivo
+                onConfirmar={confirmarExclusao}
+                onFechar={fecharExclusao}
+            />
         </>
     );
 }
