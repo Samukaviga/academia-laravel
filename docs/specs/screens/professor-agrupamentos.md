@@ -29,7 +29,7 @@ Manter os modelos A, B e C em três níveis: Iniciante (`1`), Intermediario (`2`
 
 Mostra as linhas daquele `tipo` + `nivel`: rótulo, nome do exercício e série.
 
-Incluir exige agrupamento, exercício e série. Observação é opcional. A linha nova guarda `tipo` e `nivel` da página. Sucesso: "Treino adicionado".
+Incluir exige agrupamento, exercício ativo do catálogo e série. Observação é opcional. A linha nova guarda `tipo` e `nivel` da página. Sucesso: "Treino adicionado".
 
 Excluir remove só aquela linha do modelo. Não mexe nos treinos já copiados para alunos. Sucesso: "Agrupamento excluido com sucesso!".
 

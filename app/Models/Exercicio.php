@@ -14,8 +14,16 @@ class Exercicio extends Model
     protected $fillable = [
         'agrupamento',
         'nome',
-        'imagem' 
+        'imagem',
+        'ativo',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'ativo' => 'boolean',
+        ];
+    }
 
     public function treinos()
     {

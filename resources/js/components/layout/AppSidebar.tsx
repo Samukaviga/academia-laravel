@@ -57,7 +57,7 @@ function menuFor(user: AuthUser): NavItem[] {
     if (user.tipo_usuario === 1) {
         return [
             { kind: 'link', label: 'Alunos', href: '/professor', icon: LayoutGrid, exact: true },
-            { kind: 'link', label: 'Adicionar exercício', href: '/professor/exercicio', icon: Dumbbell, exact: true },
+            { kind: 'link', label: 'Exercícios', href: '/professor/exercicio', icon: Dumbbell, exact: true },
             { kind: 'link', label: 'Agrupamentos', href: '/professor/agrupamentos', icon: Layers, exact: true },
             { kind: 'link', label: 'Enviar e-mail', href: '/enviarEmail', icon: Mail, exact: true },
         ];

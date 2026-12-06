@@ -32,10 +32,11 @@ Catálogo global, não pertence a um aluno.
 | `nome` | Nome exibido |
 | `agrupamento` | Grupo muscular |
 | `imagem` | Caminho do GIF no disco `public` |
+| `ativo` | `1` no select de inclusão, `0` desativado. Padrão `1` |
 
 Grupos no cadastro de exercício: Abdômen, Antebraço, Biceps, Costas, Triceps, Panturrilha, Peito, Ombro, Glúteo, Posterior Coxa, Quadriceps.
 
-No formulário de incluir exercício no treino, a lista é a mesma sem Antebraço.
+No formulário de incluir exercício no treino, a lista é a mesma sem Antebraço e sem os desativados. Desativar não apaga o exercício nem tira ele dos treinos já montados.
 
 ## Treino do aluno (`treino`)
 

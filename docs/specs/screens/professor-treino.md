@@ -30,7 +30,7 @@ Rótulo, nome e série. A query `?agrupamento=` filtra o catálogo usado no form
 | Campo | Regra |
 |-------|--------|
 | Agrupamento | Obrigatório. Filtra o catálogo |
-| Exercício | Obrigatório. `id` do catálogo |
+| Exercício | Obrigatório. `id` do catálogo com `ativo = 1` |
 | Série | Obrigatória |
 | Observação | Opcional |
 

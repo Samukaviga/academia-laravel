@@ -90,8 +90,14 @@ Route::middleware(['teste'])->group(function () {
         Route::post('/professor/aluno/reativar/{id}', [ProfessorController::class, 'reativarAluno']);
 
         Route::get('/professor/exercicio', [ProfessorController::class, 'adicionarExercicio']);
-    
+
         Route::post('/professor/exercicio/adicionar', [ProfessorController::class, 'adicionarExercicioPost']);
+
+        Route::post('/professor/exercicio/{id}', [ProfessorController::class, 'atualizarExercicio']);
+
+        Route::delete('/professor/exercicio/{id}', [ProfessorController::class, 'desativarExercicio']);
+
+        Route::post('/professor/exercicio/{id}/reativar', [ProfessorController::class, 'reativarExercicio']);
     
         Route::get('/professor/agrupamentos', [ProfessorController::class, 'agrupamentos']);
 

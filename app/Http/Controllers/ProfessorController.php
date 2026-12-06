@@ -10,6 +10,7 @@ use App\Models\TreinoConcluido;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class ProfessorController extends Controller
@@ -110,28 +111,72 @@ class ProfessorController extends Controller
             ->with('mensagemSucesso', 'Treino excluido com sucesso!');
     }
 
-    public function adicionarExercicio()
+    public function adicionarExercicio(Request $request)
     {
-        return Inertia::render('Professor/Exercicio');
+        $nome = trim((string) $request->input('nome', ''));
+        $agrupamento = $this->agrupamentoFiltro($request);
+        $situacao = $this->situacaoFiltro($request);
+
+        $exercicios = $this->consultaExercicios($nome, $agrupamento, $situacao)
+            ->paginate(10)
+            ->withQueryString();
+
+        return Inertia::render('Professor/Exercicio', [
+            'exercicios' => $this->paginaExercicios($exercicios),
+            'filtro' => $nome,
+            'agrupamento' => $agrupamento,
+            'situacao' => $situacao,
+            'contadores' => $this->contadoresExercicios(),
+        ]);
     }
 
     public function adicionarExercicioPost(Request $request)
     {
-        $request->validate([
-            'agrupamento' => 'required',
-            'nome' => 'required',
-            'imagem' => 'required',
-        ]);
-
-        $coverPath = $request->hasFile('imagem') ? $request->file('imagem')->store('assets/gifs', 'public') : null;
+        $this->validarCatalogo($request, true);
 
         Exercicio::create([
             'agrupamento' => $request->agrupamento,
             'nome' => $request->nome,
-            'imagem' => $coverPath,
+            'imagem' => $request->file('imagem')->store('assets/gifs', 'public'),
+            'ativo' => true,
         ]);
 
-        return redirect('/professor/exercicio')->with('mensagem.sucesso', "Exercicio $request->nome adicionado");
+        return back()->with('mensagem.sucesso', "Exercicio $request->nome adicionado");
+    }
+
+    public function atualizarExercicio(Request $request, int $id)
+    {
+        $exercicio = Exercicio::findOrFail($id);
+        $this->validarCatalogo($request, false);
+
+        $exercicio->agrupamento = $request->agrupamento;
+        $exercicio->nome = $request->nome;
+
+        if ($request->hasFile('imagem')) {
+            $exercicio->imagem = $request->file('imagem')->store('assets/gifs', 'public');
+        }
+
+        $exercicio->save();
+
+        return back()->with('mensagem.sucesso', "Exercício $exercicio->nome atualizado");
+    }
+
+    public function desativarExercicio(int $id)
+    {
+        $exercicio = Exercicio::findOrFail($id);
+        $exercicio->ativo = false;
+        $exercicio->save();
+
+        return back()->with('mensagem.sucesso', 'Exercício desativado com sucesso');
+    }
+
+    public function reativarExercicio(int $id)
+    {
+        $exercicio = Exercicio::findOrFail($id);
+        $exercicio->ativo = true;
+        $exercicio->save();
+
+        return back()->with('mensagem.sucesso', 'Exercício reativado com sucesso');
     }
 
     public function agrupamentos()
@@ -360,6 +405,7 @@ class ProfessorController extends Controller
         }
 
         return Exercicio::query()
+            ->where('ativo', true)
             ->where('agrupamento', 'like', '%'.$agrupamento.'%')
             ->orderBy('nome')
             ->get(['id', 'nome'])
@@ -368,6 +414,98 @@ class ProfessorController extends Controller
                 'nome' => $item->nome,
             ])
             ->all();
+    }
+
+    private function gruposCadastro(): array
+    {
+        return [
+            'Abdomen',
+            'Antebraço',
+            'Biceps',
+            'Costas',
+            'Triceps',
+            'Panturrilha',
+            'Peito',
+            'Ombro',
+            'Glúteo',
+            'Posterior Coxa',
+            'Quadriceps',
+        ];
+    }
+
+    private function validarCatalogo(Request $request, bool $imagemObrigatoria): void
+    {
+        $request->validate([
+            'agrupamento' => ['required', Rule::in($this->gruposCadastro())],
+            'nome' => ['required', 'string', 'max:50'],
+            'imagem' => $imagemObrigatoria
+                ? ['required', 'file', 'mimes:gif']
+                : ['nullable', 'file', 'mimes:gif'],
+        ], [
+            'imagem.required' => 'O arquivo precisa ser um GIF.',
+            'imagem.mimes' => 'O arquivo precisa ser um GIF.',
+        ]);
+    }
+
+    private function agrupamentoFiltro(Request $request): string
+    {
+        $agrupamento = (string) $request->input('agrupamento', '');
+
+        return in_array($agrupamento, $this->gruposCadastro(), true) ? $agrupamento : '';
+    }
+
+    private function consultaExercicios(string $nome, string $agrupamento, string $situacao)
+    {
+        $consulta = Exercicio::query()->orderBy('nome')->orderBy('id');
+
+        if ($nome !== '') {
+            $termo = addcslashes($nome, '%_\\');
+            $consulta->where('nome', 'like', '%'.$termo.'%');
+        }
+
+        if ($agrupamento !== '') {
+            $consulta->where('agrupamento', $agrupamento);
+        }
+
+        if ($situacao === 'ativos') {
+            $consulta->where('ativo', true);
+        } elseif ($situacao === 'inativos') {
+            $consulta->where('ativo', false);
+        }
+
+        return $consulta;
+    }
+
+    private function contadoresExercicios(): array
+    {
+        $total = Exercicio::query()->count();
+        $ativos = Exercicio::query()->where('ativo', true)->count();
+
+        return [
+            'total' => $total,
+            'ativos' => $ativos,
+            'inativos' => $total - $ativos,
+        ];
+    }
+
+    private function paginaExercicios($exercicios): array
+    {
+        $map = fn (Exercicio $item) => [
+            'id' => $item->id,
+            'nome' => $item->nome ?? '',
+            'agrupamento' => $item->agrupamento ?? '',
+            'ativo' => (bool) $item->ativo,
+            'imagem' => $item->imagem ? asset('storage/'.$item->imagem) : null,
+        ];
+
+        return [
+            'data' => collect($exercicios->items())->map($map)->values(),
+            'links' => $exercicios->linkCollection()->map(fn ($link) => [
+                'url' => $link['url'],
+                'label' => trim(html_entity_decode(strip_tags((string) $link['label']))),
+                'active' => (bool) $link['active'],
+            ])->values(),
+        ];
     }
 
     private function situacaoFiltro(Request $request): string
