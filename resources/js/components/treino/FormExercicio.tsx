@@ -15,11 +15,13 @@ type Props = {
     erroExercicio?: string;
     erroSerie?: string;
     processing: boolean;
+    embutido?: boolean;
     onAgrupamento: (valor: string) => void;
     onExercicio: (valor: string) => void;
     onSerie: (valor: string) => void;
     onObs: (valor: string) => void;
     onSubmit: (event: FormEvent) => void;
+    onCancelar?: () => void;
 };
 
 export function FormExercicio({
@@ -32,16 +34,18 @@ export function FormExercicio({
     erroExercicio,
     erroSerie,
     processing,
+    embutido = false,
     onAgrupamento,
     onExercicio,
     onSerie,
     onObs,
     onSubmit,
+    onCancelar,
 }: Props) {
     return (
-        <form onSubmit={onSubmit} className="space-y-4 rounded-xl border border-border bg-card p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-foreground">Adicionar exercício</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+        <form onSubmit={onSubmit} className={embutido ? 'space-y-4' : 'space-y-4 rounded-xl border border-border bg-card p-6 shadow-sm'}>
+            {embutido ? null : <h2 className="text-lg font-semibold text-foreground">Adicionar exercício</h2>}
+            <div className={embutido ? 'grid gap-4 md:grid-cols-2' : 'grid gap-4 sm:grid-cols-2'}>
                 <CamposExercicio
                     agrupamento={agrupamento}
                     exercicio={exercicio}
@@ -61,9 +65,16 @@ export function FormExercicio({
                     <Input id="obs" value={obs} maxLength={50} className="mt-1" onChange={(event) => onObs(event.target.value)} />
                 </div>
             </div>
-            <Button type="submit" disabled={processing}>
-                Adicionar
-            </Button>
+            <div className={embutido ? 'flex flex-col-reverse gap-2 sm:flex-row sm:justify-end' : undefined}>
+                {onCancelar ? (
+                    <Button type="button" variant="outline" className={embutido ? 'w-full sm:w-auto' : undefined} onClick={onCancelar}>
+                        Cancelar
+                    </Button>
+                ) : null}
+                <Button type="submit" className={embutido ? 'w-full sm:w-auto' : undefined} disabled={processing}>
+                    Adicionar
+                </Button>
+            </div>
         </form>
     );
 }

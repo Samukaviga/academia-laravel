@@ -2,7 +2,7 @@ import { router } from '@inertiajs/react';
 import { agrupamentosTreino } from '@/constants/agrupamentos';
 import { InputError } from '@/components/ui/input-error';
 import { Label } from '@/components/ui/label';
-import { Select } from '@/components/ui/select';
+import { SearchSelect } from '@/components/ui/search-select';
 
 export type ExercicioOpcao = {
     id: number;
@@ -48,36 +48,26 @@ export function CamposExercicio({
         <>
             <div>
                 <Label htmlFor="agrupamento">Agrupamento</Label>
-                <Select
+                <SearchSelect
                     id="agrupamento"
-                    name="agrupamento"
                     value={agrupamento}
-                    onChange={(event) => escolherAgrupamento(event.target.value)}
-                >
-                    <option value="">Agrupamento</option>
-                    {agrupamentosTreino.map((item) => (
-                        <option key={item.value} value={item.value}>
-                            {item.label}
-                        </option>
-                    ))}
-                </Select>
+                    placeholder="Agrupamento"
+                    buscaPlaceholder="Buscar agrupamento"
+                    opcoes={agrupamentosTreino}
+                    onChange={escolherAgrupamento}
+                />
                 <InputError message={erroAgrupamento} />
             </div>
             <div>
                 <Label htmlFor="exercicio">Exercício</Label>
-                <Select
+                <SearchSelect
                     id="exercicio"
-                    name="exercicio"
                     value={exercicio}
-                    onChange={(event) => onExercicio(event.target.value)}
-                >
-                    <option value="">Selecione o exercício</option>
-                    {exercicios.map((item) => (
-                        <option key={item.id} value={item.id}>
-                            {item.nome}
-                        </option>
-                    ))}
-                </Select>
+                    placeholder="Selecione o exercício"
+                    buscaPlaceholder="Buscar exercício"
+                    opcoes={exercicios.map((item) => ({ value: String(item.id), label: item.nome }))}
+                    onChange={onExercicio}
+                />
                 <InputError message={erroExercicio} />
             </div>
         </>
