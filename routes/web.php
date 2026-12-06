@@ -74,6 +74,8 @@ Route::middleware(['teste'])->group(function () {
         Route::post('/professor/{id}/aluno/treino/{tipo}', [ProfessorController::class, 'inserindoTreinoAluno'])->name('inserindoTreinoAluno');
     
         Route::delete('/professor/{id_treino}/aluno/treino', [ProfessorController::class, 'deletarTreino'])->name('deletarTreino');
+
+        Route::patch('/professor/{id}/aluno/treino/{tipo}/ordem', [ProfessorController::class, 'ordenarTreinoAluno'])->name('ordenarTreinoAluno');
     
         Route::get('/professor/aluno/gif/{id_treino}', [ProfessorController::class, 'gif'])->name('gif');
     
@@ -104,6 +106,8 @@ Route::middleware(['teste'])->group(function () {
         Route::get('/professor/agrupamentos/{tipo}', [ProfessorController::class, 'agrupamentosLegado']);
     
         Route::get('/professor/agrupamento/{tipo}/editar/{nivel}', [ProfessorController::class, 'editarAgrupamento']);
+
+        Route::patch('/professor/agrupamento/{tipo}/editar/{nivel}/ordem', [ProfessorController::class, 'ordenarAgrupamento']);
     
         Route::post('/professor/agrupamento/adicionar', [ProfessorController::class, 'adicionarAgrupamentoPost']);
         

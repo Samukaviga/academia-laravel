@@ -48,6 +48,7 @@ class AlunoController extends Controller
         $treinos = Treino::with('exercicio')
             ->where('id_user', $request->id)
             ->where('tipo', $request->tipo)
+            ->emOrdem()
             ->get()
             ->values()
             ->map(fn (Treino $treino, int $index) => [

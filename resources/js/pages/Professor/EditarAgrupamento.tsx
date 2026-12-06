@@ -1,15 +1,17 @@
-import { Head, router, useForm } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { GripVertical, Plus } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { PageHeader } from '@/components/layout/PageHeader';
 import type { ExercicioOpcao } from '@/components/professor/CamposExercicio';
 import { FormExercicio } from '@/components/treino/FormExercicio';
 import type { ExercicioTreinoItem } from '@/components/treino/ListaExercicios';
+import { useOrdemLista } from '@/components/treino/useOrdemLista';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { niveis } from '@/constants/agrupamentos';
 import AppLayout from '@/Layouts/AppLayout';
+import { cn } from '@/lib/utils';
 
 type Props = {
     tipo: string;
@@ -78,6 +80,7 @@ function DialogoAdicionar({ aberto, onFechar, children }: { aberto: boolean; onF
 
 export default function EditarAgrupamento({ tipo, nivel, agrupamentos, exercicios }: Props) {
     const titulo = niveis.find((item) => item.value === String(nivel))?.label ?? nivel;
+    const erros = usePage().props.errors as Record<string, string>;
     const [pendente, setPendente] = useState<ExercicioTreinoItem | null>(null);
     const [formularioAberto, setFormularioAberto] = useState(false);
     const form = useForm({
@@ -125,6 +128,17 @@ export default function EditarAgrupamento({ tipo, nivel, agrupamentos, exercicio
     };
 
     const fecharExclusao = useCallback(() => setPendente(null), []);
+    const { lista, arrastando, iniciarArraste, moverArraste, soltarArraste, deslocar } = useOrdemLista(
+        agrupamentos,
+        tipo,
+        (ids, falhou) => {
+            router.patch(`/professor/agrupamento/${tipo}/editar/${nivel}/ordem`, { ids }, {
+                preserveScroll: true,
+                preserveState: true,
+                onError: falhou,
+            });
+        },
+    );
 
     return (
         <>
@@ -136,7 +150,7 @@ export default function EditarAgrupamento({ tipo, nivel, agrupamentos, exercicio
                             backHref="/professor/agrupamentos"
                             backLabel="Agrupamentos"
                             title={`Treino ${tipo} — ${titulo}`}
-                            description="Exercícios deste modelo. Incluir ou excluir aqui não altera treinos já copiados para os alunos."
+                            description="Arraste um exercício para mudar a ordem. Incluir, excluir ou reordenar aqui não altera treinos já copiados para os alunos."
                             titleClassName="text-xl font-bold sm:text-2xl"
                         />
                     </div>
@@ -146,6 +160,12 @@ export default function EditarAgrupamento({ tipo, nivel, agrupamentos, exercicio
                     </Button>
                 </div>
 
+                {erros['mensagem.erro'] ? (
+                    <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                        {erros['mensagem.erro']}
+                    </p>
+                ) : null}
+
                 <section className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
                     <header className="flex items-center gap-3 border-b border-border bg-muted/50 px-4 py-3">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
@@ -153,20 +173,48 @@ export default function EditarAgrupamento({ tipo, nivel, agrupamentos, exercicio
                         </div>
                         <div className="min-w-0">
                             <h2 className="font-semibold text-foreground">{titulo}</h2>
-                            <p className="text-xs text-muted-foreground">{rotuloQuantidade(agrupamentos.length)}</p>
+                            <p className="text-xs text-muted-foreground">{rotuloQuantidade(lista.length)}</p>
                         </div>
                     </header>
 
-                    {agrupamentos.length === 0 ? (
+                    {lista.length === 0 ? (
                         <p className="px-4 py-8 text-center text-sm text-muted-foreground">Nenhum exercício neste agrupamento.</p>
                     ) : (
                         <ul className="divide-y divide-border">
-                            {agrupamentos.map((item) => (
-                                <li key={item.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                                    <div className="min-w-0">
-                                        <p className="text-xs text-muted-foreground">{item.rotulo}</p>
-                                        <p className="break-words font-medium text-foreground">{item.nome || 'Exercício'}</p>
-                                        {item.serie ? <p className="break-words text-xs text-muted-foreground">{item.serie}</p> : null}
+                            {lista.map((item) => (
+                                <li
+                                    key={item.id}
+                                    data-exercicio={item.id}
+                                    className={cn(
+                                        'flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between',
+                                        arrastando === item.id && 'bg-accent/60',
+                                    )}
+                                >
+                                    <div className="flex min-w-0 items-center gap-3">
+                                        <button
+                                            type="button"
+                                            aria-label={`Reordenar ${item.nome || 'exercício'}. Arraste ou use as setas.`}
+                                            className="flex h-9 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-accent active:cursor-grabbing"
+                                            onPointerDown={(event) => iniciarArraste(event, item.id)}
+                                            onPointerMove={moverArraste}
+                                            onPointerUp={soltarArraste}
+                                            onPointerCancel={soltarArraste}
+                                            onKeyDown={(event) => {
+                                                if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
+                                                    return;
+                                                }
+
+                                                event.preventDefault();
+                                                deslocar(item.id, event.key === 'ArrowUp' ? -1 : 1);
+                                            }}
+                                        >
+                                            <GripVertical className="h-4 w-4" />
+                                        </button>
+                                        <div className="min-w-0">
+                                            <p className="text-xs text-muted-foreground">{item.rotulo}</p>
+                                            <p className="break-words font-medium text-foreground">{item.nome || 'Exercício'}</p>
+                                            {item.serie ? <p className="break-words text-xs text-muted-foreground">{item.serie}</p> : null}
+                                        </div>
                                     </div>
                                     <Button type="button" variant="destructive" size="sm" className="w-full sm:w-auto" onClick={() => setPendente(item)}>
                                         Excluir

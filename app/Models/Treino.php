@@ -20,11 +20,17 @@ class Treino extends Model
         'id_user',
         'concluido',
         'obs',
+        'ordem',
     ];
 
     protected $attributes = [
         'concluido' => false,
     ];
+
+    public function scopeEmOrdem($query)
+    {
+        return $query->orderByRaw('ordem is null')->orderBy('ordem')->orderBy('id');
+    }
 
     public function user()
     {

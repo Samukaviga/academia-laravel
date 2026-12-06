@@ -11,6 +11,7 @@ rotas:
   - GET /professor/aluno/gif/{id_treino}
   - GET|POST /professor/aluno/editarDadosExercicio/{id_treino}
   - POST /professor/agrupamento/treino
+  - PATCH /professor/{id}/aluno/treino/{tipo}/ordem
 paginas:
   - Professor/TreinoAluno
   - Aluno/Gif
@@ -19,7 +20,7 @@ paginas:
 
 ## Propósito
 
-Montar o treino de um tipo: incluir exercício, aplicar um treino pronto, remover linha, ver o GIF e editar série e observação.
+Montar o treino de um tipo: incluir exercício, aplicar um treino pronto, reordenar a lista, remover linha, ver o GIF e editar série e observação.
 
 ## Lista
 
@@ -38,9 +39,13 @@ Cria uma linha `treino` com `concluido = 0`, o `tipo` da URL e o `id` do aluno. 
 
 ## Treino pronto
 
-O professor escolhe o nível (Iniciante, Intermediario, Avançado) e aplica. As linhas daquele `nivel` + `tipo` são copiadas para o aluno (série, exercício, observação, `concluido = 0`).
+O professor escolhe o nível (Iniciante, Intermediario, Avançado) e aplica. As linhas daquele `nivel` + `tipo` são copiadas para o aluno na ordem do modelo (série, exercício, observação, `concluido = 0`).
 
 A cópia substitui somente os exercícios daquele tipo. A, B, C e D dos outros tipos ficam intactos. Modelo vazio não apaga nada e volta o erro "Nenhum treino adicionado a esse agrupamento".
+
+## Ordem
+
+O professor arrasta um exercício para cima ou para baixo. A lista do aluno segue a mesma ordem. O pedido manda os `id` daquele tipo, na nova sequência. A lista enviada tem de ser exatamente os exercícios daquele aluno e daquele tipo. Soltar no mesmo lugar não grava alteração. A descrição do histórico é os nomes na ordem nova, separados por vírgula.
 
 ## Remover, GIF e edição
 
@@ -56,3 +61,5 @@ Editar grava série e observação daquela linha e volta ao GIF: "Treino atualiz
 - [ ] Aplicar treino pronto do tipo B não apaga o treino A do mesmo aluno
 - [ ] Modelo vazio não apaga o treino atual
 - [ ] Editar série não muda o exercício de outros alunos
+- [ ] Arrastar um exercício muda a ordem na lista do professor e na do aluno
+- [ ] Uma ordem com exercício de outro aluno ou de outro tipo não grava

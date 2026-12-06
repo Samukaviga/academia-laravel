@@ -18,7 +18,13 @@ class Agrupamento extends Model
         'obs',
         'nivel',
         'id_exercicio',
+        'ordem',
     ];
+
+    public function scopeEmOrdem($query)
+    {
+        return $query->orderByRaw('ordem is null')->orderBy('ordem')->orderBy('id');
+    }
 
     public function exercicio()
     {

@@ -10,6 +10,7 @@ rotas:
   - GET /professor/agrupamento/{tipo}/editar/{nivel}
   - POST /professor/agrupamento/adicionar
   - DELETE /professor/agrupamento/deletar
+  - PATCH /professor/agrupamento/{tipo}/editar/{nivel}/ordem
 paginas:
   - Professor/Agrupamentos
   - Professor/EditarAgrupamento
@@ -33,6 +34,10 @@ Incluir exige agrupamento, exercício ativo do catálogo e série. Observação 
 
 Excluir remove só aquela linha do modelo. Não mexe nos treinos já copiados para alunos. Sucesso: "Agrupamento excluido com sucesso!".
 
+## Ordem
+
+O professor arrasta um exercício para cima ou para baixo. O pedido manda os `id` daquele tipo e nível, na nova sequência. A lista enviada tem de ser exatamente os exercícios daquele modelo. Soltar no mesmo lugar não grava. Reordenar não altera treinos já copiados. A próxima aplicação do modelo usa essa ordem.
+
 ## Aceite
 
 - [ ] Iniciante de A e iniciante de B são listas diferentes
@@ -40,3 +45,5 @@ Excluir remove só aquela linha do modelo. Não mexe nos treinos já copiados pa
 - [ ] Excluir uma linha do modelo não altera o treino de quem já recebeu a cópia
 - [ ] O menu abre uma única lista com A, B e C
 - [ ] Tipo fora de A, B e C não entra no menu
+- [ ] Arrastar um exercício muda a ordem só daquele tipo e nível
+- [ ] Reordenar o modelo não altera o treino de quem já recebeu a cópia

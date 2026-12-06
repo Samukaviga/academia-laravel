@@ -42,6 +42,7 @@ Só nesta ficha, abaixo dos dados e dos treinos concluídos. Mostra o que o prof
 | Removeu | Linha excluída |
 | Alterou | Série ou observação mudou |
 | Aplicou treino pronto | Modelo copiado para aquele tipo |
+| Ordenou | A ordem de exibição daquele tipo mudou |
 | Alterou as datas | `data_inicio` ou `data_troca` mudou |
 
 Cada item traz a ação, o tipo quando houver, a descrição gravada na hora, a data, a hora e o nome do professor. A linha das datas mostra só o campo que mudou, de `d/m/Y` para `d/m/Y`; vazio aparece como —. Sem registros: "Nenhuma alteração ainda." Alterações anteriores a este registro não são reconstruídas.

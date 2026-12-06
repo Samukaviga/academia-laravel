@@ -11,6 +11,7 @@ use App\Models\TreinoConcluido;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
@@ -69,6 +70,7 @@ class ProfessorController extends Controller
         $treinos = Treino::with('exercicio')
             ->where('id_user', $id)
             ->where('tipo', $tipo)
+            ->emOrdem()
             ->get()
             ->values()
             ->map(fn (Treino $treino, int $index) => [
@@ -101,6 +103,7 @@ class ProfessorController extends Controller
             'id_user' => $request->id,
             'obs' => $request->obs,
             'concluido' => false,
+            'ordem' => $this->proximaOrdem((int) $request->id, (string) $request->tipo),
         ]);
 
         $nomeExercicio = $treino->exercicio->nome;
@@ -132,6 +135,51 @@ class ProfessorController extends Controller
 
         return to_route('treinoAluno', ['id' => $request->id, 'tipo' => $request->tipo])
             ->with('mensagemSucesso', 'Treino excluido com sucesso!');
+    }
+
+    public function ordenarTreinoAluno(Request $request, int $id, string $tipo)
+    {
+        $dados = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $treinos = Treino::with('exercicio')
+            ->where('id_user', $id)
+            ->where('tipo', $tipo)
+            ->emOrdem()
+            ->get();
+
+        $atuais = $treinos->pluck('id')->map(fn ($treinoId) => (int) $treinoId)->all();
+        $recebidos = array_map('intval', $dados['ids']);
+
+        if (count($atuais) !== count($recebidos) || array_diff($atuais, $recebidos) !== []) {
+            return back()->withErrors([
+                'mensagem.erro' => 'A ordem enviada não corresponde aos exercícios deste treino.',
+            ]);
+        }
+
+        if ($atuais === $recebidos) {
+            return back();
+        }
+
+        DB::transaction(function () use ($recebidos) {
+            foreach ($recebidos as $indice => $treinoId) {
+                Treino::query()->whereKey($treinoId)->update(['ordem' => $indice + 1]);
+            }
+        });
+
+        $nomes = collect($recebidos)
+            ->map(function (int $treinoId) use ($treinos) {
+                $nome = $treinos->firstWhere('id', $treinoId)?->exercicio?->nome;
+
+                return $nome !== null && $nome !== '' ? $nome : 'Exercício';
+            })
+            ->implode(', ');
+
+        $this->registrarAlteracaoTreino((int) $id, 'ordenou', $tipo, $nomes);
+
+        return back();
     }
 
     public function adicionarExercicio(Request $request)
@@ -230,6 +278,7 @@ class ProfessorController extends Controller
         $agrupamentos = Agrupamento::with('exercicio')
             ->where('tipo', $request->tipo)
             ->where('nivel', $request->nivel)
+            ->emOrdem()
             ->get()
             ->values()
             ->map(fn (Agrupamento $item, int $index) => [
@@ -261,6 +310,7 @@ class ProfessorController extends Controller
             'nivel' => $request->nivel,
             'id_exercicio' => $request->exercicio,
             'obs' => $request->obs,
+            'ordem' => $this->proximaOrdemAgrupamento((string) $request->tipo, (string) $request->nivel),
         ]);
 
         return redirect("/professor/agrupamento/$request->tipo/editar/$request->nivel")
@@ -275,9 +325,48 @@ class ProfessorController extends Controller
             ->with('mensagemSucesso', 'Agrupamento excluido com sucesso!');
     }
 
+    public function ordenarAgrupamento(Request $request, string $tipo, string $nivel)
+    {
+        $dados = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $agrupamentos = Agrupamento::query()
+            ->where('tipo', $tipo)
+            ->where('nivel', $nivel)
+            ->emOrdem()
+            ->get();
+
+        $atuais = $agrupamentos->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $recebidos = array_map('intval', $dados['ids']);
+
+        if (count($atuais) !== count($recebidos) || array_diff($atuais, $recebidos) !== []) {
+            return back()->withErrors([
+                'mensagem.erro' => 'A ordem enviada não corresponde aos exercícios deste agrupamento.',
+            ]);
+        }
+
+        if ($atuais === $recebidos) {
+            return back();
+        }
+
+        DB::transaction(function () use ($recebidos) {
+            foreach ($recebidos as $indice => $id) {
+                Agrupamento::query()->whereKey($id)->update(['ordem' => $indice + 1]);
+            }
+        });
+
+        return back();
+    }
+
     public function adicionarAgrupamentoAoTreinoAluno(Request $request)
     {
-        $agrupamentos = Agrupamento::where(['nivel' => $request->nivel])->where(['tipo' => $request->tipo])->get();
+        $agrupamentos = Agrupamento::query()
+            ->where('nivel', $request->nivel)
+            ->where('tipo', $request->tipo)
+            ->emOrdem()
+            ->get();
 
         if ($agrupamentos->isEmpty()) {
             return back()->withErrors(['mensagem.erro' => 'Nenhum treino adicionado a esse agrupamento']);
@@ -287,7 +376,7 @@ class ProfessorController extends Controller
 
         $agrupamentos->load('exercicio');
 
-        foreach ($agrupamentos as $agrupamento) {
+        foreach ($agrupamentos as $indice => $agrupamento) {
             Treino::create([
                 'serie' => $agrupamento->serie,
                 'tipo' => $agrupamento->tipo,
@@ -295,6 +384,7 @@ class ProfessorController extends Controller
                 'id_user' => $request->id_aluno,
                 'obs' => $agrupamento->obs,
                 'concluido' => false,
+                'ordem' => $indice + 1,
             ]);
         }
 
@@ -683,6 +773,26 @@ class ProfessorController extends Controller
                 'hora' => Carbon::parse($item->created_at)->format('H:i'),
             ])
             ->values();
+    }
+
+    private function proximaOrdemAgrupamento(string $tipo, string $nivel): int
+    {
+        $maximo = Agrupamento::query()
+            ->where('tipo', $tipo)
+            ->where('nivel', $nivel)
+            ->max('ordem');
+
+        return ((int) $maximo) + 1;
+    }
+
+    private function proximaOrdem(int $idAluno, string $tipo): int
+    {
+        $maximo = Treino::query()
+            ->where('id_user', $idAluno)
+            ->where('tipo', $tipo)
+            ->max('ordem');
+
+        return ((int) $maximo) + 1;
     }
 
     private function registrarAlteracaoTreino(int $idAluno, string $acao, ?string $tipo, string $descricao): void

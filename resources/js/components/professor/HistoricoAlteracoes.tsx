@@ -2,7 +2,7 @@ import { History } from 'lucide-react';
 
 export type AlteracaoTreino = {
     id: number;
-    acao: 'incluiu' | 'removeu' | 'alterou' | 'aplicou' | 'datas';
+    acao: 'incluiu' | 'removeu' | 'alterou' | 'ordenou' | 'aplicou' | 'datas';
     tipo: string | null;
     descricao: string;
     professor: string | null;
@@ -14,6 +14,7 @@ const rotulos: Record<AlteracaoTreino['acao'], string> = {
     incluiu: 'Incluiu',
     removeu: 'Removeu',
     alterou: 'Alterou',
+    ordenou: 'Ordenou',
     aplicou: 'Aplicou treino pronto',
     datas: 'Datas',
 };
@@ -22,6 +23,7 @@ const tons: Record<AlteracaoTreino['acao'], string> = {
     incluiu: 'border-success/20 bg-success/10 text-success',
     removeu: 'border-destructive/20 bg-destructive/10 text-destructive',
     alterou: 'border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400',
+    ordenou: 'border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400',
     aplicou: 'border-primary/20 bg-primary/10 text-primary',
     datas: 'border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400',
 };

@@ -19,7 +19,7 @@ Executar um tipo de treino: ver exercícios, marcar "Feito", abrir o GIF e concl
 
 ## Lista
 
-Cada item mostra rótulo (`A1`, `A2`, …), nome do exercício e série. Lista vazia: "Nenhum exercício neste treino."
+Cada item mostra rótulo (`A1`, `A2`, …), nome do exercício e série, na ordem definida pelo professor. Lista vazia: "Nenhum exercício neste treino."
 
 O checkbox "Feito" alterna `treino.concluido` e permanece na mesma tela.
 

@@ -1,11 +1,12 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { ImageIcon, Layers, Plus } from 'lucide-react';
+import { GripVertical, ImageIcon, Layers, Plus } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { PageHeader } from '@/components/layout/PageHeader';
 import type { ExercicioOpcao } from '@/components/professor/CamposExercicio';
 import { FormExercicio } from '@/components/treino/FormExercicio';
 import type { ExercicioTreinoItem } from '@/components/treino/ListaExercicios';
+import { useOrdemLista } from '@/components/treino/useOrdemLista';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Label } from '@/components/ui/label';
@@ -159,6 +160,18 @@ export default function TreinoAluno({ tipo, alunoId, treinos, exercicios }: Prop
         }
     }, [erroPronto]);
 
+    const { lista, arrastando, iniciarArraste, moverArraste, soltarArraste, deslocar } = useOrdemLista(
+        treinos,
+        tipo,
+        (ids, falhou) => {
+            router.patch(`/professor/${alunoId}/aluno/treino/${tipo}/ordem`, { ids }, {
+                preserveScroll: true,
+                preserveState: true,
+                onError: falhou,
+            });
+        },
+    );
+
     const confirmarExclusao = () => {
         if (!pendente) {
             return;
@@ -184,7 +197,7 @@ export default function TreinoAluno({ tipo, alunoId, treinos, exercicios }: Prop
                             backHref={`/professor/${alunoId}/aluno`}
                             backLabel="Ficha do aluno"
                             title={`Treino ${tipo}`}
-                            description="Inclua exercícios, abra o GIF ou aplique um modelo pronto deste tipo."
+                            description="Arraste um exercício para mudar a ordem, inclua novos, abra o GIF ou aplique um modelo pronto."
                             titleClassName="text-xl font-bold sm:text-2xl"
                         />
                     </div>
@@ -213,17 +226,43 @@ export default function TreinoAluno({ tipo, alunoId, treinos, exercicios }: Prop
                             </div>
                             <div className="min-w-0">
                                 <h2 className="font-semibold text-foreground">Exercícios</h2>
-                                <p className="text-xs text-muted-foreground">{rotuloQuantidade(treinos.length)}</p>
+                                <p className="text-xs text-muted-foreground">{rotuloQuantidade(lista.length)}</p>
                             </div>
                         </header>
 
-                        {treinos.length === 0 ? (
+                        {lista.length === 0 ? (
                             <p className="px-4 py-8 text-center text-sm text-muted-foreground">Nenhum exercício neste treino.</p>
                         ) : (
                             <ul className="divide-y divide-border">
-                                {treinos.map((item) => (
-                                    <li key={item.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                                {lista.map((item) => (
+                                    <li
+                                        key={item.id}
+                                        data-exercicio={item.id}
+                                        className={cn(
+                                            'flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between',
+                                            arrastando === item.id && 'bg-accent/60',
+                                        )}
+                                    >
                                         <div className="flex min-w-0 items-center gap-3">
+                                            <button
+                                                type="button"
+                                                aria-label={`Reordenar ${item.nome || 'exercício'}. Arraste ou use as setas.`}
+                                                className="flex h-9 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-accent active:cursor-grabbing"
+                                                onPointerDown={(event) => iniciarArraste(event, item.id)}
+                                                onPointerMove={moverArraste}
+                                                onPointerUp={soltarArraste}
+                                                onPointerCancel={soltarArraste}
+                                                onKeyDown={(event) => {
+                                                    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
+                                                        return;
+                                                    }
+
+                                                    event.preventDefault();
+                                                    deslocar(item.id, event.key === 'ArrowUp' ? -1 : 1);
+                                                }}
+                                            >
+                                                <GripVertical className="h-4 w-4" />
+                                            </button>
                                             <span className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 px-2 text-xs font-semibold text-primary">
                                                 {item.rotulo}
                                             </span>
