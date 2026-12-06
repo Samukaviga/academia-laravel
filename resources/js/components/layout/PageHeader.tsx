@@ -13,7 +13,7 @@ type Props = {
 
 export function PageHeader({ title, description, backHref, backLabel, titleClassName, actions }: Props) {
     return (
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
                 {backHref ? (
                     <Link href={backHref} className="text-sm text-muted-foreground underline-offset-4 hover:underline">

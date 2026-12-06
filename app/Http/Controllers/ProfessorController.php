@@ -52,6 +52,8 @@ class ProfessorController extends Controller
                 'data_nascimento' => $this->dataExibicao($aluno->data_nascimento),
                 'data_inicio' => $this->dataExibicao($aluno->data_inicio),
                 'data_troca' => $this->dataExibicao($aluno->data_troca),
+                'data_inicio_input' => $this->dataInput($aluno->data_inicio),
+                'data_troca_input' => $this->dataInput($aluno->data_troca),
                 'saude_medicamento' => $aluno->saude_medicamento,
                 'objetivo' => $aluno->objetivo,
                 'treino_adicional' => (bool) $aluno->treino_adicional,

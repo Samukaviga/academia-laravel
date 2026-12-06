@@ -1,29 +1,72 @@
-import { Head, router } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { Head, router, useForm } from '@inertiajs/react';
+import { Pencil } from 'lucide-react';
+import { useCallback, useState, type FormEvent, type ReactNode } from 'react';
 import { FichaAluno, type AlunoFicha, type TreinoConcluido } from '@/components/aluno/FichaAluno';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { EditarAlunoDialog } from '@/components/professor/EditarAlunoDialog';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/Layouts/AppLayout';
 
+type AlunoPagina = AlunoFicha & {
+    data_inicio_input: string;
+    data_troca_input: string;
+};
+
 type Props = {
-    aluno: AlunoFicha;
+    aluno: AlunoPagina;
     treinosConcluidos: TreinoConcluido[];
 };
 
 export default function DadosAluno({ aluno, treinosConcluidos }: Props) {
+    const [editando, setEditando] = useState(false);
+    const form = useForm({
+        id_aluno: aluno.id,
+        data_inicio: aluno.data_inicio_input,
+        data_troca: aluno.data_troca_input,
+    });
+
     const liberarTreinoD = () => {
         router.delete(`/professor/${aluno.id}/aluno/treinoAdicional`, { preserveScroll: true });
+    };
+
+    const abrirEdicao = () => {
+        form.clearErrors();
+        form.setData({
+            id_aluno: aluno.id,
+            data_inicio: aluno.data_inicio_input,
+            data_troca: aluno.data_troca_input,
+        });
+        setEditando(true);
+    };
+
+    const fecharEdicao = useCallback(() => setEditando(false), []);
+
+    const salvar = (event: FormEvent) => {
+        event.preventDefault();
+        form.put(`/professor/${aluno.id}/aluno/editar`);
     };
 
     return (
         <>
             <Head title={aluno.name} />
-            <div className="mx-auto max-w-5xl space-y-6">
+            <div className="space-y-6">
                 <PageHeader
                     backHref="/professor"
                     backLabel="Alunos"
                     title={aluno.name}
-                    description="Treinos e dados deste aluno."
+                    description={`ID ${aluno.id} · Treinos e dados deste aluno.`}
+                    titleClassName="font-bold"
+                    actions={
+                        <div className="flex flex-wrap gap-2">
+                            <Button type="button" variant="outline" size="sm" onClick={abrirEdicao}>
+                                <Pencil className="h-4 w-4" />
+                                Editar
+                            </Button>
+                            <Button type="button" size="sm" variant="outline" onClick={liberarTreinoD} disabled={aluno.treino_adicional}>
+                                {aluno.treino_adicional ? 'Treino D liberado' : 'Liberar treino D'}
+                            </Button>
+                        </div>
+                    }
                 />
                 <FichaAluno
                     aluno={aluno}
@@ -31,13 +74,22 @@ export default function DadosAluno({ aluno, treinosConcluidos }: Props) {
                     hrefTreino={(tipo) => `/professor/${aluno.id}/aluno/treino/${tipo}`}
                     hrefEditar={`/professor/${aluno.id}/aluno/editar`}
                     saudeVazio="—"
-                    acao={
-                        <Button type="button" variant="outline" onClick={liberarTreinoD} disabled={aluno.treino_adicional}>
-                            {aluno.treino_adicional ? 'Treino D liberado' : 'Liberar treino D'}
-                        </Button>
-                    }
+                    mostrarEditar={false}
                 />
             </div>
+            <EditarAlunoDialog
+                aberto={editando}
+                nome={aluno.name}
+                dataInicio={form.data.data_inicio}
+                dataTroca={form.data.data_troca}
+                erroInicio={form.errors.data_inicio}
+                erroTroca={form.errors.data_troca}
+                processando={form.processing}
+                onInicio={(valor) => form.setData('data_inicio', valor)}
+                onTroca={(valor) => form.setData('data_troca', valor)}
+                onSubmit={salvar}
+                onFechar={fecharEdicao}
+            />
         </>
     );
 }

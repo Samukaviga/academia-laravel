@@ -26,7 +26,9 @@ Mesmos dados da home do aluno, mais o histórico de conclusões desse `id`. Cart
 
 ## Datas
 
-O formulário de editar grava só `data_inicio` e `data_troca`. Vazio grava `null`. Sucesso volta à lista de alunos: "Dados do aluno atualizado com sucesso".
+O botão Editar na ficha abre o formulário na própria página. Ele grava só `data_inicio` e `data_troca`. Vazio grava `null`. Sucesso volta à lista de alunos: "Dados do aluno atualizado com sucesso".
+
+A rota `GET /professor/{id}/aluno/editar` continua com o mesmo formulário.
 
 Nome, nascimento, saúde e objetivo não mudam aqui.
 
