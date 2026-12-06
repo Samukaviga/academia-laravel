@@ -1,4 +1,6 @@
 import { createInertiaApp, type ResolvedComponent } from '@inertiajs/react';
+import { createRoot } from 'react-dom/client';
+import { ThemeProvider } from '@/contexts/ThemeContext';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Academia';
 
@@ -19,5 +21,12 @@ createInertiaApp({
     },
     progress: {
         color: '#7cb342',
+    },
+    setup({ el, App, props }) {
+        createRoot(el).render(
+            <ThemeProvider>
+                <App {...props} />
+            </ThemeProvider>,
+        );
     },
 });

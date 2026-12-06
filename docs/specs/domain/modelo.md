@@ -19,8 +19,9 @@ Aluno e professor são a mesma tabela.
 | `data_inicio`, `data_troca` | Professor edita |
 | `saude_medicamento` | Aluno edita. Vazio na tela vira "Sem problemas de saúde" |
 | `treino_adicional` | `0` ou `1`. Liga o treino D |
+| `ativo` | `1` aluno em atividade, `0` inativo. Padrão `1`. Vale para o aluno; o professor não usa essa flag na lista |
 
-Excluir o aluno apaga o usuário. Treinos ligados a ele caem em cascata.
+Inativar o aluno grava `ativo = 0`. O usuário e os treinos permanecem.
 
 ## Exercício (`exercicio`)
 

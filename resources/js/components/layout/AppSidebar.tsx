@@ -56,7 +56,7 @@ function isActive(path: string, href: string, exact = false): boolean {
 function menuFor(user: AuthUser): NavItem[] {
     if (user.tipo_usuario === 1) {
         return [
-            { kind: 'link', label: 'Início', href: '/professor', icon: LayoutGrid, exact: true },
+            { kind: 'link', label: 'Alunos', href: '/professor', icon: LayoutGrid, exact: true },
             { kind: 'link', label: 'Adicionar exercício', href: '/professor/exercicio', icon: Dumbbell, exact: true },
             {
                 kind: 'group',

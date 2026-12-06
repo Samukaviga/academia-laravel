@@ -16,11 +16,16 @@ class ProfessorController extends Controller
 {
     public function index(Request $request)
     {
-        $alunos = User::where('tipo_usuario', 0)->orderByDesc('id')->paginate(10);
+        $nome = trim((string) $request->input('nome', ''));
+        $situacao = $this->situacaoFiltro($request);
+
+        $alunos = $this->consultaAlunos($nome, $situacao)->paginate(10)->withQueryString();
 
         return Inertia::render('Professor/Index', [
             'alunos' => $this->paginaAlunos($alunos),
-            'filtro' => (string) $request->input('nome', ''),
+            'filtro' => $nome,
+            'situacao' => $situacao,
+            'contadores' => $this->contadoresAlunos(),
         ]);
     }
 
@@ -278,23 +283,35 @@ class ProfessorController extends Controller
         return to_route('professor')->with('mensagem.sucesso', 'Dados do aluno atualizado com sucesso');
     }
 
-    public function pesquisar(User $alunos, Request $request)
+    public function pesquisar(Request $request)
     {
-        $aluno = $alunos::where('name', 'LIKE', "%{$request->nome}%")->where('tipo_usuario', 0)->get();
+        $nome = trim((string) $request->input('nome', ''));
+        $situacao = $this->situacaoFiltro($request);
 
-        return Inertia::render('Professor/Index', [
-            'alunos' => $this->paginaAlunos($aluno),
-            'filtro' => (string) $request->input('nome', ''),
-        ]);
+        return to_route('professor', array_filter([
+            'nome' => $nome,
+            'situacao' => $situacao,
+        ], fn (string $valor) => $valor !== ''));
     }
 
-    public function excluirAluno(Request $request)
+    public function excluirAluno(int $id)
     {
-        User::destroy($request->id);
+        $aluno = User::query()->where('tipo_usuario', 0)->findOrFail($id);
+        $aluno->ativo = false;
+        $aluno->save();
 
-        return to_route('professor')->with('mensagem.sucesso', 'Aluno excluido com sucesso');
+        return back()->with('mensagem.sucesso', 'Aluno inativado com sucesso');
     }
 
+    public function reativarAluno(int $id)
+    {
+        $aluno = User::query()->where('tipo_usuario', 0)->findOrFail($id);
+        $aluno->ativo = true;
+        $aluno->save();
+
+        return back()->with('mensagem.sucesso', 'Aluno reativado com sucesso');
+    }
+    
     public function enviarEmailPost(Request $request)
     {
         $coverPath = $request->hasFile('imagem') ? $request->file('imagem')->store('assets/email', 'public') : null;
@@ -337,11 +354,50 @@ class ProfessorController extends Controller
             ->all();
     }
 
+    private function situacaoFiltro(Request $request): string
+    {
+        $situacao = (string) $request->input('situacao', '');
+
+        return in_array($situacao, ['ativos', 'inativos'], true) ? $situacao : '';
+    }
+
+    private function consultaAlunos(string $nome, string $situacao)
+    {
+        $consulta = User::query()->where('tipo_usuario', 0)->orderByDesc('id');
+
+        if ($nome !== '') {
+            $termo = addcslashes($nome, '%_\\');
+            $consulta->where('name', 'like', '%'.$termo.'%');
+        }
+
+        if ($situacao === 'ativos') {
+            $consulta->where('ativo', true);
+        } elseif ($situacao === 'inativos') {
+            $consulta->where('ativo', false);
+        }
+
+        return $consulta;
+    }
+
+    private function contadoresAlunos(): array
+    {
+        $base = User::query()->where('tipo_usuario', 0);
+        $total = (clone $base)->count();
+        $ativos = (clone $base)->where('ativo', true)->count();
+
+        return [
+            'total' => $total,
+            'ativos' => $ativos,
+            'inativos' => $total - $ativos,
+        ];
+    }
+
     private function paginaAlunos($alunos): array
     {
         $map = fn (User $aluno) => [
             'id' => $aluno->id,
             'name' => $aluno->name,
+            'ativo' => (bool) $aluno->ativo,
         ];
 
         if ($alunos instanceof \Illuminate\Contracts\Pagination\Paginator) {

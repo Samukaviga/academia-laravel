@@ -25,6 +25,7 @@ class User extends Authenticatable
         'saude_medicamento',
         'tipo_usuario',
         'treino_adicional',
+        'ativo',
     ];
 
 
@@ -50,6 +51,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'nascimento' => 'date',
+            'ativo' => 'boolean',
         ];
     }
 }

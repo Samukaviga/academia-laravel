@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { KeyRound, LogOut, Menu } from 'lucide-react';
+import { Bell, Check, KeyRound, LogOut, Menu, Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,6 +11,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useSidebar } from '@/contexts/SidebarContext';
+import { useTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
 
@@ -27,6 +28,7 @@ function initials(name: string): string {
 export function AppHeader() {
     const { collapsed, isMobile, mobileOpen, setMobileOpen } = useSidebar();
     const { auth } = usePage<SharedProps>().props;
+    const { theme, setTheme } = useTheme();
     const user = auth.user;
     const [loggingOut, setLoggingOut] = useState(false);
 
@@ -55,34 +57,66 @@ export function AppHeader() {
                     <Menu className="h-5 w-5" />
                 </button>
             ) : null}
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button
-                        variant="ghost"
-                        className="flex h-10 w-10 rounded-full bg-primary p-0 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
-                        aria-label="Menu do usuário"
-                    >
-                        {user ? initials(user.name) : '?'}
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuLabel>
-                        <span className="block font-medium">{user?.name ?? 'Usuário'}</span>
-                        <span className="block text-xs font-normal text-muted-foreground">{user?.email}</span>
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                        <Link href="/alterarSenha" className="cursor-pointer">
-                            <KeyRound className="mr-2 h-4 w-4" />
-                            Alterar senha
-                        </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={logout} disabled={loggingOut}>
-                        <LogOut className="mr-2 h-4 w-4" />
-                        {loggingOut ? 'Saindo...' : 'Sair'}
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
+            <div className="flex items-center gap-2">
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <button
+                            type="button"
+                            className="relative rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                            aria-label="Notificações"
+                        >
+                            <Bell className="h-5 w-5" />
+                        </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-80">
+                        <DropdownMenuLabel>Notificações</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <div className="px-2 py-4 text-center text-sm text-muted-foreground">
+                            Nenhuma notificação.
+                        </div>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button
+                            variant="ghost"
+                            className="flex h-10 w-10 rounded-full bg-primary p-0 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                            aria-label="Menu do usuário"
+                        >
+                            {user ? initials(user.name) : '?'}
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56">
+                        <DropdownMenuLabel>
+                            <span className="block font-medium">{user?.name ?? 'Usuário'}</span>
+                            <span className="block text-xs font-normal text-muted-foreground">{user?.email}</span>
+                        </DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Tema</DropdownMenuLabel>
+                        <DropdownMenuItem onSelect={() => setTheme('light')}>
+                            <Sun className="mr-2 h-4 w-4" />
+                            Claro
+                            {theme === 'light' ? <Check className="ml-auto h-4 w-4" /> : null}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => setTheme('dark')}>
+                            <Moon className="mr-2 h-4 w-4" />
+                            Escuro
+                            {theme === 'dark' ? <Check className="ml-auto h-4 w-4" /> : null}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem asChild>
+                            <Link href="/alterarSenha" className="cursor-pointer">
+                                <KeyRound className="mr-2 h-4 w-4" />
+                                Alterar senha
+                            </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={logout} disabled={loggingOut}>
+                            <LogOut className="mr-2 h-4 w-4" />
+                            {loggingOut ? 'Saindo...' : 'Sair'}
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
         </header>
     );
 }

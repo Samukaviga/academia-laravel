@@ -8,24 +8,57 @@ rotas:
   - GET /professor
   - POST /professor/pesquisar
   - DELETE /professor/aluno/excluir/{id}
+  - POST /professor/aluno/reativar/{id}
 pagina: Professor/Index
 ```
 
 ## Propósito
 
-Ver os alunos da academia, filtrar por nome e abrir ou excluir um aluno.
+Ver os alunos da academia, filtrar por nome, abrir a ficha ou inativar um aluno.
 
 ## Lista
 
-Só usuários com `tipo_usuario = 0`, do mais recente para o mais antigo, 10 por página. Cada linha tem o nome, um link para a ficha e a exclusão.
+Só usuários com `tipo_usuario = 0`, ativos e inativos, do mais recente para o mais antigo, 10 por página. Cada linha tem o nome, a situação (`ativo`), um link para a ficha e a ação da situação.
 
-O filtro casa `name` com `LIKE`. **Limpar** volta para `GET /professor` sem filtro. A busca usa a mesma paginação da lista.
+**Ativo** é `users.ativo = 1`. **Inativo** é `users.ativo = 0`. Quem já existia na migração entra como ativo.
 
-Excluir pede confirmação com o nome do aluno. Sucesso volta à lista: "Aluno excluido com sucesso". Treinos desse aluno saem junto.
+## Filtro
+
+`GET /professor` aceita `nome` e `situacao`.
+
+| `situacao` | Lista |
+|------------|--------|
+| vazio ou `todos` | Ativos e inativos |
+| `ativos` | Só `ativo = 1` |
+| `inativos` | Só `ativo = 0` |
+
+`nome` casa com `LIKE`. A digitação dispara a busca sozinha. Trocar a situação também. A busca é parcial e assíncrona: só a lista é trocada, a página não recarrega. Não há botão Filtrar. **Limpar** volta para `GET /professor` sem query. A paginação conserva `nome` e `situacao` e também troca só a lista.
+
+`POST /professor/pesquisar` redireciona para esse `GET`, com os mesmos parâmetros.
+
+**Inativar** abre um diálogo na página, com o nome do aluno. Cancelar fecha sem gravar. Confirmar segue na rota `DELETE /professor/aluno/excluir/{id}`, mas não apaga o usuário nem os treinos: grava `ativo = 0`. Sucesso volta à mesma lista: "Aluno inativado com sucesso". Professor passado nessa rota responde 404.
+
+**Reativar** abre o mesmo diálogo. `POST /professor/aluno/reativar/{id}` grava `ativo = 1`. Sucesso volta à mesma lista: "Aluno reativado com sucesso". O botão só aparece no aluno inativo.
+
+## Contadores
+
+Acima do filtro, três números de todos os alunos, sem aplicar nome nem situação:
+
+| Cartão | Conta |
+|--------|--------|
+| Total | Todos os alunos |
+| Alunos ativos | `ativo = 1` |
+| Inativos | `ativo = 0` |
+
+## Layout
+
+Ordem: cabeçalho, contadores, filtro, lista. No celular os contadores ficam um por linha, o filtro empilha nome e situação e a lista vira cartão. A partir da largura `md`, a lista é tabela. Na paginação do celular ficam a página atual, Anterior e Próxima.
 
 ## Aceite
 
 - [ ] Professor não aparece na lista
-- [ ] Filtro encontra parte do nome e a paginação continua válida
-- [ ] Excluir some com o aluno e com os treinos dele
+- [x] Filtro de nome e de situação encontra a lista certa, a paginação conserva a query e a busca dispara sem o botão Filtrar
+- [x] Inativar grava `ativo = 0`, o aluno continua na lista e os treinos permanecem
 - [ ] Aluno autenticado recebe "Acesso negado." e vai para `/alunos`
+- [x] Total, ativos e inativos seguem a coluna `ativo` e não mudam ao filtrar o nome
+- [x] No celular a lista aparece em cartões e os três contadores empilham

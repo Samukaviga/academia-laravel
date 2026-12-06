@@ -56,6 +56,56 @@
         --shadow-xl: 0 20px 25px -5px hsl(220 25% 12% / 0.1), 0 8px 10px -6px hsl(220 25% 12% / 0.05);
     }
 
+    .dark {
+        color-scheme: dark;
+        --background: 222 25% 8%;
+        --foreground: 210 20% 98%;
+
+        --card: 222 25% 11%;
+        --card-foreground: 210 20% 98%;
+
+        --popover: 222 25% 11%;
+        --popover-foreground: 210 20% 98%;
+
+        --primary: 85 78% 45%;
+        --primary-foreground: 0 0% 100%;
+        --primary-hover: 85 78% 50%;
+
+        --secondary: 85 65% 25%;
+        --secondary-foreground: 85 65% 90%;
+
+        --muted: 220 20% 18%;
+        --muted-foreground: 220 10% 60%;
+
+        --accent: 220 20% 20%;
+        --accent-foreground: 85 65% 70%;
+
+        --destructive: 0 62% 45%;
+        --destructive-foreground: 0 0% 100%;
+
+        --success: 142 70% 40%;
+        --success-foreground: 0 0% 100%;
+
+        --border: 220 20% 18%;
+        --input: 220 20% 18%;
+        --ring: 85 78% 50%;
+
+        --sidebar-background: 222 30% 6%;
+        --sidebar-foreground: 220 10% 85%;
+        --sidebar-primary: 85 78% 50%;
+        --sidebar-primary-foreground: 0 0% 100%;
+        --sidebar-accent: 222 25% 14%;
+        --sidebar-accent-foreground: 220 10% 90%;
+        --sidebar-border: 222 25% 14%;
+        --sidebar-ring: 85 78% 50%;
+        --sidebar-muted: 220 15% 40%;
+
+        --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.3);
+        --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / 0.4), 0 2px 4px -2px hsl(0 0% 0% / 0.3);
+        --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.5), 0 4px 6px -4px hsl(0 0% 0% / 0.3);
+        --shadow-xl: 0 20px 25px -5px hsl(0 0% 0% / 0.6), 0 8px 10px -6px hsl(0 0% 0% / 0.4);
+    }
+
     * {
         @apply border-border;
     }

@@ -1,13 +1,18 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
-import type { FormEvent, ReactNode } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
+import { BadgeCheck, BadgeX, Filter, Search, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { AlunosContadores, type ContadoresAlunos } from '@/components/professor/AlunosContadores';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/Layouts/AppLayout';
+import { cn } from '@/lib/utils';
 
 type AlunoItem = {
     id: number;
     name: string;
+    ativo: boolean;
 };
 
 type LinkPagina = {
@@ -16,13 +21,23 @@ type LinkPagina = {
     active: boolean;
 };
 
+type AcaoAluno = {
+    tipo: 'inativar' | 'reativar';
+    id: number;
+    nome: string;
+};
+
 type Props = {
     alunos: {
         data: AlunoItem[];
         links: LinkPagina[];
     };
     filtro: string;
+    situacao: string;
+    contadores: ContadoresAlunos;
 };
+
+const coresAvatar = ['bg-emerald-500', 'bg-blue-500', 'bg-violet-500', 'bg-amber-500', 'bg-rose-500'];
 
 function rotulo(label: string): string {
     if (label.includes('Previous') || label.includes('Anterior')) {
@@ -34,112 +49,340 @@ function rotulo(label: string): string {
     return label;
 }
 
-export default function Index({ alunos, filtro }: Props) {
-    const form = useForm({ nome: filtro ?? '' });
+function ehNavegacao(label: string): boolean {
+    return rotulo(label) === 'Anterior' || rotulo(label) === 'Próxima';
+}
+
+function inicial(nome: string): string {
+    const letra = nome.trim().charAt(0).toUpperCase();
+    return letra || '?';
+}
+
+function corAvatar(nome: string): string {
+    const codigo = nome.charCodeAt(0) || 0;
+    return coresAvatar[codigo % coresAvatar.length];
+}
+
+function Situacao({ ativo }: { ativo: boolean }) {
+    if (ativo) {
+        return (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-success/20 bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
+                <BadgeCheck className="h-3.5 w-3.5" />
+                Ativo
+            </span>
+        );
+    }
+
+    return (
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+            <BadgeX className="h-3.5 w-3.5" />
+            Inativo
+        </span>
+    );
+}
+
+const BUSCA_MS = 400;
+const PROPS_LISTA = ['alunos', 'filtro', 'situacao'] as const;
+
+function parametrosBusca(nome: string, situacao: string): Record<string, string> {
+    const params: Record<string, string> = {};
+    const nomeLimpo = nome.trim();
+
+    if (nomeLimpo !== '') {
+        params.nome = nomeLimpo;
+    }
+    if (situacao === 'ativos' || situacao === 'inativos') {
+        params.situacao = situacao;
+    }
+
+    return params;
+}
+
+export default function Index({ alunos, filtro, situacao, contadores }: Props) {
+    const [nome, setNome] = useState(filtro ?? '');
+    const [buscando, setBuscando] = useState(false);
+    const [acao, setAcao] = useState<AcaoAluno | null>(null);
+    const buscaId = useRef(0);
+    const situacaoAtual = situacao === 'ativos' || situacao === 'inativos' ? situacao : '';
+    const filtrado = (filtro ?? '').trim() !== '' || situacaoAtual !== '';
+
+    const consultar = useCallback((proximoNome: string, proximaSituacao: string) => {
+        const id = ++buscaId.current;
+        router.cancelAll({ async: true, sync: false, prefetch: false });
+        router.get('/professor', parametrosBusca(proximoNome, proximaSituacao), {
+            only: [...PROPS_LISTA],
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+            async: true,
+            onStart: () => setBuscando(true),
+            onFinish: () => {
+                if (id === buscaId.current) {
+                    setBuscando(false);
+                }
+            },
+            onCancel: () => {
+                if (id === buscaId.current) {
+                    setBuscando(false);
+                }
+            },
+        });
+    }, []);
+
+    useEffect(() => {
+        setNome(filtro ?? '');
+    }, [filtro]);
+
+    useEffect(() => {
+        if (nome.trim() === (filtro ?? '')) {
+            return;
+        }
+
+        const timer = window.setTimeout(() => consultar(nome, situacaoAtual), BUSCA_MS);
+
+        return () => window.clearTimeout(timer);
+    }, [nome, filtro, situacaoAtual, consultar]);
 
     const pesquisar = (event: FormEvent) => {
         event.preventDefault();
-        form.post('/professor/pesquisar');
+        consultar(nome, situacaoAtual);
     };
 
-    const excluir = (id: number, nome: string) => {
-        if (!window.confirm(`Excluir o aluno ${nome}?`)) {
+    const confirmarAcao = () => {
+        if (!acao) {
             return;
         }
-        router.delete(`/professor/aluno/excluir/${id}`);
+
+        if (acao.tipo === 'inativar') {
+            router.delete(`/professor/aluno/excluir/${acao.id}`);
+        } else {
+            router.post(`/professor/aluno/reativar/${acao.id}`);
+        }
+
+        setAcao(null);
     };
+
+    const fecharAcao = useCallback(() => setAcao(null), []);
 
     return (
         <>
             <Head title="Alunos" />
-            <div className="mx-auto max-w-5xl space-y-6">
+            <div className="space-y-6">
                 <div>
-                    <h1 className="text-2xl font-semibold tracking-tight text-foreground">Alunos</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">Pesquise pelo nome ou abra a ficha de um aluno.</p>
+                    <h1 className="text-2xl font-bold tracking-tight text-foreground">Alunos</h1>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        Pesquise pelo nome ou abra a ficha. Inativar mantém o aluno e os treinos.
+                    </p>
                 </div>
 
-                <form onSubmit={pesquisar} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-end">
-                    <div className="flex-1">
-                        <Label htmlFor="nome">Nome</Label>
-                        <Input
-                            id="nome"
-                            value={form.data.nome}
-                            className="mt-1"
-                            onChange={(event) => form.setData('nome', event.target.value)}
-                        />
+                <AlunosContadores contadores={contadores} />
+
+                <form onSubmit={pesquisar} className="rounded-xl border border-border bg-card p-4 shadow-sm">
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                            <Filter className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-sm font-medium text-foreground">Filtros</span>
+                            {filtrado ? (
+                                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">
+                                    !
+                                </span>
+                            ) : null}
+                        </div>
+                        {filtrado ? (
+                            <Button asChild type="button" variant="ghost" size="sm" className="text-muted-foreground">
+                                <Link
+                                    href="/professor"
+                                    async
+                                    only={[...PROPS_LISTA]}
+                                    preserveState
+                                    preserveScroll
+                                    replace
+                                    onClick={() => setNome('')}
+                                >
+                                    <X className="h-4 w-4" />
+                                    Limpar
+                                </Link>
+                            </Button>
+                        ) : null}
                     </div>
-                    <div className="flex gap-2">
-                        <Button type="submit" disabled={form.processing}>
-                            Filtrar
-                        </Button>
-                        <Button asChild type="button" variant="outline">
-                            <Link href="/professor">Limpar</Link>
-                        </Button>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                        <div className="min-w-0 sm:col-span-2">
+                            <Label htmlFor="nome" className="text-xs font-medium text-muted-foreground">
+                                Nome
+                            </Label>
+                            <div className="relative mt-1.5">
+                                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                <Input
+                                    id="nome"
+                                    value={nome}
+                                    className="h-10 pl-9"
+                                    placeholder="Buscar aluno"
+                                    onChange={(event) => setNome(event.target.value)}
+                                />
+                            </div>
+                        </div>
+                        <div className="min-w-0">
+                            <Label htmlFor="situacao" className="text-xs font-medium text-muted-foreground">
+                                Situação
+                            </Label>
+                            <select
+                                id="situacao"
+                                value={situacaoAtual || 'todos'}
+                                className="mt-1.5 flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                onChange={(event) => consultar(nome, event.target.value === 'todos' ? '' : event.target.value)}
+                            >
+                                <option value="todos">Todos</option>
+                                <option value="ativos">Ativos</option>
+                                <option value="inativos">Inativos</option>
+                            </select>
+                        </div>
                     </div>
                 </form>
 
-                <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
-                    <table className="w-full text-left text-sm">
-                        <thead className="border-b border-border bg-muted/50 text-muted-foreground">
-                            <tr>
-                                <th className="px-4 py-3 font-medium">ID</th>
-                                <th className="px-4 py-3 font-medium">Nome</th>
-                                <th className="px-4 py-3 font-medium">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {alunos.data.length === 0 ? (
-                                <tr>
-                                    <td colSpan={3} className="px-4 py-8 text-center text-muted-foreground">
-                                        Nenhum aluno encontrado.
-                                    </td>
-                                </tr>
-                            ) : (
-                                alunos.data.map((aluno) => (
-                                    <tr key={aluno.id} className="border-b border-border last:border-0">
-                                        <td className="px-4 py-3 text-muted-foreground">{aluno.id}</td>
-                                        <td className="px-4 py-3 font-medium text-foreground">{aluno.name}</td>
-                                        <td className="px-4 py-3">
-                                            <div className="flex gap-2">
-                                                <Button asChild size="sm" variant="outline">
-                                                    <Link href={`/professor/${aluno.id}/aluno`}>Abrir</Link>
-                                                </Button>
-                                                <Button size="sm" variant="destructive" onClick={() => excluir(aluno.id, aluno.name)}>
-                                                    Excluir
-                                                </Button>
+                <div className={cn('overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-opacity', buscando && 'opacity-60')}>
+                    {alunos.data.length === 0 ? (
+                        <p className="px-4 py-8 text-center text-sm text-muted-foreground">Nenhum aluno encontrado.</p>
+                    ) : (
+                        <>
+                            <ul className="divide-y divide-border md:hidden">
+                                {alunos.data.map((aluno) => (
+                                    <li key={aluno.id} className="flex flex-col gap-3 p-4">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div className="flex min-w-0 items-center gap-3">
+                                                <div
+                                                    className={cn(
+                                                        'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white',
+                                                        corAvatar(aluno.name),
+                                                    )}
+                                                >
+                                                    {inicial(aluno.name)}
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <p className="truncate font-medium text-foreground">{aluno.name}</p>
+                                                    <p className="text-xs text-muted-foreground">ID {aluno.id}</p>
+                                                </div>
                                             </div>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                                            <Situacao ativo={aluno.ativo} />
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <Button asChild size="sm" variant="outline" className="w-full">
+                                                <Link href={`/professor/${aluno.id}/aluno`}>Abrir</Link>
+                                            </Button>
+                                            {aluno.ativo ? (
+                                                <Button size="sm" variant="destructive" className="w-full" onClick={() => setAcao({ tipo: 'inativar', id: aluno.id, nome: aluno.name })}>
+                                                    Inativar
+                                                </Button>
+                                            ) : (
+                                                <Button size="sm" variant="outline" className="w-full" onClick={() => setAcao({ tipo: 'reativar', id: aluno.id, nome: aluno.name })}>
+                                                    Reativar
+                                                </Button>
+                                            )}  
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
 
-                {alunos.links.length > 3 ? (
-                    <nav className="flex flex-wrap gap-2">
-                        {alunos.links.map((link, index) =>
-                            link.url ? (
-                                <Link
-                                    key={`${link.label}-${index}`}
-                                    href={link.url}
-                                    className={`rounded-md border px-3 py-1.5 text-sm ${
-                                        link.active
-                                            ? 'border-primary bg-primary text-primary-foreground'
-                                            : 'border-border bg-card text-foreground hover:bg-accent'
-                                    }`}
-                                >
-                                    {rotulo(link.label)}
-                                </Link>
-                            ) : (
-                                <span key={`${link.label}-${index}`} className="rounded-md border border-border px-3 py-1.5 text-sm text-muted-foreground">
-                                    {rotulo(link.label)}
-                                </span>
-                            ),
-                        )}
-                    </nav>
-                ) : null}
+                            <div className="hidden overflow-x-auto md:block">
+                                <table className="w-full text-left text-sm">
+                                    <thead className="border-b border-border bg-muted/50 text-muted-foreground">
+                                        <tr>
+                                            <th className="px-4 py-3 font-medium">Aluno</th>
+                                            <th className="px-4 py-3 font-medium">Situação</th>
+                                            <th className="px-4 py-3 font-medium">Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {alunos.data.map((aluno) => (
+                                            <tr key={aluno.id} className="border-b border-border last:border-0">
+                                                <td className="px-4 py-3">
+                                                    <div className="flex items-center gap-3">
+                                                        <div
+                                                            className={cn(
+                                                                'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white',
+                                                                corAvatar(aluno.name),
+                                                            )}
+                                                        >
+                                                            {inicial(aluno.name)}
+                                                        </div>
+                                                        <div className="min-w-0">
+                                                            <p className="font-medium text-foreground">{aluno.name}</p>
+                                                            <p className="text-xs text-muted-foreground">ID {aluno.id}</p>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td className="px-4 py-3">
+                                                    <Situacao ativo={aluno.ativo} />
+                                                </td>
+                                                <td className="px-4 py-3">
+                                                    <div className="flex gap-2">
+                                                        <Button asChild size="sm" variant="outline">
+                                                            <Link href={`/professor/${aluno.id}/aluno`}>Abrir</Link>
+                                                        </Button>
+                                                        {aluno.ativo ? (
+                                                            <Button size="sm" variant="destructive" onClick={() => setAcao({ tipo: 'inativar', id: aluno.id, nome: aluno.name })}>
+                                                                Inativar
+                                                            </Button>
+                                                        ) : (
+                                                            <Button size="sm" variant="outline" onClick={() => setAcao({ tipo: 'reativar', id: aluno.id, nome: aluno.name })}>
+                                                                Reativar
+                                                            </Button>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </>
+                    )}
+
+                    {alunos.links.length > 3 ? (
+                        <nav className="flex flex-wrap gap-2 border-t border-border px-4 py-3">
+                            {alunos.links.map((link, index) => {
+                                const classe = cn(
+                                    'inline-flex min-h-9 items-center rounded-md border px-3 py-1.5 text-sm',
+                                    !ehNavegacao(link.label) && !link.active && 'hidden sm:inline-flex',
+                                    link.active
+                                        ? 'border-primary bg-primary text-primary-foreground'
+                                        : 'border-border bg-card text-foreground hover:bg-accent',
+                                );
+
+                                return link.url ? (
+                                    <Link
+                                        key={`${link.label}-${index}`}
+                                        href={link.url}
+                                        className={classe}
+                                        async
+                                        only={[...PROPS_LISTA]}
+                                        preserveState
+                                        preserveScroll
+                                    >
+                                        {rotulo(link.label)}
+                                    </Link>
+                                ) : (
+                                    <span key={`${link.label}-${index}`} className={cn(classe, 'text-muted-foreground')}>
+                                        {rotulo(link.label)}
+                                    </span>
+                                );
+                            })}
+                        </nav>
+                    ) : null}
+                </div>
             </div>
+            <ConfirmDialog
+                aberto={acao !== null}
+                titulo={acao?.tipo === 'reativar' ? 'Reativar aluno' : 'Inativar aluno'}
+                descricao={
+                    acao?.tipo === 'reativar'
+                        ? `Reativar ${acao.nome}?`
+                        : `Inativar ${acao?.nome ?? ''}? O cadastro e os treinos permanecem.`
+                }
+                rotuloConfirmar={acao?.tipo === 'reativar' ? 'Reativar' : 'Inativar'}
+                destrutivo={acao?.tipo !== 'reativar'}
+                onConfirmar={confirmarAcao}
+                onFechar={fecharAcao}
+            />
         </>
     );
 }
