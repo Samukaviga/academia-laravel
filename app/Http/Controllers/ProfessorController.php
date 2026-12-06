@@ -6,6 +6,7 @@ use App\Mail\EnviarEmailTeste;
 use App\Models\Agrupamento;
 use App\Models\Exercicio;
 use App\Models\Treino;
+use App\Models\TreinoAlteracao;
 use App\Models\TreinoConcluido;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -59,6 +60,7 @@ class ProfessorController extends Controller
                 'treino_adicional' => (bool) $aluno->treino_adicional,
             ],
             'treinosConcluidos' => $treinosConcluidos,
+            'alteracoes' => $this->alteracoesDoAluno($id),
         ]);
     }
 
@@ -103,13 +105,30 @@ class ProfessorController extends Controller
 
         $nomeExercicio = $treino->exercicio->nome;
 
+        $this->registrarAlteracaoTreino(
+            (int) $request->id,
+            'incluiu',
+            (string) $request->tipo,
+            $this->descreverExercicio($nomeExercicio, $request->serie, $request->obs),
+        );
+
         return to_route('treinoAluno', ['id' => $request->id, 'tipo' => $request->tipo])
             ->with('mensagem.sucesso', "Treino de $nomeExercicio adicionado");
     }
 
     public function deletarTreino(int $id_treino, Request $request)
     {
-        Treino::destroy($id_treino);
+        $treino = Treino::with('exercicio')->find($id_treino);
+
+        if ($treino) {
+            $this->registrarAlteracaoTreino(
+                (int) $treino->id_user,
+                'removeu',
+                (string) $treino->tipo,
+                $this->descreverExercicio($treino->exercicio?->nome, $treino->serie, $treino->obs),
+            );
+            $treino->delete();
+        }
 
         return to_route('treinoAluno', ['id' => $request->id, 'tipo' => $request->tipo])
             ->with('mensagemSucesso', 'Treino excluido com sucesso!');
@@ -266,6 +285,8 @@ class ProfessorController extends Controller
 
         Treino::where(['id_user' => $request->id_aluno])->delete();
 
+        $agrupamentos->load('exercicio');
+
         foreach ($agrupamentos as $agrupamento) {
             Treino::create([
                 'serie' => $agrupamento->serie,
@@ -276,6 +297,20 @@ class ProfessorController extends Controller
                 'concluido' => false,
             ]);
         }
+
+        $nomes = $agrupamentos
+            ->map(fn (Agrupamento $item) => $item->exercicio?->nome)
+            ->filter()
+            ->implode(', ');
+        $quantidade = $agrupamentos->count();
+        $exercicios = $quantidade === 1 ? '1 exercício' : $quantidade.' exercícios';
+
+        $this->registrarAlteracaoTreino(
+            (int) $request->id_aluno,
+            'aplicou',
+            (string) $request->tipo,
+            $this->rotuloNivel($request->nivel).' · '.$exercicios.($nomes !== '' ? ' · '.$nomes : ''),
+        );
 
         return to_route('treinoAluno', ['id' => $request->id_aluno, 'tipo' => $agrupamento->tipo])
             ->with('mensagem.sucesso', 'Agrupamento adicionado ao Treino com sucesso!');
@@ -315,10 +350,20 @@ class ProfessorController extends Controller
 
     public function editarDadosExercicioPost(Request $request)
     {
-        $treino = Treino::findOrFail($request->id_treino);
+        $treino = Treino::with('exercicio')->findOrFail($request->id_treino);
+        $descricao = $this->descreverMudanca($treino, $request->serie, $request->obs);
         $treino->serie = $request->serie;
         $treino->obs = $request->obs;
         $treino->save();
+
+        if ($descricao !== null) {
+            $this->registrarAlteracaoTreino(
+                (int) $treino->id_user,
+                'alterou',
+                (string) $treino->tipo,
+                $descricao,
+            );
+        }
 
         return to_route('gif', ['id_treino' => $treino->id])
             ->with('mensagem.sucesso', 'Treino atualizado com sucesso');
@@ -341,11 +386,19 @@ class ProfessorController extends Controller
     public function editarAlunoPost(Request $request)
     {
         $user = User::findOrFail($request->id_aluno);
-        $user->data_inicio = $request->data_inicio ?: null;
-        $user->data_troca = $request->data_troca ?: null;
+        $inicio = $request->data_inicio ?: null;
+        $troca = $request->data_troca ?: null;
+        $descricao = $this->descreverDatas($user, $inicio, $troca);
+        $user->data_inicio = $inicio;
+        $user->data_troca = $troca;
         $user->save();
 
-        return to_route('professor')->with('mensagem.sucesso', 'Dados do aluno atualizado com sucesso');
+        if ($descricao !== null) {
+            $this->registrarAlteracaoTreino((int) $user->id, 'datas', null, $descricao);
+        }
+
+        return redirect("/professor/{$user->id}/aluno")
+            ->with('mensagem.sucesso', 'Dados do aluno atualizado com sucesso');
     }
 
     public function pesquisar(Request $request)
@@ -612,6 +665,117 @@ class ProfessorController extends Controller
         }
 
         return Carbon::parse($valor)->format('d/m/Y');
+    }
+
+    private function alteracoesDoAluno(int $id)
+    {
+        return TreinoAlteracao::query()
+            ->where('id_aluno', $id)
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (TreinoAlteracao $item) => [
+                'id' => $item->id,
+                'acao' => $item->acao,
+                'tipo' => $item->tipo,
+                'descricao' => $item->descricao,
+                'professor' => $item->professor,
+                'data' => Carbon::parse($item->created_at)->translatedFormat('d \d\e F, Y'),
+                'hora' => Carbon::parse($item->created_at)->format('H:i'),
+            ])
+            ->values();
+    }
+
+    private function registrarAlteracaoTreino(int $idAluno, string $acao, ?string $tipo, string $descricao): void
+    {
+        $professor = auth()->user();
+
+        TreinoAlteracao::query()->create([
+            'id_aluno' => $idAluno,
+            'id_professor' => $professor?->id,
+            'professor' => $professor?->name,
+            'acao' => $acao,
+            'tipo' => $tipo,
+            'descricao' => $descricao,
+        ]);
+    }
+
+    private function descreverExercicio(?string $nome, mixed $serie, mixed $obs): string
+    {
+        $texto = ($nome !== null && $nome !== '' ? $nome : 'Exercício').' · '.$this->textoOuTraco($serie);
+        $observacao = trim((string) ($obs ?? ''));
+
+        if ($observacao !== '') {
+            $texto .= ' · '.$observacao;
+        }
+
+        return $texto;
+    }
+
+    private function descreverMudanca(Treino $treino, mixed $serie, mixed $obs): ?string
+    {
+        $serieAntes = trim((string) ($treino->serie ?? ''));
+        $obsAntes = trim((string) ($treino->obs ?? ''));
+        $serieNova = trim((string) ($serie ?? ''));
+        $obsNova = trim((string) ($obs ?? ''));
+        $partes = [];
+
+        if ($serieAntes !== $serieNova) {
+            $partes[] = 'série de '.$this->textoOuTraco($serieAntes).' para '.$this->textoOuTraco($serieNova);
+        }
+
+        if ($obsAntes !== $obsNova) {
+            $partes[] = 'observação de '.$this->textoOuTraco($obsAntes).' para '.$this->textoOuTraco($obsNova);
+        }
+
+        if ($partes === []) {
+            return null;
+        }
+
+        $nome = $treino->exercicio?->nome ?: 'Exercício';
+
+        return $nome.': '.implode('; ', $partes);
+    }
+
+    private function descreverDatas(User $user, mixed $inicio, mixed $troca): ?string
+    {
+        $partes = [];
+        $inicioAntes = $this->dataInput($user->data_inicio);
+        $trocaAntes = $this->dataInput($user->data_troca);
+        $inicioNova = $this->dataInput($inicio);
+        $trocaNova = $this->dataInput($troca);
+
+        if ($inicioAntes !== $inicioNova) {
+            $partes[] = 'data de início de '.$this->dataExibicao($inicioAntes).' para '.$this->dataExibicao($inicioNova);
+        }
+
+        if ($trocaAntes !== $trocaNova) {
+            $partes[] = 'data de troca de '.$this->dataExibicao($trocaAntes).' para '.$this->dataExibicao($trocaNova);
+        }
+
+        if ($partes === []) {
+            return null;
+        }
+
+        $texto = implode('; ', $partes);
+
+        return ucfirst($texto);
+    }
+
+    private function textoOuTraco(mixed $valor): string
+    {
+        $texto = trim((string) ($valor ?? ''));
+
+        return $texto === '' ? '—' : $texto;
+    }
+
+    private function rotuloNivel(mixed $nivel): string
+    {
+        return match ((string) $nivel) {
+            '1' => 'Iniciante',
+            '2' => 'Intermediario',
+            '3' => 'Avançado',
+            default => (string) $nivel,
+        };
     }
 
     private function dataInput(mixed $valor): string

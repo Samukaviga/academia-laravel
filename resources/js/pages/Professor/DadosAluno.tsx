@@ -4,6 +4,7 @@ import { useCallback, useState, type FormEvent, type ReactNode } from 'react';
 import { FichaAluno, type AlunoFicha, type TreinoConcluido } from '@/components/aluno/FichaAluno';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { EditarAlunoDialog } from '@/components/professor/EditarAlunoDialog';
+import { HistoricoAlteracoes, type AlteracaoTreino } from '@/components/professor/HistoricoAlteracoes';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/Layouts/AppLayout';
 
@@ -15,9 +16,10 @@ type AlunoPagina = AlunoFicha & {
 type Props = {
     aluno: AlunoPagina;
     treinosConcluidos: TreinoConcluido[];
+    alteracoes: AlteracaoTreino[];
 };
 
-export default function DadosAluno({ aluno, treinosConcluidos }: Props) {
+export default function DadosAluno({ aluno, treinosConcluidos, alteracoes }: Props) {
     const [editando, setEditando] = useState(false);
     const form = useForm({
         id_aluno: aluno.id,
@@ -43,7 +45,10 @@ export default function DadosAluno({ aluno, treinosConcluidos }: Props) {
 
     const salvar = (event: FormEvent) => {
         event.preventDefault();
-        form.put(`/professor/${aluno.id}/aluno/editar`);
+        form.put(`/professor/${aluno.id}/aluno/editar`, {
+            preserveScroll: true,
+            onSuccess: () => setEditando(false),
+        });
     };
 
     return (
@@ -76,6 +81,7 @@ export default function DadosAluno({ aluno, treinosConcluidos }: Props) {
                     saudeVazio="—"
                     mostrarEditar={false}
                 />
+                <HistoricoAlteracoes itens={alteracoes} />
             </div>
             <EditarAlunoDialog
                 aberto={editando}

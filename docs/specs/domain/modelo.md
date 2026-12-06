@@ -80,3 +80,19 @@ Histórico de sessão, não a lista de exercícios.
 Regra: no máximo um registro por aluno, por tipo, por dia civil. Concluir de novo no mesmo dia não duplica a linha. Depois de registrar, todos os exercícios daquele tipo do aluno voltam com `concluido = 0`.
 
 A data na ficha aparece em português (`d de F, Y`) e a hora em `H:i`.
+
+## Alteração de treino (`treino_alteracao`)
+
+O que o professor fez no treino de um aluno. Não é a lista atual nem o histórico de conclusão.
+
+| Campo | Uso |
+|-------|-----|
+| `id_aluno` | Aluno |
+| `id_professor` | Quem alterou. Fica vazio se esse usuário deixar de existir |
+| `professor` | Nome gravado na hora |
+| `acao` | `incluiu`, `removeu`, `alterou`, `aplicou` ou `datas` |
+| `tipo` | `A`, `B`, `C` ou `D`. Vazio na alteração de datas |
+| `descricao` | Texto congelado: exercício, série, observação, treino pronto ou datas do plano |
+| `created_at` | Data e hora |
+
+Entra uma linha ao incluir exercício, remover uma linha, mudar série ou observação, aplicar um treino pronto, ou mudar `data_inicio` ou `data_troca`. Gravar a mesma série e a mesma observação não cria linha. Gravar as mesmas datas não cria linha. Modelo vazio não cria linha. A descrição das datas usa `d/m/Y`, e vazio aparece como —. A ficha do professor lista da mais recente para a mais antiga. A home do aluno não recebe essa lista. A data segue `d de F, Y` e a hora `H:i`.
