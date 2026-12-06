@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/Layouts/AppLayout';
 
@@ -22,10 +23,11 @@ export default function Gif({ treino, editarHref, voltarHref, voltarLabel }: Pro
         <>
             <Head title={treino.nome} />
             <div className="mx-auto max-w-3xl">
-                <Link href={voltarHref || '/alunos'} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-                    {voltarLabel || 'Início'}
-                </Link>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">{treino.nome}</h1>
+                <PageHeader
+                    backHref={voltarHref || '/alunos'}
+                    backLabel={voltarLabel || 'Início'}
+                    title={treino.nome}
+                />
 
                 <div className="mt-6 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
                     {treino.imagem ? (

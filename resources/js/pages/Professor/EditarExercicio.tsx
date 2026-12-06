@@ -1,6 +1,7 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 import type { FormEvent, ReactNode } from 'react';
-import { InputError } from '@/components/InputError';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { InputError } from '@/components/ui/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -31,10 +32,11 @@ export default function EditarExercicio({ treino }: Props) {
         <>
             <Head title="Editar exercício" />
             <div className="mx-auto max-w-3xl">
-                <Link href={`/professor/aluno/gif/${treino.id}`} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-                    {treino.nome ?? 'Exercício'}
-                </Link>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Editar dados</h1>
+                <PageHeader
+                    backHref={`/professor/aluno/gif/${treino.id}`}
+                    backLabel={treino.nome ?? 'Exercício'}
+                    title="Editar dados"
+                />
 
                 <form onSubmit={submit} className="mt-6 space-y-4 rounded-xl border border-border bg-card p-6 shadow-sm">
                     <div>

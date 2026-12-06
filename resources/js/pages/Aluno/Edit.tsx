@@ -1,9 +1,12 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 import type { FormEvent, ReactNode } from 'react';
-import { InputError } from '@/components/InputError';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { objetivos } from '@/constants/objetivos';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { InputError } from '@/components/ui/input-error';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import AppLayout from '@/Layouts/AppLayout';
 
 type Props = {
@@ -15,8 +18,6 @@ type Props = {
         data_nascimento: string;
     };
 };
-
-const objetivos = ['Emagrecimento', 'Hipertrofia', 'Hipertrofia + Emagrecimento'];
 
 export default function Edit({ aluno }: Props) {
     const form = useForm({
@@ -39,10 +40,7 @@ export default function Edit({ aluno }: Props) {
         <>
             <Head title="Editar meus dados" />
             <div className="mx-auto max-w-3xl">
-                <Link href="/alunos" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-                    Início
-                </Link>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Editar meus dados</h1>
+                <PageHeader backHref="/alunos" backLabel="Início" title="Editar meus dados" />
 
                 <form onSubmit={submit} className="mt-6 space-y-4 rounded-xl border border-border bg-card p-6 shadow-sm">
                     <div>
@@ -72,11 +70,10 @@ export default function Edit({ aluno }: Props) {
 
                     <div>
                         <Label htmlFor="objetivo">Objetivo</Label>
-                        <select
+                        <Select
                             id="objetivo"
                             value={form.data.objetivo}
                             onChange={(event) => form.setData('objetivo', event.target.value)}
-                            className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <option value="">Objetivo</option>
                             {opcoes.map((opcao) => (
@@ -84,7 +81,7 @@ export default function Edit({ aluno }: Props) {
                                     {opcao}
                                 </option>
                             ))}
-                        </select>
+                        </Select>
                         <InputError message={form.errors.objetivo} />
                     </div>
 

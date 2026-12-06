@@ -22,6 +22,3 @@ export const niveis = [
     { value: '2', label: 'Intermediario' },
     { value: '3', label: 'Avançado' },
 ];
-
-export const selectClass =
-    'mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';

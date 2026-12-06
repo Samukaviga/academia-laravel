@@ -1,11 +1,13 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { BadgeCheck, BadgeX, Filter, Search, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { AlunosContadores, type ContadoresAlunos } from '@/components/professor/AlunosContadores';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import AppLayout from '@/Layouts/AppLayout';
 import { cn } from '@/lib/utils';
 
@@ -168,12 +170,11 @@ export default function Index({ alunos, filtro, situacao, contadores }: Props) {
         <>
             <Head title="Alunos" />
             <div className="space-y-6">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-foreground">Alunos</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        Pesquise pelo nome ou abra a ficha. Inativar mantém o aluno e os treinos.
-                    </p>
-                </div>
+                <PageHeader
+                    title="Alunos"
+                    description="Pesquise pelo nome ou abra a ficha. Inativar mantém o aluno e os treinos."
+                    titleClassName="font-bold"
+                />
 
                 <AlunosContadores contadores={contadores} />
 
@@ -225,16 +226,16 @@ export default function Index({ alunos, filtro, situacao, contadores }: Props) {
                             <Label htmlFor="situacao" className="text-xs font-medium text-muted-foreground">
                                 Situação
                             </Label>
-                            <select
+                            <Select
                                 id="situacao"
                                 value={situacaoAtual || 'todos'}
-                                className="mt-1.5 flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                className="mt-1.5"
                                 onChange={(event) => consultar(nome, event.target.value === 'todos' ? '' : event.target.value)}
                             >
                                 <option value="todos">Todos</option>
                                 <option value="ativos">Ativos</option>
                                 <option value="inativos">Inativos</option>
-                            </select>
+                            </Select>
                         </div>
                     </div>
                 </form>

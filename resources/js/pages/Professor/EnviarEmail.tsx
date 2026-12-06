@@ -1,8 +1,10 @@
 import { Head, useForm } from '@inertiajs/react';
 import type { FormEvent, ReactNode } from 'react';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/Layouts/AppLayout';
 
 export default function EnviarEmail() {
@@ -20,19 +22,17 @@ export default function EnviarEmail() {
         <>
             <Head title="Enviar e-mail" />
             <div className="mx-auto max-w-3xl">
-                <h1 className="text-2xl font-semibold tracking-tight text-foreground">Enviar e-mail</h1>
-                <p className="mt-1 text-sm text-muted-foreground">A mensagem abre a prévia do e-mail.</p>
+                <PageHeader title="Enviar e-mail" description="A mensagem abre a prévia do e-mail." />
 
                 <form onSubmit={submit} className="mt-6 space-y-4 rounded-xl border border-border bg-card p-6 shadow-sm">
                     <div>
                         <Label htmlFor="mensagem">Mensagem</Label>
-                        <textarea
+                        <Textarea
                             id="mensagem"
                             value={form.data.mensagem}
                             rows={4}
                             placeholder="Digite sua mensagem aqui..."
                             onChange={(event) => form.setData('mensagem', event.target.value)}
-                            className="mt-1 flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         />
                     </div>
                     <div>

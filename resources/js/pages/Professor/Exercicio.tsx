@@ -1,10 +1,12 @@
 import { Head, useForm } from '@inertiajs/react';
 import type { FormEvent, ReactNode } from 'react';
-import { InputError } from '@/components/InputError';
-import { agrupamentosCadastro, selectClass } from '@/components/professor/agrupamentos';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { agrupamentosCadastro } from '@/constants/agrupamentos';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { InputError } from '@/components/ui/input-error';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import AppLayout from '@/Layouts/AppLayout';
 
 export default function Exercicio() {
@@ -23,17 +25,15 @@ export default function Exercicio() {
         <>
             <Head title="Adicionar exercício" />
             <div className="mx-auto max-w-3xl">
-                <h1 className="text-2xl font-semibold tracking-tight text-foreground">Adicionar exercício</h1>
-                <p className="mt-1 text-sm text-muted-foreground">O arquivo precisa ser um GIF.</p>
+                <PageHeader title="Adicionar exercício" description="O arquivo precisa ser um GIF." />
 
                 <form onSubmit={submit} className="mt-6 space-y-4 rounded-xl border border-border bg-card p-6 shadow-sm">
                     <div>
                         <Label htmlFor="agrupamento">Agrupamento</Label>
-                        <select
+                        <Select
                             id="agrupamento"
                             value={form.data.agrupamento}
                             onChange={(event) => form.setData('agrupamento', event.target.value)}
-                            className={selectClass}
                         >
                             <option value="">Agrupamento</option>
                             {agrupamentosCadastro.map((item) => (
@@ -41,7 +41,7 @@ export default function Exercicio() {
                                     {item.label}
                                 </option>
                             ))}
-                        </select>
+                        </Select>
                         <InputError message={form.errors.agrupamento} />
                     </div>
                     <div>

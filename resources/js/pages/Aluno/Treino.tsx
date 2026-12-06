@@ -1,5 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/Layouts/AppLayout';
 import type { SharedProps } from '@/types';
@@ -38,12 +39,7 @@ export default function Treino({ tipo, treinos }: Props) {
             <Head title={`Treino ${tipo}`} />
             <div className="mx-auto max-w-3xl space-y-4">
                 <div className="flex items-end justify-between gap-3">
-                    <div>
-                        <Link href="/alunos" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-                            Início
-                        </Link>
-                        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">Treino {tipo}</h1>
-                    </div>
+                    <PageHeader backHref="/alunos" backLabel="Início" title={`Treino ${tipo}`} />
                     <Button asChild>
                         <Link href={`/alunos/${auth.user?.id}/concluir/${tipo}`}>Concluir</Link>
                     </Button>

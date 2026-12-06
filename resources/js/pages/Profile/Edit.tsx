@@ -1,6 +1,7 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
 import type { FormEvent, ReactNode } from 'react';
-import { InputError } from '@/components/InputError';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { InputError } from '@/components/ui/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -46,7 +47,7 @@ export default function Edit() {
         <>
             <Head title="Perfil" />
             <div className="mx-auto max-w-xl space-y-6">
-                <h1 className="text-2xl font-semibold tracking-tight text-foreground">Perfil</h1>
+                <PageHeader title="Perfil" />
 
                 <form onSubmit={salvarPerfil} className="space-y-4 rounded-xl border border-border bg-card p-6 shadow-sm">
                     <h2 className="text-lg font-semibold text-foreground">Dados</h2>

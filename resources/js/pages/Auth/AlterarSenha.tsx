@@ -1,6 +1,7 @@
 import { Head, useForm } from '@inertiajs/react';
 import type { FormEvent, ReactNode } from 'react';
-import { InputError } from '@/components/InputError';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { InputError } from '@/components/ui/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,8 +25,7 @@ export default function AlterarSenha() {
         <>
             <Head title="Alterar senha" />
             <div className="mx-auto max-w-xl">
-                <h1 className="text-2xl font-semibold tracking-tight text-foreground">Alterar senha</h1>
-                <p className="mt-1 text-sm text-muted-foreground">A senha nova precisa ter pelo menos 4 caracteres.</p>
+                <PageHeader title="Alterar senha" description="A senha nova precisa ter pelo menos 4 caracteres." />
 
                 <InputError message={(form.errors as { senha_atual?: string }).senha_atual} />
 

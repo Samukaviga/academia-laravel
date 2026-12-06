@@ -1,7 +1,8 @@
 import { router } from '@inertiajs/react';
-import { InputError } from '@/components/InputError';
+import { agrupamentosTreino } from '@/constants/agrupamentos';
+import { InputError } from '@/components/ui/input-error';
 import { Label } from '@/components/ui/label';
-import { agrupamentosTreino, selectClass } from '@/components/professor/agrupamentos';
+import { Select } from '@/components/ui/select';
 
 export type ExercicioOpcao = {
     id: number;
@@ -47,12 +48,11 @@ export function CamposExercicio({
         <>
             <div>
                 <Label htmlFor="agrupamento">Agrupamento</Label>
-                <select
+                <Select
                     id="agrupamento"
                     name="agrupamento"
                     value={agrupamento}
                     onChange={(event) => escolherAgrupamento(event.target.value)}
-                    className={selectClass}
                 >
                     <option value="">Agrupamento</option>
                     {agrupamentosTreino.map((item) => (
@@ -60,17 +60,16 @@ export function CamposExercicio({
                             {item.label}
                         </option>
                     ))}
-                </select>
+                </Select>
                 <InputError message={erroAgrupamento} />
             </div>
             <div>
                 <Label htmlFor="exercicio">Exercício</Label>
-                <select
+                <Select
                     id="exercicio"
                     name="exercicio"
                     value={exercicio}
                     onChange={(event) => onExercicio(event.target.value)}
-                    className={selectClass}
                 >
                     <option value="">Selecione o exercício</option>
                     {exercicios.map((item) => (
@@ -78,7 +77,7 @@ export function CamposExercicio({
                             {item.nome}
                         </option>
                     ))}
-                </select>
+                </Select>
                 <InputError message={erroExercicio} />
             </div>
         </>
