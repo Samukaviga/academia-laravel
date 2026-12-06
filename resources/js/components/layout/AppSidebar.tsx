@@ -58,16 +58,7 @@ function menuFor(user: AuthUser): NavItem[] {
         return [
             { kind: 'link', label: 'Alunos', href: '/professor', icon: LayoutGrid, exact: true },
             { kind: 'link', label: 'Adicionar exercício', href: '/professor/exercicio', icon: Dumbbell, exact: true },
-            {
-                kind: 'group',
-                label: 'Treino pronto',
-                icon: Layers,
-                children: [
-                    { label: 'Agrupamentos A', href: '/professor/agrupamentos/A' },
-                    { label: 'Agrupamentos B', href: '/professor/agrupamentos/B' },
-                    { label: 'Agrupamentos C', href: '/professor/agrupamentos/C' },
-                ],
-            },
+            { kind: 'link', label: 'Agrupamentos', href: '/professor/agrupamentos', icon: Layers, exact: true },
             { kind: 'link', label: 'Enviar e-mail', href: '/enviarEmail', icon: Mail, exact: true },
         ];
     }

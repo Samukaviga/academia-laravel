@@ -45,8 +45,8 @@ export default function EditarAgrupamento({ tipo, nivel, agrupamentos, exercicio
             <Head title={`${titulo} — ${tipo}`} />
             <div className="mx-auto max-w-3xl space-y-8">
                 <PageHeader
-                    backHref={`/professor/agrupamentos/${tipo}`}
-                    backLabel={`Agrupamentos ${tipo}`}
+                    backHref="/professor/agrupamentos"
+                    backLabel="Agrupamentos"
                     title={`Treino ${tipo} — ${titulo}`}
                 />
 

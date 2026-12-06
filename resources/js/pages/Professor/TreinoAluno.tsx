@@ -103,7 +103,7 @@ export default function TreinoAluno({ tipo, alunoId, treinos, exercicios }: Prop
                             Adicionar
                         </Button>
                         <Button asChild variant="outline">
-                            <Link href={`/professor/agrupamentos/${tipo}`}>Editar agrupamentos</Link>
+                            <Link href="/professor/agrupamentos">Editar agrupamentos</Link>
                         </Button>
                     </div>
                 </form>

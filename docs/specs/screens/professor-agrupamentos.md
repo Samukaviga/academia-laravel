@@ -5,6 +5,7 @@ id: SPEC-ACAD-SCREEN-PROFESSOR-AGRUPAMENTOS
 status: accepted
 papel: professor
 rotas:
+  - GET /professor/agrupamentos
   - GET /professor/agrupamentos/{tipo}
   - GET /professor/agrupamento/{tipo}/editar/{nivel}
   - POST /professor/agrupamento/adicionar
@@ -18,9 +19,11 @@ paginas:
 
 Manter os modelos A, B e C em três níveis: Iniciante (`1`), Intermediario (`2`) e Avançado (`3`).
 
-## Lista de níveis
+## Lista
 
-`GET /professor/agrupamentos/{tipo}` lista os três níveis com link para editar. O menu do professor aponta para os tipos A, B e C.
+`GET /professor/agrupamentos` mostra A, B e C na mesma tela. Cada tipo lista Iniciante, Intermediario e Avançado, com a quantidade de exercícios daquele modelo e o link para editar. O menu do professor tem um único item, Agrupamentos.
+
+`GET /professor/agrupamentos/{tipo}` redireciona para essa lista. A, B e C continuam sendo listas distintas na edição.
 
 ## Editar um nível
 
@@ -35,4 +38,5 @@ Excluir remove só aquela linha do modelo. Não mexe nos treinos já copiados pa
 - [ ] Iniciante de A e iniciante de B são listas diferentes
 - [ ] Excluir uma linha do modelo não apaga o exercício do catálogo
 - [ ] Excluir uma linha do modelo não altera o treino de quem já recebeu a cópia
+- [ ] O menu abre uma única lista com A, B e C
 - [ ] Tipo fora de A, B e C não entra no menu

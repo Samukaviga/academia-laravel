@@ -134,11 +134,27 @@ class ProfessorController extends Controller
         return redirect('/professor/exercicio')->with('mensagem.sucesso', "Exercicio $request->nome adicionado");
     }
 
-    public function agrupamentos(Request $request)
+    public function agrupamentos()
     {
+        $quantidades = Agrupamento::query()
+            ->selectRaw('tipo, nivel, COUNT(*) as total')
+            ->groupBy('tipo', 'nivel')
+            ->get()
+            ->map(fn (Agrupamento $item) => [
+                'tipo' => (string) $item->tipo,
+                'nivel' => (string) $item->nivel,
+                'total' => (int) $item->total,
+            ])
+            ->values();
+
         return Inertia::render('Professor/Agrupamentos', [
-            'tipo' => $request->tipo,
+            'quantidades' => $quantidades,
         ]);
+    }
+
+    public function agrupamentosLegado()
+    {
+        return redirect('/professor/agrupamentos');
     }
 
     public function editarAgrupamento(Request $request)

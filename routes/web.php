@@ -93,7 +93,9 @@ Route::middleware(['teste'])->group(function () {
     
         Route::post('/professor/exercicio/adicionar', [ProfessorController::class, 'adicionarExercicioPost']);
     
-        Route::get('/professor/agrupamentos/{tipo}', [ProfessorController::class, 'agrupamentos']);
+        Route::get('/professor/agrupamentos', [ProfessorController::class, 'agrupamentos']);
+
+        Route::get('/professor/agrupamentos/{tipo}', [ProfessorController::class, 'agrupamentosLegado']);
     
         Route::get('/professor/agrupamento/{tipo}/editar/{nivel}', [ProfessorController::class, 'editarAgrupamento']);
     

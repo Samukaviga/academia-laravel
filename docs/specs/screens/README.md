@@ -13,5 +13,5 @@ Uma spec por fluxo. Status `accepted` descreve o contrato. Desvio do código est
 | [professor-ficha](./professor-ficha.md) | professor | `GET /professor/{id}/aluno` |
 | [professor-treino](./professor-treino.md) | professor | `GET /professor/{id}/aluno/treino/{tipo}` |
 | [professor-exercicio](./professor-exercicio.md) | professor | `GET /professor/exercicio` |
-| [professor-agrupamentos](./professor-agrupamentos.md) | professor | `GET /professor/agrupamentos/{tipo}` |
+| [professor-agrupamentos](./professor-agrupamentos.md) | professor | `GET /professor/agrupamentos` |
 | [professor-email](./professor-email.md) | professor | `GET /enviarEmail` |

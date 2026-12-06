@@ -17,6 +17,12 @@ export const agrupamentosCadastro = [
     ...agrupamentosTreino.slice(1),
 ];
 
+export const tiposTreinoPronto = [
+    { value: 'A', label: 'Treino A' },
+    { value: 'B', label: 'Treino B' },
+    { value: 'C', label: 'Treino C' },
+];
+
 export const niveis = [
     { value: '1', label: 'Iniciante' },
     { value: '2', label: 'Intermediario' },
