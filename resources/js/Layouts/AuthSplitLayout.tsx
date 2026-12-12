@@ -76,7 +76,7 @@ export default function AuthSplitLayout({
                                 </div>
                                 <div className="flex flex-col items-center gap-5">
                                     <img
-                                        src="/logo/logo-academia.jpg"
+                                        src="/logo/logo-academia.png"
                                         alt="Academia"
                                         className="h-20 w-auto object-contain sm:h-28 md:h-32"
                                     />

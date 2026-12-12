@@ -281,7 +281,7 @@ export function AppSidebar() {
             >
                 <Link href={homeHref} onClick={() => setMobileOpen(false)} className="flex min-w-0 items-center">
                     <img
-                        src="/logo/logo-academia.jpg"
+                        src="/logo/logo-academia.png"
                         alt="Academia"
                         className={cn('object-contain', compact ? 'h-10 w-10 rounded-md' : 'h-10 w-auto max-w-[150px]')}
                     />
