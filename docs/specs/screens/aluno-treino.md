@@ -19,11 +19,11 @@ Executar um tipo de treino: ver exercícios, marcar "Feito", abrir o GIF e concl
 
 ## Lista
 
-Cada item mostra rótulo (`A1`, `A2`, …), nome do exercício, série e, quando houver, a repetição, na ordem definida pelo professor. Lista vazia: "Nenhum exercício neste treino."
+Cada item mostra rótulo (`A1`, `A2`, …), nome do exercício, série e, quando houver, a repetição, na ordem definida pelo professor. A lista cabe em um cartão, com o progresso da sessão no topo. No celular, GIF e **Feito** ficam em botões de toque largo, e **Concluir treino** permanece fixo no rodapé. Lista vazia: "Nenhum exercício neste treino."
 
-O checkbox "Feito" alterna `treino.concluido` e permanece na mesma tela.
+O controle **Feito** alterna `treino.concluido` e permanece na mesma tela.
 
-O nome do exercício abre o GIF: nome, repetição quando houver, observação e imagem. Sem imagem, a tela segue sem o GIF.
+O nome do exercício e o botão **GIF** abrem a mesma tela: nome, repetição quando houver, observação e imagem. Sem imagem, a tela segue sem o GIF.
 
 ## Concluir
 
