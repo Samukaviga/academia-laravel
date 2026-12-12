@@ -56,7 +56,9 @@ O GIF mostra nome, série, repetição quando houver, observação e imagem, com
 
 Na lista, **Editar** abre um diálogo com a série, a repetição e a observação daquela linha. Série é obrigatória, até 50 caracteres. Repetição e observação são opcionais, até 50. Gravar permanece na lista: "Treino atualizado com sucesso".
 
-O atalho do GIF abre a página de edição. Salvar nessa página volta ao GIF com a mesma mensagem.
+O atalho **Editar** do GIF abre um diálogo na mesma página, com a série, a repetição e a observação. As regras são as da lista. Gravar permanece no GIF: "Treino atualizado com sucesso".
+
+A rota `GET /professor/aluno/editarDadosExercicio/{id_treino}` continua mostrando o mesmo formulário em página. Salvar por ela volta ao GIF com a mesma mensagem.
 
 Não altera o catálogo global do exercício. Gravar a mesma série, a mesma repetição e a mesma observação não cria linha no histórico.
 

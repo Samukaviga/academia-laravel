@@ -1,8 +1,9 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, Check, ImageOff, Pencil } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { CronometroDescanso } from '@/components/aluno/CronometroDescanso';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { EditarDadosTreinoDialog } from '@/components/professor/EditarDadosTreinoDialog';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/Layouts/AppLayout';
 import { cn } from '@/lib/utils';
@@ -32,6 +33,8 @@ export default function Gif({ treino, editarHref, voltarHref, voltarLabel }: Pro
     const destino = voltarHref || '/alunos';
     const rotuloVoltar = voltarLabel || 'Início';
     const podeMarcar = typeof treino.id === 'number' && typeof treino.concluido === 'boolean';
+    const erros = usePage().props.errors as Partial<Record<'serie' | 'repeticao' | 'obs', string>>;
+    const [edicaoAberta, setEdicaoAberta] = useState(false);
     const [feito, setFeito] = useState(Boolean(treino.concluido));
     const [pendente, setPendente] = useState(false);
     const metricas = [
@@ -42,6 +45,12 @@ export default function Gif({ treino, editarHref, voltarHref, voltarLabel }: Pro
     useEffect(() => {
         setFeito(Boolean(treino.concluido));
     }, [treino.concluido]);
+
+    useEffect(() => {
+        if (editarHref && (erros.serie || erros.repeticao || erros.obs)) {
+            setEdicaoAberta(true);
+        }
+    }, [editarHref, erros.serie, erros.repeticao, erros.obs]);
 
     const alternar = () => {
         if (!podeMarcar || pendente || treino.id === undefined) {
@@ -85,11 +94,9 @@ export default function Gif({ treino, editarHref, voltarHref, voltarLabel }: Pro
                             </Link>
                         </Button>
                         {editarHref ? (
-                            <Button asChild variant="outline" className="h-12 shrink-0 sm:h-11">
-                                <Link href={editarHref}>
-                                    <Pencil className="h-4 w-4" />
-                                    Editar
-                                </Link>
+                            <Button type="button" variant="outline" className="h-12 shrink-0 sm:h-11" onClick={() => setEdicaoAberta(true)}>
+                                <Pencil className="h-4 w-4" />
+                                Editar
                             </Button>
                         ) : podeMarcar ? (
                             <BotaoFeito feito={feito} pendente={pendente} className="hidden sm:inline-flex" onClick={alternar} />
@@ -138,6 +145,17 @@ export default function Gif({ treino, editarHref, voltarHref, voltarLabel }: Pro
                 <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden">
                     <BotaoFeito feito={feito} pendente={pendente} className="h-12 w-full text-base" onClick={alternar} />
                 </div>
+            ) : null}
+
+            {editarHref && edicaoAberta ? (
+                <EditarDadosTreinoDialog
+                    nome={treino.nome}
+                    serie={treino.serie ?? ''}
+                    repeticao={treino.repeticao ?? ''}
+                    obs={treino.obs ?? ''}
+                    action={editarHref}
+                    onFechar={() => setEdicaoAberta(false)}
+                />
             ) : null}
         </>
     );
