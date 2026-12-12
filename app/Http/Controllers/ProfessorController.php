@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\EnviarEmailTeste;
 use App\Models\Agrupamento;
 use App\Models\Exercicio;
 use App\Models\Treino;
@@ -552,20 +551,6 @@ class ProfessorController extends Controller
         $aluno->save();
 
         return back()->with('mensagem.sucesso', 'Aluno reativado com sucesso');
-    }
-    
-    public function enviarEmailPost(Request $request)
-    {
-        $coverPath = $request->hasFile('imagem') ? $request->file('imagem')->store('assets/email', 'public') : null;
-
-        $nome = 'João Silva';
-
-        return new EnviarEmailTeste($nome, $request->mensagem, $coverPath);
-    }
-
-    public function enviarEmail()
-    {
-        return Inertia::render('Professor/EnviarEmail');
     }
 
     public function treinoAdicional(Request $request)

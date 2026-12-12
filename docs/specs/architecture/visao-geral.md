@@ -34,13 +34,13 @@ A página não chama a API por conta própria. O formulário Inertia posta na ro
 
 ## Menu
 
-Professor: Alunos, Exercícios, Agrupamentos (A, B e C na mesma tela), Enviar e-mail.
+Professor: Alunos, Exercícios e Agrupamentos (A, B e C na mesma tela).
 
 Aluno: Início e Treinos A, B e C. O treino D aparece no menu e na home só quando `treino_adicional` está ligado.
 
 ## Arquivos
 
-GIF de exercício vai para o disco `public`, pasta `assets/gifs`. Imagem de e-mail vai para `assets/email`. A URL pública usa `storage/`.
+GIF de exercício vai para o disco `public`, pasta `assets/gifs`. A URL pública usa `storage/`.
 
 ## Auth pronta do Laravel
 

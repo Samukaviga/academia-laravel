@@ -117,10 +117,6 @@ Route::middleware(['teste'])->group(function () {
     
         Route::post('/professor/pesquisar', [ProfessorController::class, 'pesquisar'])->name('pesquisar');
 
-        Route::post('/enviarEmail', [ProfessorController::class, 'enviarEmailPost'])->name('enviarEmailPost');
-
-        Route::get('/enviarEmail', [ProfessorController::class, 'enviarEmail']);
-
         Route::delete('/professor/{id}/aluno/treinoAdicional', [ProfessorController::class, 'treinoAdicional'])->name('professor.aluno.treino-adicional');
 
 });
