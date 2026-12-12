@@ -1,10 +1,10 @@
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import type { FormEvent, ReactNode } from 'react';
+import { Link, useForm, usePage } from '@inertiajs/react';
+import type { FormEvent } from 'react';
 import { InputError } from '@/components/ui/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import GuestLayout from '@/Layouts/GuestLayout';
+import AuthSplitLayout, { authButtonClass, authFieldClass, authLabelClass } from '@/Layouts/AuthSplitLayout';
 import type { SharedProps } from '@/types';
 
 export default function ForgotPassword() {
@@ -17,43 +17,44 @@ export default function ForgotPassword() {
     };
 
     return (
-        <>
-            <Head title="Esqueceu a senha" />
-            <h1 className="text-xl font-semibold text-foreground">Esqueceu a senha?</h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-                Informe o e-mail da conta. Enviaremos um link para você escolher uma nova senha.
-            </p>
-
+        <AuthSplitLayout
+            title="Esqueceu a senha"
+            heading="Esqueceu a senha?"
+            description="Informe o e-mail da conta. Enviaremos um link para você escolher uma nova senha."
+        >
             {flash.status ? (
-                <p className="mt-4 rounded-md bg-success/10 px-3 py-2 text-sm text-foreground">{flash.status}</p>
+                <p className="mb-5 rounded-md bg-success/10 px-3 py-2 text-sm text-foreground">{flash.status}</p>
             ) : null}
 
-            <form onSubmit={submit} className="mt-6 space-y-4">
-                <div>
-                    <Label htmlFor="email">E-mail</Label>
+            <form onSubmit={submit} className="space-y-5">
+                <div className="space-y-2">
+                    <Label htmlFor="email" className={authLabelClass}>
+                        E-mail
+                    </Label>
                     <Input
                         id="email"
                         type="email"
+                        autoComplete="email"
                         autoFocus
-                        value={form.data.email}
-                        className="mt-1"
-                        onChange={(event) => form.setData('email', event.target.value)}
                         required
+                        value={form.data.email}
+                        placeholder="seu.email@academia.com"
+                        className={authFieldClass}
+                        onChange={(event) => form.setData('email', event.target.value)}
                     />
                     <InputError message={form.errors.email} />
                 </div>
 
-                <div className="flex items-center justify-between">
-                    <Link href="/login" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
+                <Button type="submit" disabled={form.processing} className={authButtonClass}>
+                    {form.processing ? 'Enviando...' : 'Enviar link'}
+                </Button>
+
+                <p className="text-center text-sm text-muted-foreground">
+                    <Link href="/login" className="font-medium text-primary hover:text-primary/90">
                         Voltar ao login
                     </Link>
-                    <Button type="submit" disabled={form.processing}>
-                        Enviar link
-                    </Button>
-                </div>
+                </p>
             </form>
-        </>
+        </AuthSplitLayout>
     );
 }
-
-ForgotPassword.layout = (page: ReactNode) => <GuestLayout>{page}</GuestLayout>;
