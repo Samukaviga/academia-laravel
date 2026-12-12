@@ -21,6 +21,7 @@ export default function Index({ aluno, treinosConcluidos }: Props) {
                     hrefTreino={(tipo) => `/aluno/${aluno.id}/treino/${tipo}`}
                     hrefEditar={`/alunos/${aluno.id}/editar`}
                     saudeVazio="Sem problemas de saúde"
+                    mostrarResumo={false}
                 />
             </div>
         </>

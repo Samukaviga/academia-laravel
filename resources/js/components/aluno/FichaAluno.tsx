@@ -30,6 +30,7 @@ type Props = {
     hrefEditar: string;
     saudeVazio: string;
     mostrarEditar?: boolean;
+    mostrarResumo?: boolean;
     onEditar?: () => void;
     acao?: ReactNode;
 };
@@ -47,30 +48,32 @@ function corAvatar(nome: string): string {
     return coresAvatar[codigo % coresAvatar.length];
 }
 
-export function FichaAluno({ aluno, treinosConcluidos, hrefTreino, hrefEditar, saudeVazio, mostrarEditar = true, onEditar, acao }: Props) {
+export function FichaAluno({ aluno, treinosConcluidos, hrefTreino, hrefEditar, saudeVazio, mostrarEditar = true, mostrarResumo = true, onEditar, acao }: Props) {
     const tipos = aluno.treino_adicional ? [...tiposBase, 'D' as const] : [...tiposBase];
 
     return (
         <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
-                <Resumo icon={Calendar} rotulo="Início" valor={aluno.data_inicio} iconBg="bg-primary/10" iconColor="text-primary" />
-                <Resumo icon={CalendarClock} rotulo="Troca" valor={aluno.data_troca} iconBg="bg-amber-500/10" iconColor="text-amber-600 dark:text-amber-400" />
-                <Resumo
-                    icon={Dumbbell}
-                    rotulo="Concluídos"
-                    valor={treinosConcluidos.length.toLocaleString('pt-BR')}
-                    iconBg="bg-primary/10"
-                    iconColor="text-primary"
-                />
-                <Resumo
-                    icon={aluno.treino_adicional ? CircleCheck : Lock}
-                    rotulo="Treino D"
-                    valor={aluno.treino_adicional ? 'Liberado' : 'Não liberado'}
-                    iconBg={aluno.treino_adicional ? 'bg-success/10' : 'bg-muted'}
-                    iconColor={aluno.treino_adicional ? 'text-success' : 'text-muted-foreground'}
-                    valueColor={aluno.treino_adicional ? 'text-success' : 'text-foreground'}
-                />
-            </div>
+            {mostrarResumo ? (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+                    <Resumo icon={Calendar} rotulo="Início" valor={aluno.data_inicio} iconBg="bg-primary/10" iconColor="text-primary" />
+                    <Resumo icon={CalendarClock} rotulo="Troca" valor={aluno.data_troca} iconBg="bg-amber-500/10" iconColor="text-amber-600 dark:text-amber-400" />
+                    <Resumo
+                        icon={Dumbbell}
+                        rotulo="Concluídos"
+                        valor={treinosConcluidos.length.toLocaleString('pt-BR')}
+                        iconBg="bg-primary/10"
+                        iconColor="text-primary"
+                    />
+                    <Resumo
+                        icon={aluno.treino_adicional ? CircleCheck : Lock}
+                        rotulo="Treino D"
+                        valor={aluno.treino_adicional ? 'Liberado' : 'Não liberado'}
+                        iconBg={aluno.treino_adicional ? 'bg-success/10' : 'bg-muted'}
+                        iconColor={aluno.treino_adicional ? 'text-success' : 'text-muted-foreground'}
+                        valueColor={aluno.treino_adicional ? 'text-success' : 'text-foreground'}
+                    />
+                </div>
+            ) : null}
 
             <section className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
