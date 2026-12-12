@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Check, ImageOff, Pencil } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
+import { CronometroDescanso } from '@/components/aluno/CronometroDescanso';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/Layouts/AppLayout';
@@ -96,6 +97,8 @@ export default function Gif({ treino, editarHref, voltarHref, voltarLabel }: Pro
                     </div>
                     <PageHeader title={treino.nome} titleClassName="break-words text-xl font-bold leading-tight sm:text-2xl" />
                 </div>
+
+                {podeMarcar ? <CronometroDescanso /> : null}
 
                 <section className="-mx-4 mt-4 overflow-hidden border-y border-border bg-card sm:mx-0 sm:mt-6 sm:rounded-xl sm:border sm:shadow-sm">
                     {treino.imagem ? (
