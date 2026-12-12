@@ -50,14 +50,7 @@ export function PlanosConfiguracao({ planos }: { planos: PlanoItem[] }) {
     };
 
     return (
-        <section className="mt-6 space-y-4 rounded-xl border border-border bg-card p-6 shadow-sm">
-            <div>
-                <h2 className="text-base font-semibold text-foreground">Planos</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                    O plano padrão entra no cadastro de aluno novo. A troca de um aluno fica na ficha dele.
-                </p>
-            </div>
-
+        <div className="space-y-4 p-4 md:p-6">
             <InputError message={erros.plano} />
 
             <ul className="divide-y divide-border">
@@ -158,6 +151,6 @@ export function PlanosConfiguracao({ planos }: { planos: PlanoItem[] }) {
                     });
                 }}
             />
-        </section>
+        </div>
     );
 }

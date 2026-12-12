@@ -18,7 +18,7 @@ pagina: Professor/Configuracoes
 
 ## Propósito
 
-Tela do professor para opções da academia. As seções são Alertas e Planos. Seções novas entram nesta mesma página.
+Tela do professor para opções da academia. As seções são Alertas e Planos, em abas na mesma página. A aba escolhida permanece nesta sessão do navegador. Um erro de validação abre a seção do campo. Seções novas entram nesta mesma página.
 
 ## Quem acessa
 
