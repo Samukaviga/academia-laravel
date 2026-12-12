@@ -43,7 +43,7 @@ Um campo: **Avisar com quantos dias de antecedência**.
 
 Lista os planos da academia. Cada linha mostra o nome, a quantidade de alunos vinculados (ativos e inativos), o selo Padrão quando `padrao` está ligado, e as ações Editar, Tornar padrão e Excluir. O plano padrão não mostra Tornar padrão.
 
-Incluir pede o nome e grava um plano sem a marca de padrão e sem alunos. Renomear grava o novo nome e mantém a marca e os vínculos. O nome é obrigatório, único sem distinguir maiúsculas, e tem no máximo 50 caracteres. Nome vazio ou repetido mostra o erro e não grava.
+Incluir e renomear abrem um diálogo pedindo o nome. Incluir grava um plano sem a marca de padrão e sem alunos. Renomear grava o novo nome e mantém a marca e os vínculos. O nome é obrigatório, único sem distinguir maiúsculas, e tem no máximo 50 caracteres. Nome vazio ou repetido mostra o erro no diálogo e não grava.
 
 Tornar padrão liga `padrao` nesse plano e desliga nos demais. Sucesso: "Plano padrão atualizado." Incluir: "Plano incluído." Renomear: "Plano atualizado."
 

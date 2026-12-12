@@ -187,18 +187,6 @@ export default function Configuracoes({ antecedenciaDias, planos }: Props) {
                             aria-labelledby="secao-planos"
                             hidden={secao !== 'planos'}
                         >
-                            <header className="flex items-center gap-3 border-b border-border bg-muted/50 px-4 py-3 md:px-6">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                                    <CreditCard className="h-5 w-5" />
-                                </div>
-                                <div className="min-w-0">
-                                    <h2 className="font-semibold text-foreground">Planos</h2>
-                                    <p className="text-xs text-muted-foreground">
-                                        O plano padrão entra no cadastro de aluno novo. A troca de um aluno fica na ficha dele.
-                                    </p>
-                                </div>
-                            </header>
-
                             <PlanosConfiguracao planos={planos} />
                         </section>
                     </div>
