@@ -7,6 +7,7 @@ import {
     LayoutGrid,
     ListChecks,
     Layers,
+    Settings,
     X,
     type LucideIcon,
 } from 'lucide-react';
@@ -58,6 +59,7 @@ function menuFor(user: AuthUser): NavItem[] {
             { kind: 'link', label: 'Alunos', href: '/professor', icon: LayoutGrid, exact: true },
             { kind: 'link', label: 'Exercícios', href: '/professor/exercicio', icon: Dumbbell, exact: true },
             { kind: 'link', label: 'Agrupamentos', href: '/professor/agrupamentos', icon: Layers, exact: true },
+            { kind: 'link', label: 'Configurações', href: '/professor/configuracoes', icon: Settings, exact: true },
         ];
     }
 

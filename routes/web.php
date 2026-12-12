@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AlunoController;
+use App\Http\Controllers\ConfiguracaoController;
 use App\Http\Controllers\ProfessorController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Auth;
@@ -90,6 +91,10 @@ Route::middleware(['teste'])->group(function () {
         Route::delete('/professor/aluno/excluir/{id}', [ProfessorController::class, 'excluirAluno']);
 
         Route::post('/professor/aluno/reativar/{id}', [ProfessorController::class, 'reativarAluno']);
+
+        Route::get('/professor/configuracoes', [ConfiguracaoController::class, 'index'])->name('professor.configuracoes');
+
+        Route::put('/professor/configuracoes/alertas', [ConfiguracaoController::class, 'atualizarAlertas'])->name('professor.configuracoes.alertas');
 
         Route::get('/professor/exercicio', [ProfessorController::class, 'adicionarExercicio']);
 

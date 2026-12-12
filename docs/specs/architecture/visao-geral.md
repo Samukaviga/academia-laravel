@@ -34,7 +34,7 @@ A página não chama a API por conta própria. O formulário Inertia posta na ro
 
 ## Menu
 
-Professor: Alunos, Exercícios e Agrupamentos (A, B e C na mesma tela).
+Professor: Alunos, Exercícios, Agrupamentos (A, B e C na mesma tela) e Configurações.
 
 Aluno: Início e Treinos A, B e C. O treino D aparece no menu e na home só quando `treino_adicional` está ligado.
 

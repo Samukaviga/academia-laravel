@@ -27,10 +27,11 @@ function initials(name: string): string {
 
 export function AppHeader() {
     const { collapsed, isMobile, mobileOpen, setMobileOpen } = useSidebar();
-    const { auth } = usePage<SharedProps>().props;
+    const { auth, alertasTroca = [] } = usePage<SharedProps>().props;
     const { theme, setTheme } = useTheme();
     const user = auth.user;
     const [loggingOut, setLoggingOut] = useState(false);
+    const totalAlertas = alertasTroca.length;
 
     const logout = () => {
         setLoggingOut(true);
@@ -63,17 +64,37 @@ export function AppHeader() {
                         <button
                             type="button"
                             className="relative rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                            aria-label="Notificações"
+                            aria-label={totalAlertas > 0 ? `Notificações, ${totalAlertas} alertas de troca` : 'Notificações'}
                         >
                             <Bell className="h-5 w-5" />
+                            {totalAlertas > 0 ? (
+                                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-semibold leading-none text-white">
+                                    {totalAlertas > 99 ? '99+' : totalAlertas}
+                                </span>
+                            ) : null}
                         </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-80">
                         <DropdownMenuLabel>Notificações</DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <div className="px-2 py-4 text-center text-sm text-muted-foreground">
-                            Nenhuma notificação.
-                        </div>
+                        {totalAlertas === 0 ? (
+                            <div className="px-2 py-4 text-center text-sm text-muted-foreground">
+                                Nenhuma notificação.
+                            </div>
+                        ) : (
+                            <div className="max-h-80 overflow-y-auto">
+                                {alertasTroca.map((alerta) => (
+                                    <DropdownMenuItem key={alerta.id} asChild>
+                                        <Link href={`/professor/${alerta.id}/aluno`} className="cursor-pointer flex-col items-start gap-0.5">
+                                            <span className="w-full truncate font-medium">{alerta.nome}</span>
+                                            <span className="text-xs font-normal text-muted-foreground">
+                                                Troca {alerta.data_troca} · {alerta.rotulo}
+                                            </span>
+                                        </Link>
+                                    </DropdownMenuItem>
+                                ))}
+                            </div>
+                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
                 <DropdownMenu>

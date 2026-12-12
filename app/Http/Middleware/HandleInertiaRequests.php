@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\AlertasTroca;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -53,6 +54,9 @@ class HandleInertiaRequests extends Middleware
                     ?: $request->session()->get('mensagemSucesso'),
                 'status' => fn () => $request->session()->get('status'),
             ],
+            'alertasTroca' => ($user && (int) $user->tipo_usuario === 1)
+                ? app(AlertasTroca::class)->lista()
+                : [],
         ];
     }
 }

@@ -85,6 +85,17 @@ Regra: no máximo um registro por aluno, por tipo, por dia civil. Concluir de no
 
 A data na ficha aparece em português (`d de F, Y`) e a hora em `H:i`.
 
+## Configuração (`configuracoes`)
+
+Opção da academia, uma linha por chave. Não pertence a um professor.
+
+| Campo | Uso |
+|-------|-----|
+| `chave` | Identificador único |
+| `valor` | Texto gravado |
+
+`alertas.troca.antecedencia_dias` é a antecedência do sininho de troca de treino. Inteiro de 0 a 90. Sem linha gravada, a tela e o sininho usam 7. A regra de quem entra no alerta está na spec de configurações.
+
 ## Alteração de treino (`treino_alteracao`)
 
 O que o professor fez no treino de um aluno. Não é a lista atual nem o histórico de conclusão.

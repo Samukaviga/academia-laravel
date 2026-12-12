@@ -6,6 +6,14 @@ export type AuthUser = {
     treino_adicional: boolean;
 };
 
+export type AlertaTroca = {
+    id: number;
+    nome: string;
+    data_troca: string;
+    situacao: 'atrasado' | 'hoje' | 'em_breve';
+    rotulo: string;
+};
+
 export type SharedProps = {
     auth: {
         user: AuthUser | null;
@@ -14,4 +22,5 @@ export type SharedProps = {
         mensagemSucesso: string | null;
         status: string | null;
     };
+    alertasTroca: AlertaTroca[];
 };
