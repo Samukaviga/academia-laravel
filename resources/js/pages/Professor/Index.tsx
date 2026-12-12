@@ -32,6 +32,11 @@ type AcaoAluno = {
     nome: string;
 };
 
+type PlanoOpcao = {
+    id: number;
+    nome: string;
+};
+
 type Props = {
     alunos: {
         data: AlunoItem[];
@@ -40,6 +45,8 @@ type Props = {
     filtro: string;
     situacao: string;
     troca: string;
+    plano: string;
+    planos: PlanoOpcao[];
     contadores: ContadoresAlunos;
 };
 
@@ -106,9 +113,17 @@ function Situacao({ ativo }: { ativo: boolean }) {
 }
 
 const BUSCA_MS = 400;
-const PROPS_LISTA = ['alunos', 'filtro', 'situacao', 'troca'] as const;
+const PROPS_LISTA = ['alunos', 'filtro', 'situacao', 'troca', 'plano', 'planos'] as const;
 
-function parametrosBusca(nome: string, situacao: string, troca: string): Record<string, string> {
+function planoAtualDe(plano: string, planos: PlanoOpcao[]): string {
+    if (plano === 'sem') {
+        return 'sem';
+    }
+
+    return planos.some((item) => String(item.id) === plano) ? plano : '';
+}
+
+function parametrosBusca(nome: string, situacao: string, troca: string, plano: string): Record<string, string> {
     const params: Record<string, string> = {};
     const nomeLimpo = nome.trim();
 
@@ -121,23 +136,27 @@ function parametrosBusca(nome: string, situacao: string, troca: string): Record<
     if (troca === 'precisa' || troca === 'em_dia') {
         params.troca = troca;
     }
+    if (plano !== '') {
+        params.plano = plano;
+    }
 
     return params;
 }
 
-export default function Index({ alunos, filtro, situacao, troca, contadores }: Props) {
+export default function Index({ alunos, filtro, situacao, troca, plano, planos, contadores }: Props) {
     const [nome, setNome] = useState(filtro ?? '');
     const [buscando, setBuscando] = useState(false);
     const [acao, setAcao] = useState<AcaoAluno | null>(null);
     const buscaId = useRef(0);
     const situacaoAtual = situacao === 'ativos' || situacao === 'inativos' ? situacao : '';
     const trocaAtual = troca === 'precisa' || troca === 'em_dia' ? troca : '';
-    const filtrado = (filtro ?? '').trim() !== '' || situacaoAtual !== '' || trocaAtual !== '';
+    const planoAtual = planoAtualDe(plano ?? '', planos ?? []);
+    const filtrado = (filtro ?? '').trim() !== '' || situacaoAtual !== '' || trocaAtual !== '' || planoAtual !== '';
 
-    const consultar = useCallback((proximoNome: string, proximaSituacao: string, proximaTroca: string) => {
+    const consultar = useCallback((proximoNome: string, proximaSituacao: string, proximaTroca: string, proximoPlano: string) => {
         const id = ++buscaId.current;
         router.cancelAll({ async: true, sync: false, prefetch: false });
-        router.get('/professor', parametrosBusca(proximoNome, proximaSituacao, proximaTroca), {
+        router.get('/professor', parametrosBusca(proximoNome, proximaSituacao, proximaTroca, proximoPlano), {
             only: [...PROPS_LISTA],
             preserveState: true,
             preserveScroll: true,
@@ -166,14 +185,14 @@ export default function Index({ alunos, filtro, situacao, troca, contadores }: P
             return;
         }
 
-        const timer = window.setTimeout(() => consultar(nome, situacaoAtual, trocaAtual), BUSCA_MS);
+        const timer = window.setTimeout(() => consultar(nome, situacaoAtual, trocaAtual, planoAtual), BUSCA_MS);
 
         return () => window.clearTimeout(timer);
-    }, [nome, filtro, situacaoAtual, trocaAtual, consultar]);
+    }, [nome, filtro, situacaoAtual, trocaAtual, planoAtual, consultar]);
 
     const pesquisar = (event: FormEvent) => {
         event.preventDefault();
-        consultar(nome, situacaoAtual, trocaAtual);
+        consultar(nome, situacaoAtual, trocaAtual, planoAtual);
     };
 
     const confirmarAcao = () => {
@@ -232,8 +251,8 @@ export default function Index({ alunos, filtro, situacao, troca, contadores }: P
                             </Button>
                         ) : null}
                     </div>
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        <div className="min-w-0 sm:col-span-2">
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                        <div className="min-w-0 sm:col-span-2 xl:col-span-1">
                             <Label htmlFor="nome" className="text-xs font-medium text-muted-foreground">
                                 Nome
                             </Label>
@@ -256,7 +275,7 @@ export default function Index({ alunos, filtro, situacao, troca, contadores }: P
                                 id="situacao"
                                 value={situacaoAtual || 'todos'}
                                 className="mt-1.5"
-                                onChange={(event) => consultar(nome, event.target.value === 'todos' ? '' : event.target.value, trocaAtual)}
+                                onChange={(event) => consultar(nome, event.target.value === 'todos' ? '' : event.target.value, trocaAtual, planoAtual)}
                             >
                                 <option value="todos">Todos</option>
                                 <option value="ativos">Ativos</option>
@@ -271,11 +290,30 @@ export default function Index({ alunos, filtro, situacao, troca, contadores }: P
                                 id="troca"
                                 value={trocaAtual || 'todos'}
                                 className="mt-1.5"
-                                onChange={(event) => consultar(nome, situacaoAtual, event.target.value === 'todos' ? '' : event.target.value)}
+                                onChange={(event) => consultar(nome, situacaoAtual, event.target.value === 'todos' ? '' : event.target.value, planoAtual)}
                             >
                                 <option value="todos">Todos</option>
                                 <option value="precisa">Precisa trocar</option>
                                 <option value="em_dia">Em dia</option>
+                            </Select>
+                        </div>
+                        <div className="min-w-0">
+                            <Label htmlFor="plano" className="text-xs font-medium text-muted-foreground">
+                                Plano
+                            </Label>
+                            <Select
+                                id="plano"
+                                value={planoAtual || 'todos'}
+                                className="mt-1.5"
+                                onChange={(event) => consultar(nome, situacaoAtual, trocaAtual, event.target.value === 'todos' ? '' : event.target.value)}
+                            >
+                                <option value="todos">Todos</option>
+                                {(planos ?? []).map((item) => (
+                                    <option key={item.id} value={String(item.id)}>
+                                        {item.nome}
+                                    </option>
+                                ))}
+                                <option value="sem">Sem plano</option>
                             </Select>
                         </div>
                     </div>

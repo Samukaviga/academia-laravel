@@ -22,14 +22,17 @@ class ProfessorController extends Controller
         $nome = trim((string) $request->input('nome', ''));
         $situacao = $this->situacaoFiltro($request);
         $troca = $this->trocaFiltro($request);
+        $plano = $this->planoFiltro($request);
 
-        $alunos = $this->consultaAlunos($nome, $situacao, $troca)->paginate(10)->withQueryString();
+        $alunos = $this->consultaAlunos($nome, $situacao, $troca, $plano)->paginate(10)->withQueryString();
 
         return Inertia::render('Professor/Index', [
             'alunos' => $this->paginaAlunos($alunos),
             'filtro' => $nome,
             'situacao' => $situacao,
             'troca' => $troca,
+            'plano' => $plano,
+            'planos' => Plano::opcoes(),
             'contadores' => $this->contadoresAlunos(),
         ]);
     }
@@ -538,11 +541,13 @@ class ProfessorController extends Controller
         $nome = trim((string) $request->input('nome', ''));
         $situacao = $this->situacaoFiltro($request);
         $troca = $this->trocaFiltro($request);
+        $plano = $this->planoFiltro($request);
 
         return to_route('professor', array_filter([
             'nome' => $nome,
             'situacao' => $situacao,
             'troca' => $troca,
+            'plano' => $plano,
         ], fn (string $valor) => $valor !== ''));
     }
 
@@ -699,7 +704,22 @@ class ProfessorController extends Controller
         return in_array($troca, ['precisa', 'em_dia'], true) ? $troca : '';
     }
 
-    private function consultaAlunos(string $nome, string $situacao, string $troca = '')
+    private function planoFiltro(Request $request): string
+    {
+        $plano = (string) $request->input('plano', '');
+
+        if ($plano === 'sem') {
+            return 'sem';
+        }
+
+        if ($plano !== '' && ctype_digit($plano) && Plano::query()->whereKey((int) $plano)->exists()) {
+            return $plano;
+        }
+
+        return '';
+    }
+
+    private function consultaAlunos(string $nome, string $situacao, string $troca = '', string $plano = '')
     {
         $consulta = User::query()->with('plano')->where('tipo_usuario', 0)->orderByDesc('id');
 
@@ -722,6 +742,12 @@ class ProfessorController extends Controller
             });
         } elseif ($troca === 'em_dia') {
             $consulta->whereDate('data_troca', '>', $hoje);
+        }
+
+        if ($plano === 'sem') {
+            $consulta->whereNull('plano_id');
+        } elseif ($plano !== '') {
+            $consulta->where('plano_id', (int) $plano);
         }
 
         return $consulta;

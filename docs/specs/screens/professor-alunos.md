@@ -14,11 +14,11 @@ pagina: Professor/Index
 
 ## Propósito
 
-Ver os alunos da academia, filtrar por nome, situação e status da troca, abrir a ficha ou inativar um aluno.
+Ver os alunos da academia, filtrar por nome, situação, status da troca e plano, abrir a ficha ou inativar um aluno.
 
 ## Lista
 
-Só usuários com `tipo_usuario = 0`, ativos e inativos, do mais recente para o mais antigo, 10 por página. Cada linha tem o nome, o plano, a data de troca (`users.data_troca`, `d/m/Y` ou —), a situação (`ativo`), o status da troca, um link para a ficha e a ação da situação. O plano é o nome vinculado. Sem plano, a linha mostra —. Não há filtro por plano.
+Só usuários com `tipo_usuario = 0`, ativos e inativos, do mais recente para o mais antigo, 10 por página. Cada linha tem o nome, o plano, a data de troca (`users.data_troca`, `d/m/Y` ou —), a situação (`ativo`), o status da troca, um link para a ficha e a ação da situação. O plano é o nome vinculado. Sem plano, a linha mostra —.
 
 **Precisa trocar** quando `data_troca` está vazia, é hoje ou é anterior. **Em dia** quando `data_troca` é posterior a hoje. O servidor calcula o status; a página só exibe.
 
@@ -26,7 +26,7 @@ Só usuários com `tipo_usuario = 0`, ativos e inativos, do mais recente para o 
 
 ## Filtro
 
-`GET /professor` aceita `nome`, `situacao` e `troca`.
+`GET /professor` aceita `nome`, `situacao`, `troca` e `plano`.
 
 | `situacao` | Lista |
 |------------|--------|
@@ -40,7 +40,13 @@ Só usuários com `tipo_usuario = 0`, ativos e inativos, do mais recente para o 
 | `precisa` | `data_troca` vazia, hoje ou anterior |
 | `em_dia` | `data_troca` posterior a hoje |
 
-`nome` casa com `LIKE`. A digitação dispara a busca sozinha. Trocar a situação ou o status também. A busca é parcial e assíncrona: só a lista é trocada, a página não recarrega. Não há botão Filtrar. **Limpar** volta para `GET /professor` sem query. A paginação conserva `nome`, `situacao` e `troca` e também troca só a lista.
+| `plano` | Lista |
+|----------|--------|
+| vazio, `todos` ou id inexistente | Qualquer plano, inclusive sem plano |
+| id de um plano | Só alunos com esse `plano_id` |
+| `sem` | Só alunos com `plano_id` vazio |
+
+As opções do select vêm de `planos`, em ordem de nome, mais **Sem plano**. `nome` casa com `LIKE`. A digitação dispara a busca sozinha. Trocar a situação, o status ou o plano também. A busca é parcial e assíncrona: só a lista é trocada, a página não recarrega. Não há botão Filtrar. **Limpar** volta para `GET /professor` sem query. A paginação conserva `nome`, `situacao`, `troca` e `plano` e também troca só a lista.
 
 `POST /professor/pesquisar` redireciona para esse `GET`, com os mesmos parâmetros.
 
@@ -50,7 +56,7 @@ Só usuários com `tipo_usuario = 0`, ativos e inativos, do mais recente para o 
 
 ## Contadores
 
-Acima do filtro, três números de todos os alunos, sem aplicar nome nem situação:
+Acima do filtro, três números de todos os alunos, sem aplicar nome, situação, status nem plano:
 
 | Cartão | Conta |
 |--------|--------|
@@ -60,7 +66,7 @@ Acima do filtro, três números de todos os alunos, sem aplicar nome nem situaç
 
 ## Layout
 
-Ordem: cabeçalho, contadores, filtro, lista. No celular os contadores ficam um por linha, o filtro empilha nome, situação e status e a lista vira cartão. A partir da largura `md`, a lista é tabela. Na paginação do celular ficam a página atual, Anterior e Próxima.
+Ordem: cabeçalho, contadores, filtro, lista. No celular os contadores ficam um por linha, o filtro empilha nome, situação, status e plano e a lista vira cartão. A partir da largura `md`, a lista é tabela. A partir de `xl`, os quatro filtros ficam na mesma linha. Na paginação do celular ficam a página atual, Anterior e Próxima.
 
 ## Aceite
 
@@ -72,3 +78,4 @@ Ordem: cabeçalho, contadores, filtro, lista. No celular os contadores ficam um 
 - [x] Total, ativos e inativos seguem a coluna `ativo` e não mudam ao filtrar o nome
 - [x] No celular a lista aparece em cartões e os três contadores empilham
 - [x] Cada linha mostra o plano do aluno
+- [x] O filtro `plano` restringe a lista ao plano escolhido, ou a quem está sem plano, e a paginação conserva a query

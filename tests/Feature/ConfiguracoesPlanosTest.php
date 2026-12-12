@@ -236,4 +236,43 @@ class ConfiguracoesPlanosTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('aluno.plano', 'Básico'));
     }
+
+    public function test_lista_filtra_por_plano(): void
+    {
+        $professor = User::factory()->create(['tipo_usuario' => 1]);
+        $basico = Plano::query()->where('nome', 'Básico')->firstOrFail();
+        $pro = Plano::query()->where('nome', 'Pro')->firstOrFail();
+        User::factory()->create(['tipo_usuario' => 0, 'name' => 'No Basico', 'plano_id' => $basico->id]);
+        User::factory()->create(['tipo_usuario' => 0, 'name' => 'No Pro', 'plano_id' => $pro->id]);
+        User::factory()->create(['tipo_usuario' => 0, 'name' => 'Sem Plano', 'plano_id' => null]);
+
+        $this->actingAs($professor)
+            ->get('/professor?plano='.$pro->id)
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('plano', (string) $pro->id)
+                ->has('planos', 2)
+                ->has('alunos.data', 1)
+                ->where('alunos.data.0.name', 'No Pro')
+                ->where('contadores.total', 3));
+
+        $this->actingAs($professor)
+            ->get('/professor?plano=sem')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('plano', 'sem')
+                ->has('alunos.data', 1)
+                ->where('alunos.data.0.name', 'Sem Plano'));
+
+        $this->actingAs($professor)
+            ->get('/professor?plano=9999')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('plano', '')
+                ->has('alunos.data', 3));
+
+        $this->actingAs($professor)
+            ->post('/professor/pesquisar', ['plano' => (string) $pro->id])
+            ->assertRedirect('/professor?plano='.$pro->id);
+    }
 }
