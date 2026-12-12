@@ -29,6 +29,7 @@ type Props = {
     hrefEditar: string;
     saudeVazio: string;
     mostrarEditar?: boolean;
+    onEditar?: () => void;
     acao?: ReactNode;
 };
 
@@ -45,7 +46,7 @@ function corAvatar(nome: string): string {
     return coresAvatar[codigo % coresAvatar.length];
 }
 
-export function FichaAluno({ aluno, treinosConcluidos, hrefTreino, hrefEditar, saudeVazio, mostrarEditar = true, acao }: Props) {
+export function FichaAluno({ aluno, treinosConcluidos, hrefTreino, hrefEditar, saudeVazio, mostrarEditar = true, onEditar, acao }: Props) {
     const tipos = aluno.treino_adicional ? [...tiposBase, 'D' as const] : [...tiposBase];
 
     return (
@@ -113,12 +114,19 @@ export function FichaAluno({ aluno, treinosConcluidos, hrefTreino, hrefEditar, s
                             </div>
                         </div>
                         {mostrarEditar ? (
-                            <Button asChild variant="outline" size="sm">
-                                <Link href={hrefEditar}>
+                            onEditar ? (
+                                <Button type="button" variant="outline" size="sm" onClick={onEditar}>
                                     <Pencil className="h-4 w-4" />
                                     Editar
-                                </Link>
-                            </Button>
+                                </Button>
+                            ) : (
+                                <Button asChild variant="outline" size="sm">
+                                    <Link href={hrefEditar}>
+                                        <Pencil className="h-4 w-4" />
+                                        Editar
+                                    </Link>
+                                </Button>
+                            )
                         ) : null}
                     </div>
                     <dl className="grid gap-4 p-4 sm:grid-cols-2">

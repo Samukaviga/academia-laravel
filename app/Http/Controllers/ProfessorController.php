@@ -54,6 +54,7 @@ class ProfessorController extends Controller
                 'data_nascimento' => $this->dataExibicao($aluno->data_nascimento),
                 'data_inicio' => $this->dataExibicao($aluno->data_inicio),
                 'data_troca' => $this->dataExibicao($aluno->data_troca),
+                'data_nascimento_input' => $this->dataInput($aluno->data_nascimento),
                 'data_inicio_input' => $this->dataInput($aluno->data_inicio),
                 'data_troca_input' => $this->dataInput($aluno->data_troca),
                 'saude_medicamento' => $aluno->saude_medicamento,
@@ -461,24 +462,55 @@ class ProfessorController extends Controller
 
     public function editarAluno(int $id)
     {
-        $aluno = User::findOrFail($id);
+        $aluno = User::query()->where('tipo_usuario', 0)->findOrFail($id);
 
         return Inertia::render('Professor/EditarAluno', [
             'aluno' => [
                 'id' => $aluno->id,
                 'name' => $aluno->name,
+                'saude_medicamento' => $aluno->saude_medicamento ?? '',
+                'objetivo' => $aluno->objetivo ?? '',
+                'data_nascimento' => $this->dataInput($aluno->data_nascimento),
                 'data_inicio' => $this->dataInput($aluno->data_inicio),
                 'data_troca' => $this->dataInput($aluno->data_troca),
             ],
         ]);
     }
 
-    public function editarAlunoPost(Request $request)
+    public function editarAlunoPost(Request $request, int $id_aluno)
     {
-        $user = User::findOrFail($request->id_aluno);
-        $inicio = $request->data_inicio ?: null;
-        $troca = $request->data_troca ?: null;
+        $user = User::query()->where('tipo_usuario', 0)->findOrFail($id_aluno);
+
+        foreach (['saude_medicamento', 'objetivo', 'data_nascimento', 'data_inicio', 'data_troca'] as $campo) {
+            if ($request->input($campo) === '') {
+                $request->merge([$campo => null]);
+            }
+        }
+
+        $objetivos = ['Emagrecimento', 'Hipertrofia', 'Hipertrofia + Emagrecimento'];
+
+        if (is_string($user->objetivo) && $user->objetivo !== '' && ! in_array($user->objetivo, $objetivos, true)) {
+            $objetivos[] = $user->objetivo;
+        }
+
+        $dados = $request->validate([
+            'name' => ['required', 'string', 'max:50'],
+            'saude_medicamento' => ['nullable', 'string', 'max:50'],
+            'objetivo' => ['nullable', 'string', Rule::in($objetivos)],
+            'data_nascimento' => ['nullable', 'date'],
+            'data_inicio' => ['nullable', 'date'],
+            'data_troca' => ['nullable', 'date'],
+        ]);
+
+        $inicio = $dados['data_inicio'] ?? null;
+        $troca = $dados['data_troca'] ?? null;
+        $saude = trim((string) ($dados['saude_medicamento'] ?? ''));
+        $objetivo = trim((string) ($dados['objetivo'] ?? ''));
         $descricao = $this->descreverDatas($user, $inicio, $troca);
+        $user->name = $dados['name'];
+        $user->data_nascimento = $dados['data_nascimento'] ?? null;
+        $user->saude_medicamento = $saude !== '' ? $saude : null;
+        $user->objetivo = $objetivo !== '' ? $objetivo : null;
         $user->data_inicio = $inicio;
         $user->data_troca = $troca;
         $user->save();

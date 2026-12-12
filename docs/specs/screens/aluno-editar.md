@@ -23,7 +23,7 @@ O aluno atualiza nome, data de nascimento, saúde/medicamento e objetivo.
 | Saúde / medicamento | `saude_medicamento` |
 | Objetivo | `objetivo` |
 
-Início e troca não entram neste formulário. Quem altera essas datas é o professor.
+Início e troca não entram neste formulário. O professor altera essas datas, e também nome, nascimento, saúde e objetivo, na ficha do aluno.
 
 Sucesso permanece na mesma tela: "Seus dados foram atualizados com sucesso!".
 

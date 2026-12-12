@@ -1,18 +1,31 @@
 import { useEffect, useId, useRef, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { objetivos } from '@/constants/objetivos';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { InputError } from '@/components/ui/input-error';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 
 type Props = {
     aberto: boolean;
     nome: string;
+    dataNascimento: string;
+    saude: string;
+    objetivo: string;
     dataInicio: string;
     dataTroca: string;
+    erroNome?: string;
+    erroNascimento?: string;
+    erroSaude?: string;
+    erroObjetivo?: string;
     erroInicio?: string;
     erroTroca?: string;
     processando: boolean;
+    onNome: (valor: string) => void;
+    onNascimento: (valor: string) => void;
+    onSaude: (valor: string) => void;
+    onObjetivo: (valor: string) => void;
     onInicio: (valor: string) => void;
     onTroca: (valor: string) => void;
     onSubmit: (event: FormEvent) => void;
@@ -22,11 +35,22 @@ type Props = {
 export function EditarAlunoDialog({
     aberto,
     nome,
+    dataNascimento,
+    saude,
+    objetivo,
     dataInicio,
     dataTroca,
+    erroNome,
+    erroNascimento,
+    erroSaude,
+    erroObjetivo,
     erroInicio,
     erroTroca,
     processando,
+    onNome,
+    onNascimento,
+    onSaude,
+    onObjetivo,
     onInicio,
     onTroca,
     onSubmit,
@@ -34,6 +58,7 @@ export function EditarAlunoDialog({
 }: Props) {
     const tituloId = useId();
     const painel = useRef<HTMLDivElement>(null);
+    const opcoes = objetivo && !objetivos.includes(objetivo) ? [objetivo, ...objetivos] : objetivos;
 
     useEffect(() => {
         if (!aberto) {
@@ -71,13 +96,59 @@ export function EditarAlunoDialog({
                 aria-modal="true"
                 aria-labelledby={tituloId}
                 tabIndex={-1}
-                className="relative z-[71] w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-lg outline-none"
+                className="relative z-[71] max-h-[min(90vh,40rem)] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-lg outline-none"
             >
                 <h2 id={tituloId} className="text-lg font-semibold text-foreground">
                     Editar dados do aluno
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">{nome}</p>
                 <form onSubmit={onSubmit} className="mt-4 space-y-4">
+                    <div>
+                        <Label htmlFor="name">Nome completo</Label>
+                        <Input
+                            id="name"
+                            value={nome}
+                            className="mt-1.5"
+                            maxLength={50}
+                            required
+                            onChange={(event) => onNome(event.target.value)}
+                        />
+                        <InputError message={erroNome} />
+                    </div>
+                    <div>
+                        <Label htmlFor="data_nascimento">Data de nascimento</Label>
+                        <Input
+                            id="data_nascimento"
+                            type="date"
+                            value={dataNascimento}
+                            className="mt-1.5"
+                            onChange={(event) => onNascimento(event.target.value)}
+                        />
+                        <InputError message={erroNascimento} />
+                    </div>
+                    <div>
+                        <Label htmlFor="saude_medicamento">Saúde / medicamento</Label>
+                        <Input
+                            id="saude_medicamento"
+                            value={saude}
+                            className="mt-1.5"
+                            maxLength={50}
+                            onChange={(event) => onSaude(event.target.value)}
+                        />
+                        <InputError message={erroSaude} />
+                    </div>
+                    <div>
+                        <Label htmlFor="objetivo">Objetivo</Label>
+                        <Select id="objetivo" value={objetivo} onChange={(event) => onObjetivo(event.target.value)}>
+                            <option value="">Objetivo</option>
+                            {opcoes.map((opcao) => (
+                                <option key={opcao} value={opcao}>
+                                    {opcao}
+                                </option>
+                            ))}
+                        </Select>
+                        <InputError message={erroObjetivo} />
+                    </div>
                     <div>
                         <Label htmlFor="data_inicio">Data de início</Label>
                         <Input

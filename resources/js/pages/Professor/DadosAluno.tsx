@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/Layouts/AppLayout';
 
 type AlunoPagina = AlunoFicha & {
+    data_nascimento_input: string;
     data_inicio_input: string;
     data_troca_input: string;
 };
@@ -22,7 +23,10 @@ type Props = {
 export default function DadosAluno({ aluno, treinosConcluidos, alteracoes }: Props) {
     const [editando, setEditando] = useState(false);
     const form = useForm({
-        id_aluno: aluno.id,
+        name: aluno.name,
+        data_nascimento: aluno.data_nascimento_input,
+        saude_medicamento: aluno.saude_medicamento ?? '',
+        objetivo: aluno.objetivo ?? '',
         data_inicio: aluno.data_inicio_input,
         data_troca: aluno.data_troca_input,
     });
@@ -34,7 +38,10 @@ export default function DadosAluno({ aluno, treinosConcluidos, alteracoes }: Pro
     const abrirEdicao = () => {
         form.clearErrors();
         form.setData({
-            id_aluno: aluno.id,
+            name: aluno.name,
+            data_nascimento: aluno.data_nascimento_input,
+            saude_medicamento: aluno.saude_medicamento ?? '',
+            objetivo: aluno.objetivo ?? '',
             data_inicio: aluno.data_inicio_input,
             data_troca: aluno.data_troca_input,
         });
@@ -79,18 +86,29 @@ export default function DadosAluno({ aluno, treinosConcluidos, alteracoes }: Pro
                     hrefTreino={(tipo) => `/professor/${aluno.id}/aluno/treino/${tipo}`}
                     hrefEditar={`/professor/${aluno.id}/aluno/editar`}
                     saudeVazio="—"
-                    mostrarEditar={false}
+                    onEditar={abrirEdicao}
                 />
                 <HistoricoAlteracoes itens={alteracoes} />
             </div>
             <EditarAlunoDialog
                 aberto={editando}
-                nome={aluno.name}
+                nome={form.data.name}
+                dataNascimento={form.data.data_nascimento}
+                saude={form.data.saude_medicamento}
+                objetivo={form.data.objetivo}
                 dataInicio={form.data.data_inicio}
                 dataTroca={form.data.data_troca}
+                erroNome={form.errors.name}
+                erroNascimento={form.errors.data_nascimento}
+                erroSaude={form.errors.saude_medicamento}
+                erroObjetivo={form.errors.objetivo}
                 erroInicio={form.errors.data_inicio}
                 erroTroca={form.errors.data_troca}
                 processando={form.processing}
+                onNome={(valor) => form.setData('name', valor)}
+                onNascimento={(valor) => form.setData('data_nascimento', valor)}
+                onSaude={(valor) => form.setData('saude_medicamento', valor)}
+                onObjetivo={(valor) => form.setData('objetivo', valor)}
                 onInicio={(valor) => form.setData('data_inicio', valor)}
                 onTroca={(valor) => form.setData('data_troca', valor)}
                 onSubmit={salvar}
