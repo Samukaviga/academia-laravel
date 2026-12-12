@@ -120,11 +120,13 @@ class AlunoController extends Controller
 
         return Inertia::render('Aluno/Gif', [
             'treino' => [
+                'id' => $treino->id,
                 'nome' => $treino->exercicio?->nome ?? 'Exercício',
                 'serie' => $treino->serie,
                 'repeticao' => $treino->repeticao,
                 'obs' => $treino->obs,
                 'imagem' => $imagem ? asset('storage/'.$imagem) : null,
+                'concluido' => (bool) $treino->concluido,
             ],
             'voltarHref' => '/aluno/'.$treino->id_user.'/treino/'.$treino->tipo,
             'voltarLabel' => 'Treino '.$treino->tipo,

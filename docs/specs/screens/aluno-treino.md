@@ -23,7 +23,7 @@ Cada item mostra rótulo (`A1`, `A2`, …), nome do exercício, série e, quando
 
 O controle **Feito** alterna `treino.concluido` na própria lista, sem recarregar a página. O pedido que pede JSON recebe `204` e não devolve outra tela.
 
-O nome do exercício e o botão **Ver** abrem a mesma tela: nome, série, repetição quando houver, observação e imagem. Sem imagem, a tela segue sem o GIF. No celular, a prescrição fica em destaque e **Voltar** permanece fixo no rodapé, retornando ao treino daquele tipo.
+O nome do exercício e o botão **Ver** abrem a mesma tela: nome, série, repetição quando houver, observação e imagem. Sem imagem, a tela segue sem o GIF. **Voltar** fica no topo, em botão de toque largo, e retorna ao treino daquele tipo. O mesmo controle **Feito** da lista alterna `treino.concluido` nesta tela, sem recarregar. No celular, **Feito** permanece fixo no rodapé.
 
 ## Concluir
 
