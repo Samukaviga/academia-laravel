@@ -9,16 +9,19 @@ type Props = {
     agrupamento: string;
     exercicio: string;
     serie: string;
+    repeticao: string;
     obs: string;
     exercicios: ExercicioOpcao[];
     erroAgrupamento?: string;
     erroExercicio?: string;
     erroSerie?: string;
+    erroRepeticao?: string;
     processing: boolean;
     embutido?: boolean;
     onAgrupamento: (valor: string) => void;
     onExercicio: (valor: string) => void;
     onSerie: (valor: string) => void;
+    onRepeticao: (valor: string) => void;
     onObs: (valor: string) => void;
     onSubmit: (event: FormEvent) => void;
     onCancelar?: () => void;
@@ -28,16 +31,19 @@ export function FormExercicio({
     agrupamento,
     exercicio,
     serie,
+    repeticao,
     obs,
     exercicios,
     erroAgrupamento,
     erroExercicio,
     erroSerie,
+    erroRepeticao,
     processing,
     embutido = false,
     onAgrupamento,
     onExercicio,
     onSerie,
+    onRepeticao,
     onObs,
     onSubmit,
     onCancelar,
@@ -59,6 +65,17 @@ export function FormExercicio({
                     <Label htmlFor="serie">Série</Label>
                     <Input id="serie" value={serie} maxLength={50} className="mt-1" onChange={(event) => onSerie(event.target.value)} />
                     <InputError message={erroSerie} />
+                </div>
+                <div>
+                    <Label htmlFor="repeticao">Repetição</Label>
+                    <Input
+                        id="repeticao"
+                        value={repeticao}
+                        maxLength={50}
+                        className="mt-1"
+                        onChange={(event) => onRepeticao(event.target.value)}
+                    />
+                    <InputError message={erroRepeticao} />
                 </div>
                 <div>
                     <Label htmlFor="obs">OBS</Label>

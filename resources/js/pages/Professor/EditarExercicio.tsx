@@ -12,6 +12,7 @@ type Props = {
         id: number;
         nome: string | null;
         serie: string;
+        repeticao: string;
         obs: string;
     };
 };
@@ -20,6 +21,7 @@ export default function EditarExercicio({ treino }: Props) {
     const form = useForm({
         id_treino: treino.id,
         serie: treino.serie,
+        repeticao: treino.repeticao,
         obs: treino.obs,
     });
 
@@ -43,6 +45,17 @@ export default function EditarExercicio({ treino }: Props) {
                         <Label htmlFor="serie">Série</Label>
                         <Input id="serie" value={form.data.serie} maxLength={50} className="mt-1" onChange={(event) => form.setData('serie', event.target.value)} />
                         <InputError message={form.errors.serie} />
+                    </div>
+                    <div>
+                        <Label htmlFor="repeticao">Repetição</Label>
+                        <Input
+                            id="repeticao"
+                            value={form.data.repeticao}
+                            maxLength={50}
+                            className="mt-1"
+                            onChange={(event) => form.setData('repeticao', event.target.value)}
+                        />
+                        <InputError message={form.errors.repeticao} />
                     </div>
                     <div>
                         <Label htmlFor="obs">OBS</Label>

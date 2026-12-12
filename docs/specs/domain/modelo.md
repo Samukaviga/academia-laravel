@@ -59,7 +59,8 @@ Uma linha é um exercício dentro de um tipo, para um aluno.
 | `tipo` | `A`, `B`, `C` ou `D` |
 | `id_user` | Aluno |
 | `id_exercicio` | Exercício do catálogo |
-| `serie` | Texto livre (séries e repetições) |
+| `serie` | Texto livre da série. Obrigatório ao incluir ou editar |
+| `repeticao` | Texto livre da repetição. Opcional, até 50 caracteres |
 | `obs` | Observação daquele exercício naquele aluno |
 | `concluido` | Marcação "Feito" da sessão atual. `0` ou `1` |
 | `ordem` | Posição na lista daquele tipo. Menor vem primeiro. Vazio fica depois dos numerados; o desempate é o `id` |
@@ -76,10 +77,10 @@ Modelo reutilizável. Não é o treino de um aluno.
 |-------|-----|
 | `tipo` | `A`, `B` ou `C` |
 | `nivel` | `1` Iniciante, `2` Intermediario, `3` Avançado |
-| `id_exercicio`, `serie`, `obs` | O que será copiado |
+| `id_exercicio`, `serie`, `repeticao`, `obs` | O que será copiado |
 | `ordem` | Posição na lista daquele tipo e nível. Menor vem primeiro. Vazio fica depois dos numerados; o desempate é o `id` |
 
-O rótulo do modelo é o tipo mais a posição (`A1`, `A2`, …), nessa ordem. Incluir um exercício coloca a linha no fim. Reordenar o modelo, ou alterar série e observação de uma linha, não altera treinos já copiados.
+O rótulo do modelo é o tipo mais a posição (`A1`, `A2`, …), nessa ordem. Incluir um exercício coloca a linha no fim. Reordenar o modelo, ou alterar série, repetição e observação de uma linha, não altera treinos já copiados.
 
 Aplicar um treino pronto substitui os exercícios **daquele tipo** do aluno pelas linhas do modelo (`nivel` + `tipo`), na ordem do modelo. Os outros tipos permanecem. Se o modelo estiver vazio, nada é apagado e a tela mostra erro.
 
@@ -119,7 +120,7 @@ O que o professor fez no treino de um aluno. Não é a lista atual nem o histór
 | `professor` | Nome gravado na hora |
 | `acao` | `incluiu`, `removeu`, `alterou`, `ordenou`, `aplicou` ou `datas` |
 | `tipo` | `A`, `B`, `C` ou `D`. Vazio na alteração de datas |
-| `descricao` | Texto congelado: exercício, série, observação, treino pronto ou datas do plano |
+| `descricao` | Texto congelado: exercício, série, repetição, observação, treino pronto ou datas do plano |
 | `created_at` | Data e hora |
 
-Entra uma linha ao incluir exercício, remover uma linha, mudar série ou observação, mudar a ordem de exibição, aplicar um treino pronto, ou mudar `data_inicio` ou `data_troca`. Gravar a mesma série e a mesma observação não cria linha. Soltar o exercício na mesma posição não cria linha. Gravar as mesmas datas não cria linha. Modelo vazio não cria linha. A descrição das datas usa `d/m/Y`, e vazio aparece como —. A ficha do professor lista da mais recente para a mais antiga. A home do aluno não recebe essa lista. A data segue `d de F, Y` e a hora `H:i`.
+Entra uma linha ao incluir exercício, remover uma linha, mudar série, repetição ou observação, mudar a ordem de exibição, aplicar um treino pronto, ou mudar `data_inicio` ou `data_troca`. Gravar a mesma série, a mesma repetição e a mesma observação não cria linha. Soltar o exercício na mesma posição não cria linha. Gravar as mesmas datas não cria linha. Modelo vazio não cria linha. A descrição das datas usa `d/m/Y`, e vazio aparece como —. A ficha do professor lista da mais recente para a mais antiga. A home do aluno não recebe essa lista. A data segue `d de F, Y` e a hora `H:i`.

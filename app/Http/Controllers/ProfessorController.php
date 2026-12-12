@@ -85,6 +85,7 @@ class ProfessorController extends Controller
                 'rotulo' => $treino->tipo.($index + 1),
                 'nome' => $treino->exercicio?->nome,
                 'serie' => $treino->serie,
+                'repeticao' => $treino->repeticao,
                 'obs' => $treino->obs,
             ]);
 
@@ -102,10 +103,12 @@ class ProfessorController extends Controller
             'agrupamento' => 'required',
             'exercicio' => 'required',
             'serie' => 'required',
+            'repeticao' => ['nullable', 'string', 'max:50'],
         ]);
 
         $treino = Treino::create([
             'serie' => $request->serie,
+            'repeticao' => $request->repeticao,
             'tipo' => $request->tipo,
             'id_exercicio' => $request->exercicio,
             'id_user' => $request->id,
@@ -120,7 +123,7 @@ class ProfessorController extends Controller
             (int) $request->id,
             'incluiu',
             (string) $request->tipo,
-            $this->descreverExercicio($nomeExercicio, $request->serie, $request->obs),
+            $this->descreverExercicio($nomeExercicio, $request->serie, $request->obs, $request->repeticao),
         );
 
         return to_route('treinoAluno', ['id' => $request->id, 'tipo' => $request->tipo])
@@ -136,7 +139,7 @@ class ProfessorController extends Controller
                 (int) $treino->id_user,
                 'removeu',
                 (string) $treino->tipo,
-                $this->descreverExercicio($treino->exercicio?->nome, $treino->serie, $treino->obs),
+                $this->descreverExercicio($treino->exercicio?->nome, $treino->serie, $treino->obs, $treino->repeticao),
             );
             $treino->delete();
         }
@@ -294,6 +297,7 @@ class ProfessorController extends Controller
                 'rotulo' => $item->tipo.($index + 1),
                 'nome' => $item->exercicio?->nome,
                 'serie' => $item->serie,
+                'repeticao' => $item->repeticao,
                 'obs' => $item->obs,
             ]);
 
@@ -311,10 +315,12 @@ class ProfessorController extends Controller
             'agrupamento' => 'required',
             'exercicio' => 'required',
             'serie' => 'required',
+            'repeticao' => ['nullable', 'string', 'max:50'],
         ]);
 
         Agrupamento::create([
             'serie' => $request->serie,
+            'repeticao' => $request->repeticao,
             'tipo' => $request->tipo,
             'nivel' => $request->nivel,
             'id_exercicio' => $request->exercicio,
@@ -330,10 +336,12 @@ class ProfessorController extends Controller
     {
         $dados = $request->validate([
             'serie' => ['required', 'string', 'max:50'],
+            'repeticao' => ['nullable', 'string', 'max:50'],
             'obs' => ['nullable', 'string', 'max:50'],
         ]);
 
         $agrupamento->serie = $dados['serie'];
+        $agrupamento->repeticao = $dados['repeticao'] ?? null;
         $agrupamento->obs = $dados['obs'] ?? null;
         $agrupamento->save();
 
@@ -403,6 +411,7 @@ class ProfessorController extends Controller
         foreach ($agrupamentos as $indice => $agrupamento) {
             Treino::create([
                 'serie' => $agrupamento->serie,
+                'repeticao' => $agrupamento->repeticao,
                 'tipo' => $agrupamento->tipo,
                 'id_exercicio' => $agrupamento->id_exercicio,
                 'id_user' => $request->id_aluno,
@@ -439,6 +448,7 @@ class ProfessorController extends Controller
             'treino' => [
                 'nome' => $treino->exercicio?->nome ?? 'Exercício',
                 'serie' => $treino->serie,
+                'repeticao' => $treino->repeticao,
                 'obs' => $treino->obs,
                 'imagem' => $imagem ? asset('storage/'.$imagem) : null,
             ],
@@ -457,6 +467,7 @@ class ProfessorController extends Controller
                 'id' => $treino->id,
                 'nome' => $treino->exercicio?->nome,
                 'serie' => $treino->serie ?? '',
+                'repeticao' => $treino->repeticao ?? '',
                 'obs' => $treino->obs ?? '',
             ],
         ]);
@@ -466,13 +477,15 @@ class ProfessorController extends Controller
     {
         $dados = $request->validate([
             'serie' => ['required', 'string', 'max:50'],
+            'repeticao' => ['nullable', 'string', 'max:50'],
             'obs' => ['nullable', 'string', 'max:50'],
             'voltar' => ['nullable', 'string', 'in:lista'],
         ]);
 
         $treino = Treino::with('exercicio')->findOrFail($id_treino);
-        $descricao = $this->descreverMudanca($treino, $dados['serie'], $dados['obs'] ?? null);
+        $descricao = $this->descreverMudanca($treino, $dados['serie'], $dados['obs'] ?? null, $dados['repeticao'] ?? null);
         $treino->serie = $dados['serie'];
+        $treino->repeticao = $dados['repeticao'] ?? null;
         $treino->obs = $dados['obs'] ?? null;
         $treino->save();
 
@@ -890,10 +903,15 @@ class ProfessorController extends Controller
         ]);
     }
 
-    private function descreverExercicio(?string $nome, mixed $serie, mixed $obs): string
+    private function descreverExercicio(?string $nome, mixed $serie, mixed $obs, mixed $repeticao = null): string
     {
         $texto = ($nome !== null && $nome !== '' ? $nome : 'Exercício').' · '.$this->textoOuTraco($serie);
+        $repeticoes = trim((string) ($repeticao ?? ''));
         $observacao = trim((string) ($obs ?? ''));
+
+        if ($repeticoes !== '') {
+            $texto .= ' · '.$repeticoes;
+        }
 
         if ($observacao !== '') {
             $texto .= ' · '.$observacao;
@@ -902,16 +920,22 @@ class ProfessorController extends Controller
         return $texto;
     }
 
-    private function descreverMudanca(Treino $treino, mixed $serie, mixed $obs): ?string
+    private function descreverMudanca(Treino $treino, mixed $serie, mixed $obs, mixed $repeticao = null): ?string
     {
         $serieAntes = trim((string) ($treino->serie ?? ''));
+        $repeticaoAntes = trim((string) ($treino->repeticao ?? ''));
         $obsAntes = trim((string) ($treino->obs ?? ''));
         $serieNova = trim((string) ($serie ?? ''));
+        $repeticaoNova = trim((string) ($repeticao ?? ''));
         $obsNova = trim((string) ($obs ?? ''));
         $partes = [];
 
         if ($serieAntes !== $serieNova) {
             $partes[] = 'série de '.$this->textoOuTraco($serieAntes).' para '.$this->textoOuTraco($serieNova);
+        }
+
+        if ($repeticaoAntes !== $repeticaoNova) {
+            $partes[] = 'repetição de '.$this->textoOuTraco($repeticaoAntes).' para '.$this->textoOuTraco($repeticaoNova);
         }
 
         if ($obsAntes !== $obsNova) {

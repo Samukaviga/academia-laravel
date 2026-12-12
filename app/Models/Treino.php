@@ -15,6 +15,7 @@ class Treino extends Model
 
     protected $fillable = [
         'serie',
+        'repeticao',
         'tipo',
         'id_exercicio',
         'id_user',

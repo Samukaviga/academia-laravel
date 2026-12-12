@@ -29,11 +29,11 @@ Manter os modelos A, B e C em três níveis: Iniciante (`1`), Intermediario (`2`
 
 ## Editar um nível
 
-Mostra as linhas daquele `tipo` + `nivel`: rótulo, nome do exercício, série e, quando houver, a observação. Cada linha oferece editar e excluir.
+Mostra as linhas daquele `tipo` + `nivel`: rótulo, nome do exercício, série e, quando houver, a repetição e a observação. Cada linha oferece editar e excluir.
 
-Incluir exige agrupamento, exercício ativo do catálogo e série. Observação é opcional. A linha nova guarda `tipo` e `nivel` da página. Sucesso: "Treino adicionado".
+Incluir exige agrupamento, exercício ativo do catálogo e série. Repetição e observação são opcionais. A linha nova guarda `tipo` e `nivel` da página. Sucesso: "Treino adicionado".
 
-**Editar** abre um diálogo com a série e a observação daquela linha. Série é obrigatória, até 50 caracteres. Observação é opcional, até 50. Gravar permanece na mesma lista: "Agrupamento atualizado com sucesso". Não altera o catálogo nem treinos já copiados para alunos.
+**Editar** abre um diálogo com a série, a repetição e a observação daquela linha. Série é obrigatória, até 50 caracteres. Repetição e observação são opcionais, até 50. Gravar permanece na mesma lista: "Agrupamento atualizado com sucesso". Não altera o catálogo nem treinos já copiados para alunos.
 
 Excluir remove só aquela linha do modelo. Não mexe nos treinos já copiados para alunos. Sucesso: "Agrupamento excluido com sucesso!".
 

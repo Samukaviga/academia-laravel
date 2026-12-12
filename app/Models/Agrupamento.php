@@ -14,6 +14,7 @@ class Agrupamento extends Model
     // Defina os atributos que podem ser preenchidos em massa
     protected $fillable = [
         'serie',
+        'repeticao',
         'tipo',
         'obs',
         'nivel',

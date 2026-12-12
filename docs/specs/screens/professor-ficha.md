@@ -52,7 +52,7 @@ Só nesta ficha, abaixo dos dados e dos treinos concluídos. Mostra o que o prof
 |------|----------------|
 | Incluiu | Novo exercício naquele tipo |
 | Removeu | Linha excluída |
-| Alterou | Série ou observação mudou |
+| Alterou | Série, repetição ou observação mudou |
 | Aplicou treino pronto | Modelo copiado para aquele tipo |
 | Ordenou | A ordem de exibição daquele tipo mudou |
 | Alterou as datas | `data_inicio` ou `data_troca` mudou |
@@ -70,7 +70,7 @@ A home do aluno não mostra essa lista.
 - [x] Trocar o plano não gera linha no histórico de alterações
 - [ ] O histórico de conclusões é o do aluno aberto, não o do professor
 - [x] Incluir, remover, alterar série ou observação e aplicar treino pronto aparecem nesta ficha
-- [x] Gravar a mesma série e observação não cria linha
+- [x] Gravar a mesma série, repetição e observação não cria linha
 - [x] Mudar a data de início ou a data de troca aparece nesta ficha
 - [x] Gravar as mesmas datas não cria linha
 - [ ] A home do aluno não mostra o histórico de alterações

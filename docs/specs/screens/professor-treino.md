@@ -20,11 +20,11 @@ paginas:
 
 ## Propósito
 
-Montar o treino de um tipo: incluir exercício, aplicar um treino pronto, reordenar a lista, remover linha, ver o GIF e editar série e observação.
+Montar o treino de um tipo: incluir exercício, aplicar um treino pronto, reordenar a lista, remover linha, ver o GIF e editar série, repetição e observação.
 
 ## Lista
 
-Rótulo, nome, série e, quando houver, a observação. Cada linha oferece GIF, editar e excluir. A query `?agrupamento=` filtra o catálogo usado no formulário de inclusão. Sem agrupamento selecionado, o select de exercício fica vazio.
+Rótulo, nome, série e, quando houver, a repetição e a observação. Cada linha oferece GIF, editar e excluir. A query `?agrupamento=` filtra o catálogo usado no formulário de inclusão. Sem agrupamento selecionado, o select de exercício fica vazio.
 
 ## Incluir exercício
 
@@ -33,13 +33,14 @@ Rótulo, nome, série e, quando houver, a observação. Cada linha oferece GIF, 
 | Agrupamento | Obrigatório. Filtra o catálogo |
 | Exercício | Obrigatório. `id` do catálogo com `ativo = 1` |
 | Série | Obrigatória |
+| Repetição | Opcional, até 50 caracteres |
 | Observação | Opcional |
 
 Cria uma linha `treino` com `concluido = 0`, o `tipo` da URL e o `id` do aluno. Volta à mesma lista: "Treino de {nome} adicionado".
 
 ## Treino pronto
 
-O professor escolhe o nível (Iniciante, Intermediario, Avançado) e aplica. As linhas daquele `nivel` + `tipo` são copiadas para o aluno na ordem do modelo (série, exercício, observação, `concluido = 0`).
+O professor escolhe o nível (Iniciante, Intermediario, Avançado) e aplica. As linhas daquele `nivel` + `tipo` são copiadas para o aluno na ordem do modelo (série, repetição, exercício, observação, `concluido = 0`).
 
 A cópia substitui somente os exercícios daquele tipo. A, B, C e D dos outros tipos ficam intactos. Modelo vazio não apaga nada e volta o erro "Nenhum treino adicionado a esse agrupamento".
 
@@ -51,13 +52,13 @@ O professor arrasta um exercício para cima ou para baixo. A lista do aluno segu
 
 Remover uma linha volta à lista: "Treino excluido com sucesso!".
 
-O GIF mostra nome, série, observação e imagem, com atalhos para editar e para voltar ao treino.
+O GIF mostra nome, série, repetição quando houver, observação e imagem, com atalhos para editar e para voltar ao treino.
 
-Na lista, **Editar** abre um diálogo com a série e a observação daquela linha. Série é obrigatória, até 50 caracteres. Observação é opcional, até 50. Gravar permanece na lista: "Treino atualizado com sucesso".
+Na lista, **Editar** abre um diálogo com a série, a repetição e a observação daquela linha. Série é obrigatória, até 50 caracteres. Repetição e observação são opcionais, até 50. Gravar permanece na lista: "Treino atualizado com sucesso".
 
 O atalho do GIF abre a página de edição. Salvar nessa página volta ao GIF com a mesma mensagem.
 
-Não altera o catálogo global do exercício. Gravar a mesma série e a mesma observação não cria linha no histórico.
+Não altera o catálogo global do exercício. Gravar a mesma série, a mesma repetição e a mesma observação não cria linha no histórico.
 
 ## Aceite
 

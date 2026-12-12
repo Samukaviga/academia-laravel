@@ -57,6 +57,7 @@ class AlunoController extends Controller
                 'rotulo' => $treino->tipo.($index + 1),
                 'nome' => $treino->exercicio?->nome,
                 'serie' => $treino->serie,
+                'repeticao' => $treino->repeticao,
                 'concluido' => (bool) $treino->concluido,
             ]);
 
@@ -115,6 +116,7 @@ class AlunoController extends Controller
         return Inertia::render('Aluno/Gif', [
             'treino' => [
                 'nome' => $treino->exercicio?->nome ?? 'Exercício',
+                'repeticao' => $treino->repeticao,
                 'obs' => $treino->obs,
                 'imagem' => $imagem ? asset('storage/'.$imagem) : null,
             ],

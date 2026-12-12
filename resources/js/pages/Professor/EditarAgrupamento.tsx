@@ -30,6 +30,7 @@ function rotuloQuantidade(total: number): string {
 function FormEdicao({ item, onFechar }: { item: ExercicioTreinoItem; onFechar: () => void }) {
     const form = useForm({
         serie: item.serie ?? '',
+        repeticao: item.repeticao ?? '',
         obs: item.obs ?? '',
     });
 
@@ -44,7 +45,7 @@ function FormEdicao({ item, onFechar }: { item: ExercicioTreinoItem; onFechar: (
     return (
         <Dialogo aberto titulo={`Editar ${item.nome || 'exercício'}`} estreito onFechar={onFechar}>
             <form onSubmit={salvar} className="space-y-4">
-                <p className="text-sm text-muted-foreground">Altera a série e a observação deste exercício no modelo. Treinos já copiados para alunos permanecem.</p>
+                <p className="text-sm text-muted-foreground">Altera a série, a repetição e a observação deste exercício no modelo. Treinos já copiados para alunos permanecem.</p>
                 <div>
                     <Label htmlFor="serie-edicao">Série</Label>
                     <Input
@@ -55,6 +56,17 @@ function FormEdicao({ item, onFechar }: { item: ExercicioTreinoItem; onFechar: (
                         onChange={(event) => form.setData('serie', event.target.value)}
                     />
                     <InputError message={form.errors.serie} />
+                </div>
+                <div>
+                    <Label htmlFor="repeticao-edicao">Repetição</Label>
+                    <Input
+                        id="repeticao-edicao"
+                        value={form.data.repeticao}
+                        maxLength={50}
+                        className="mt-1.5"
+                        onChange={(event) => form.setData('repeticao', event.target.value)}
+                    />
+                    <InputError message={form.errors.repeticao} />
                 </div>
                 <div>
                     <Label htmlFor="obs-edicao">OBS</Label>
@@ -159,6 +171,7 @@ export default function EditarAgrupamento({ tipo, nivel, agrupamentos, exercicio
         agrupamento: '',
         exercicio: '',
         serie: '',
+        repeticao: '',
         obs: '',
         nivel,
         tipo,
@@ -169,7 +182,7 @@ export default function EditarAgrupamento({ tipo, nivel, agrupamentos, exercicio
         form.post('/professor/agrupamento/adicionar', {
             preserveScroll: true,
             onSuccess: () => {
-                form.reset('agrupamento', 'exercicio', 'serie', 'obs');
+                form.reset('agrupamento', 'exercicio', 'serie', 'repeticao', 'obs');
                 setFormularioAberto(false);
             },
         });
@@ -177,15 +190,15 @@ export default function EditarAgrupamento({ tipo, nivel, agrupamentos, exercicio
 
     const fecharFormulario = useCallback(() => {
         setFormularioAberto(false);
-        form.reset('agrupamento', 'exercicio', 'serie', 'obs');
+        form.reset('agrupamento', 'exercicio', 'serie', 'repeticao', 'obs');
         form.clearErrors();
     }, [form]);
 
     useEffect(() => {
-        if (form.errors.agrupamento || form.errors.exercicio || form.errors.serie) {
+        if (form.errors.agrupamento || form.errors.exercicio || form.errors.serie || form.errors.repeticao) {
             setFormularioAberto(true);
         }
-    }, [form.errors.agrupamento, form.errors.exercicio, form.errors.serie]);
+    }, [form.errors.agrupamento, form.errors.exercicio, form.errors.serie, form.errors.repeticao]);
 
     const confirmarExclusao = () => {
         if (!pendente) {
@@ -286,7 +299,8 @@ export default function EditarAgrupamento({ tipo, nivel, agrupamentos, exercicio
                                         <div className="min-w-0">
                                             <p className="text-xs text-muted-foreground">{item.rotulo}</p>
                                             <p className="break-words font-medium text-foreground">{item.nome || 'Exercício'}</p>
-                                            {item.serie ? <p className="break-words text-xs text-muted-foreground">{item.serie}</p> : null}
+                                            {item.serie ? <p className="break-words text-xs text-muted-foreground">Série: {item.serie}</p> : null}
+                                            {item.repeticao ? <p className="break-words text-xs text-muted-foreground">Repetição: {item.repeticao}</p> : null}
                                             {item.obs ? <p className="break-words text-xs text-muted-foreground">OBS: {item.obs}</p> : null}
                                         </div>
                                     </div>
@@ -312,15 +326,18 @@ export default function EditarAgrupamento({ tipo, nivel, agrupamentos, exercicio
                     agrupamento={form.data.agrupamento}
                     exercicio={form.data.exercicio}
                     serie={form.data.serie}
+                    repeticao={form.data.repeticao}
                     obs={form.data.obs}
                     exercicios={exercicios}
                     erroAgrupamento={form.errors.agrupamento}
                     erroExercicio={form.errors.exercicio}
                     erroSerie={form.errors.serie}
+                    erroRepeticao={form.errors.repeticao}
                     processing={form.processing}
                     onAgrupamento={(valor) => form.setData('agrupamento', valor)}
                     onExercicio={(valor) => form.setData('exercicio', valor)}
                     onSerie={(valor) => form.setData('serie', valor)}
+                    onRepeticao={(valor) => form.setData('repeticao', valor)}
                     onObs={(valor) => form.setData('obs', valor)}
                     onSubmit={adicionar}
                     onCancelar={fecharFormulario}

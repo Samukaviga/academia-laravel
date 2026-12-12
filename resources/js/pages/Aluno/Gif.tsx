@@ -8,6 +8,7 @@ type Props = {
     treino: {
         nome: string;
         obs: string | null;
+        repeticao?: string | null;
         imagem: string | null;
         serie?: string | null;
     };
@@ -37,6 +38,7 @@ export default function Gif({ treino, editarHref, voltarHref, voltarLabel }: Pro
                     )}
                     <div className="space-y-2 px-6 py-5">
                         <p className="text-lg font-semibold text-foreground">{serie}</p>
+                        {treino.repeticao ? <p className="text-sm text-muted-foreground">Repetição: {treino.repeticao}</p> : null}
                         <p className="text-sm text-muted-foreground">OBS: {treino.obs || '—'}</p>
                         {editarHref ? (
                             <div className="flex justify-end pt-2">

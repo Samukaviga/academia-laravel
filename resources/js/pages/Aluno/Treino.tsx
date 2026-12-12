@@ -10,6 +10,7 @@ type TreinoItem = {
     rotulo: string;
     nome: string | null;
     serie: string | null;
+    repeticao: string | null;
     concluido: boolean;
 };
 
@@ -60,6 +61,9 @@ export default function Treino({ tipo, treinos }: Props) {
                                     <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{treino.rotulo}</p>
                                     <p className="truncate text-lg font-semibold text-foreground">{treino.nome || 'Exercício'}</p>
                                     {treino.serie ? <p className="mt-1 text-sm text-muted-foreground">{treino.serie}</p> : null}
+                                    {treino.repeticao ? (
+                                        <p className="text-sm text-muted-foreground">Repetição: {treino.repeticao}</p>
+                                    ) : null}
                                 </Link>
                                 <label className="flex shrink-0 items-center gap-2 text-sm text-foreground">
                                     <input
