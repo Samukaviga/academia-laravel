@@ -24,7 +24,7 @@ Montar o treino de um tipo: incluir exercício, aplicar um treino pronto, reorde
 
 ## Lista
 
-Rótulo, nome e série. A query `?agrupamento=` filtra o catálogo usado no formulário de inclusão. Sem agrupamento selecionado, o select de exercício fica vazio.
+Rótulo, nome, série e, quando houver, a observação. Cada linha oferece GIF, editar e excluir. A query `?agrupamento=` filtra o catálogo usado no formulário de inclusão. Sem agrupamento selecionado, o select de exercício fica vazio.
 
 ## Incluir exercício
 
@@ -53,13 +53,17 @@ Remover uma linha volta à lista: "Treino excluido com sucesso!".
 
 O GIF mostra nome, série, observação e imagem, com atalhos para editar e para voltar ao treino.
 
-Editar grava série e observação daquela linha e volta ao GIF: "Treino atualizado com sucesso". Não altera o catálogo global do exercício.
+Na lista, **Editar** abre um diálogo com a série e a observação daquela linha. Série é obrigatória, até 50 caracteres. Observação é opcional, até 50. Gravar permanece na lista: "Treino atualizado com sucesso".
+
+O atalho do GIF abre a página de edição. Salvar nessa página volta ao GIF com a mesma mensagem.
+
+Não altera o catálogo global do exercício. Gravar a mesma série e a mesma observação não cria linha no histórico.
 
 ## Aceite
 
 - [ ] Incluir sem série ou sem exercício não grava
 - [ ] Aplicar treino pronto do tipo B não apaga o treino A do mesmo aluno
 - [ ] Modelo vazio não apaga o treino atual
-- [ ] Editar série não muda o exercício de outros alunos
+- [x] Editar série e observação na lista grava só aquela linha, permanece no treino e não muda o exercício de outro aluno
 - [ ] Arrastar um exercício muda a ordem na lista do professor e na do aluno
 - [ ] Uma ordem com exercício de outro aluno ou de outro tipo não grava

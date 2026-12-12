@@ -6,6 +6,7 @@ export type ExercicioTreinoItem = {
     rotulo: string;
     nome: string | null;
     serie: string | null;
+    obs?: string | null;
 };
 
 type Props = {

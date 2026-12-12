@@ -85,6 +85,7 @@ class ProfessorController extends Controller
                 'rotulo' => $treino->tipo.($index + 1),
                 'nome' => $treino->exercicio?->nome,
                 'serie' => $treino->serie,
+                'obs' => $treino->obs,
             ]);
 
         return Inertia::render('Professor/TreinoAluno', [
@@ -445,12 +446,18 @@ class ProfessorController extends Controller
         ]);
     }
 
-    public function editarDadosExercicioPost(Request $request)
+    public function editarDadosExercicioPost(Request $request, int $id_treino)
     {
-        $treino = Treino::with('exercicio')->findOrFail($request->id_treino);
-        $descricao = $this->descreverMudanca($treino, $request->serie, $request->obs);
-        $treino->serie = $request->serie;
-        $treino->obs = $request->obs;
+        $dados = $request->validate([
+            'serie' => ['required', 'string', 'max:50'],
+            'obs' => ['nullable', 'string', 'max:50'],
+            'voltar' => ['nullable', 'string', 'in:lista'],
+        ]);
+
+        $treino = Treino::with('exercicio')->findOrFail($id_treino);
+        $descricao = $this->descreverMudanca($treino, $dados['serie'], $dados['obs'] ?? null);
+        $treino->serie = $dados['serie'];
+        $treino->obs = $dados['obs'] ?? null;
         $treino->save();
 
         if ($descricao !== null) {
@@ -462,8 +469,11 @@ class ProfessorController extends Controller
             );
         }
 
-        return to_route('gif', ['id_treino' => $treino->id])
-            ->with('mensagem.sucesso', 'Treino atualizado com sucesso');
+        $resposta = ($dados['voltar'] ?? null) === 'lista'
+            ? to_route('treinoAluno', ['id' => $treino->id_user, 'tipo' => $treino->tipo])
+            : to_route('gif', ['id_treino' => $treino->id]);
+
+        return $resposta->with('mensagem.sucesso', 'Treino atualizado com sucesso');
     }
 
     public function editarAluno(int $id)

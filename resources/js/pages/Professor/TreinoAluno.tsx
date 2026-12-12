@@ -1,5 +1,5 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { GripVertical, ImageIcon, Layers, Plus } from 'lucide-react';
+import { GripVertical, ImageIcon, Layers, Pencil, Plus } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -9,6 +9,8 @@ import type { ExercicioTreinoItem } from '@/components/treino/ListaExercicios';
 import { useOrdemLista } from '@/components/treino/useOrdemLista';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Input } from '@/components/ui/input';
+import { InputError } from '@/components/ui/input-error';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { niveis } from '@/constants/agrupamentos';
@@ -24,6 +26,60 @@ type Props = {
 
 function rotuloQuantidade(total: number): string {
     return total === 1 ? '1 exercício' : `${total} exercícios`;
+}
+
+function FormEdicao({ item, onFechar }: { item: ExercicioTreinoItem; onFechar: () => void }) {
+    const form = useForm({
+        serie: item.serie ?? '',
+        obs: item.obs ?? '',
+        voltar: 'lista',
+    });
+
+    const salvar = (event: FormEvent) => {
+        event.preventDefault();
+        form.post(`/professor/aluno/editarDadosExercicio/${item.id}`, {
+            preserveScroll: true,
+            onSuccess: () => onFechar(),
+        });
+    };
+
+    return (
+        <Dialogo aberto titulo={`Editar ${item.nome || 'exercício'}`} estreito onFechar={onFechar}>
+            <form onSubmit={salvar} className="space-y-4">
+                <p className="text-sm text-muted-foreground">Altera a série e a observação deste exercício no treino.</p>
+                <div>
+                    <Label htmlFor="serie-edicao">Série</Label>
+                    <Input
+                        id="serie-edicao"
+                        value={form.data.serie}
+                        maxLength={50}
+                        className="mt-1.5"
+                        onChange={(event) => form.setData('serie', event.target.value)}
+                    />
+                    <InputError message={form.errors.serie} />
+                </div>
+                <div>
+                    <Label htmlFor="obs-edicao">OBS</Label>
+                    <Input
+                        id="obs-edicao"
+                        value={form.data.obs}
+                        maxLength={50}
+                        className="mt-1.5"
+                        onChange={(event) => form.setData('obs', event.target.value)}
+                    />
+                    <InputError message={form.errors.obs} />
+                </div>
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                    <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={onFechar}>
+                        Cancelar
+                    </Button>
+                    <Button type="submit" className="w-full sm:w-auto" disabled={form.processing || form.data.serie.trim() === ''}>
+                        Salvar
+                    </Button>
+                </div>
+            </form>
+        </Dialogo>
+    );
 }
 
 function Dialogo({
@@ -99,6 +155,7 @@ export default function TreinoAluno({ tipo, alunoId, treinos, exercicios }: Prop
     const erros = usePage().props.errors as Record<string, string>;
     const [formularioAberto, setFormularioAberto] = useState(false);
     const [prontoAberto, setProntoAberto] = useState(false);
+    const [editando, setEditando] = useState<ExercicioTreinoItem | null>(null);
     const [pendente, setPendente] = useState<ExercicioTreinoItem | null>(null);
     const form = useForm({
         agrupamento: '',
@@ -185,6 +242,7 @@ export default function TreinoAluno({ tipo, alunoId, treinos, exercicios }: Prop
     };
 
     const fecharExclusao = useCallback(() => setPendente(null), []);
+    const fecharEdicao = useCallback(() => setEditando(null), []);
     const nivelSelecionado = niveis.find((nivel) => nivel.value === pronto.data.nivel)?.label;
 
     return (
@@ -220,79 +278,87 @@ export default function TreinoAluno({ tipo, alunoId, treinos, exercicios }: Prop
                 ) : null}
 
                 <section className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-                        <header className="flex items-center gap-3 border-b border-border bg-muted/50 px-4 py-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-                                {tipo}
-                            </div>
-                            <div className="min-w-0">
-                                <h2 className="font-semibold text-foreground">Exercícios</h2>
-                                <p className="text-xs text-muted-foreground">{rotuloQuantidade(lista.length)}</p>
-                            </div>
-                        </header>
+                    <header className="flex items-center gap-3 border-b border-border bg-muted/50 px-4 py-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+                            {tipo}
+                        </div>
+                        <div className="min-w-0">
+                            <h2 className="font-semibold text-foreground">Exercícios</h2>
+                            <p className="text-xs text-muted-foreground">{rotuloQuantidade(lista.length)}</p>
+                        </div>
+                    </header>
 
-                        {lista.length === 0 ? (
-                            <p className="px-4 py-8 text-center text-sm text-muted-foreground">Nenhum exercício neste treino.</p>
-                        ) : (
-                            <ul className="divide-y divide-border">
-                                {lista.map((item) => (
-                                    <li
-                                        key={item.id}
-                                        data-exercicio={item.id}
-                                        className={cn(
-                                            'flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between',
-                                            arrastando === item.id && 'bg-accent/60',
-                                        )}
-                                    >
-                                        <div className="flex min-w-0 items-center gap-3">
-                                            <button
-                                                type="button"
-                                                aria-label={`Reordenar ${item.nome || 'exercício'}. Arraste ou use as setas.`}
-                                                className="flex h-9 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-accent active:cursor-grabbing"
-                                                onPointerDown={(event) => iniciarArraste(event, item.id)}
-                                                onPointerMove={moverArraste}
-                                                onPointerUp={soltarArraste}
-                                                onPointerCancel={soltarArraste}
-                                                onKeyDown={(event) => {
-                                                    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
-                                                        return;
-                                                    }
+                    {lista.length === 0 ? (
+                        <p className="px-4 py-8 text-center text-sm text-muted-foreground">Nenhum exercício neste treino.</p>
+                    ) : (
+                        <ul className="divide-y divide-border">
+                            {lista.map((item) => (
+                                <li
+                                    key={item.id}
+                                    data-exercicio={item.id}
+                                    className={cn(
+                                        'flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between',
+                                        arrastando === item.id && 'bg-accent/60',
+                                    )}
+                                >
+                                    <div className="flex min-w-0 items-center gap-3">
+                                        <button
+                                            type="button"
+                                            aria-label={`Reordenar ${item.nome || 'exercício'}. Arraste ou use as setas.`}
+                                            className="flex h-9 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-accent active:cursor-grabbing"
+                                            onPointerDown={(event) => iniciarArraste(event, item.id)}
+                                            onPointerMove={moverArraste}
+                                            onPointerUp={soltarArraste}
+                                            onPointerCancel={soltarArraste}
+                                            onKeyDown={(event) => {
+                                                if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
+                                                    return;
+                                                }
 
-                                                    event.preventDefault();
-                                                    deslocar(item.id, event.key === 'ArrowUp' ? -1 : 1);
-                                                }}
-                                            >
-                                                <GripVertical className="h-4 w-4" />
-                                            </button>
-                                            <span className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 px-2 text-xs font-semibold text-primary">
-                                                {item.rotulo}
-                                            </span>
-                                            <div className="min-w-0">
-                                                <p className="break-words font-medium text-foreground">{item.nome || 'Exercício'}</p>
-                                                {item.serie ? <p className="break-words text-xs text-muted-foreground">{item.serie}</p> : null}
-                                            </div>
+                                                event.preventDefault();
+                                                deslocar(item.id, event.key === 'ArrowUp' ? -1 : 1);
+                                            }}
+                                        >
+                                            <GripVertical className="h-4 w-4" />
+                                        </button>
+                                        <span className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 px-2 text-xs font-semibold text-primary">
+                                            {item.rotulo}
+                                        </span>
+                                        <div className="min-w-0">
+                                            <p className="break-words font-medium text-foreground">{item.nome || 'Exercício'}</p>
+                                            {item.serie ? <p className="break-words text-xs text-muted-foreground">{item.serie}</p> : null}
+                                            {item.obs ? <p className="break-words text-xs text-muted-foreground">OBS: {item.obs}</p> : null}
                                         </div>
-                                        <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
-                                            <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
-                                                <Link href={`/professor/aluno/gif/${item.id}`}>
-                                                    <ImageIcon className="h-4 w-4" />
-                                                    GIF
-                                                </Link>
-                                            </Button>
-                                            <Button
-                                                type="button"
-                                                variant="destructive"
-                                                size="sm"
-                                                className="w-full sm:w-auto"
-                                                onClick={() => setPendente(item)}
-                                            >
-                                                Excluir
-                                            </Button>
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </section>
+                                    </div>
+                                    <div className="grid grid-cols-3 gap-2 sm:flex sm:shrink-0">
+
+                                        <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
+                                            <Link href={`/professor/aluno/gif/${item.id}`}>
+                                                <ImageIcon className="h-4 w-4" />
+                                                GIF
+                                            </Link>
+                                        </Button>
+
+                                        <Button type="button" variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setEditando(item)}>
+                                            <Pencil className="h-4 w-4" />
+                                            Editar
+                                        </Button>
+
+                                        <Button
+                                            type="button"
+                                            variant="destructive"
+                                            size="sm"
+                                            className="w-full sm:w-auto"
+                                            onClick={() => setPendente(item)}
+                                        >
+                                            Excluir
+                                        </Button>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
             </div>
             <Dialogo aberto={formularioAberto} titulo="Adicionar exercício" onFechar={fecharFormulario}>
                 <FormExercicio
@@ -349,6 +415,7 @@ export default function TreinoAluno({ tipo, alunoId, treinos, exercicios }: Prop
                     </div>
                 </form>
             </Dialogo>
+            {editando ? <FormEdicao key={editando.id} item={editando} onFechar={fecharEdicao} /> : null}
             <ConfirmDialog
                 aberto={pendente !== null}
                 titulo="Excluir exercício"
