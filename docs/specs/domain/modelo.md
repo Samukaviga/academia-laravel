@@ -79,7 +79,7 @@ Modelo reutilizável. Não é o treino de um aluno.
 | `id_exercicio`, `serie`, `obs` | O que será copiado |
 | `ordem` | Posição na lista daquele tipo e nível. Menor vem primeiro. Vazio fica depois dos numerados; o desempate é o `id` |
 
-O rótulo do modelo é o tipo mais a posição (`A1`, `A2`, …), nessa ordem. Incluir um exercício coloca a linha no fim. Reordenar o modelo não altera treinos já copiados.
+O rótulo do modelo é o tipo mais a posição (`A1`, `A2`, …), nessa ordem. Incluir um exercício coloca a linha no fim. Reordenar o modelo, ou alterar série e observação de uma linha, não altera treinos já copiados.
 
 Aplicar um treino pronto substitui os exercícios **daquele tipo** do aluno pelas linhas do modelo (`nivel` + `tipo`), na ordem do modelo. Os outros tipos permanecem. Se o modelo estiver vazio, nada é apagado e a tela mostra erro.
 

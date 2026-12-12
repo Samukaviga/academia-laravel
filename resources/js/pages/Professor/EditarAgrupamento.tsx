@@ -1,5 +1,5 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { GripVertical, Plus } from 'lucide-react';
+import { GripVertical, Pencil, Plus } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -9,6 +9,9 @@ import type { ExercicioTreinoItem } from '@/components/treino/ListaExercicios';
 import { useOrdemLista } from '@/components/treino/useOrdemLista';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Input } from '@/components/ui/input';
+import { InputError } from '@/components/ui/input-error';
+import { Label } from '@/components/ui/label';
 import { niveis } from '@/constants/agrupamentos';
 import AppLayout from '@/Layouts/AppLayout';
 import { cn } from '@/lib/utils';
@@ -24,7 +27,72 @@ function rotuloQuantidade(total: number): string {
     return total === 1 ? '1 exercício' : `${total} exercícios`;
 }
 
-function DialogoAdicionar({ aberto, onFechar, children }: { aberto: boolean; onFechar: () => void; children: ReactNode }) {
+function FormEdicao({ item, onFechar }: { item: ExercicioTreinoItem; onFechar: () => void }) {
+    const form = useForm({
+        serie: item.serie ?? '',
+        obs: item.obs ?? '',
+    });
+
+    const salvar = (event: FormEvent) => {
+        event.preventDefault();
+        form.put(`/professor/agrupamento/${item.id}`, {
+            preserveScroll: true,
+            onSuccess: () => onFechar(),
+        });
+    };
+
+    return (
+        <Dialogo aberto titulo={`Editar ${item.nome || 'exercício'}`} estreito onFechar={onFechar}>
+            <form onSubmit={salvar} className="space-y-4">
+                <p className="text-sm text-muted-foreground">Altera a série e a observação deste exercício no modelo. Treinos já copiados para alunos permanecem.</p>
+                <div>
+                    <Label htmlFor="serie-edicao">Série</Label>
+                    <Input
+                        id="serie-edicao"
+                        value={form.data.serie}
+                        maxLength={50}
+                        className="mt-1.5"
+                        onChange={(event) => form.setData('serie', event.target.value)}
+                    />
+                    <InputError message={form.errors.serie} />
+                </div>
+                <div>
+                    <Label htmlFor="obs-edicao">OBS</Label>
+                    <Input
+                        id="obs-edicao"
+                        value={form.data.obs}
+                        maxLength={50}
+                        className="mt-1.5"
+                        onChange={(event) => form.setData('obs', event.target.value)}
+                    />
+                    <InputError message={form.errors.obs} />
+                </div>
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                    <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={onFechar}>
+                        Cancelar
+                    </Button>
+                    <Button type="submit" className="w-full sm:w-auto" disabled={form.processing || form.data.serie.trim() === ''}>
+                        Salvar
+                    </Button>
+                </div>
+            </form>
+        </Dialogo>
+    );
+}
+
+function Dialogo({
+    aberto,
+    titulo,
+    onFechar,
+    children,
+    estreito = false,
+}: {
+    aberto: boolean;
+    titulo: string;
+    onFechar: () => void;
+    children: ReactNode;
+    estreito?: boolean;
+}) {
     const tituloId = useId();
     const painel = useRef<HTMLDivElement>(null);
     const fechar = useRef(onFechar);
@@ -66,10 +134,13 @@ function DialogoAdicionar({ aberto, onFechar, children }: { aberto: boolean; onF
                 aria-modal="true"
                 aria-labelledby={tituloId}
                 tabIndex={-1}
-                className="relative z-[71] max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl overflow-y-auto rounded-xl border border-border bg-card p-4 shadow-lg outline-none sm:p-6"
+                className={cn(
+                    'relative z-[71] max-h-[calc(100dvh-1.5rem)] w-full overflow-y-auto rounded-xl border border-border bg-card p-4 shadow-lg outline-none sm:p-6',
+                    estreito ? 'max-w-md' : 'max-w-2xl',
+                )}
             >
                 <h2 id={tituloId} className="text-lg font-semibold text-foreground">
-                    Adicionar exercício
+                    {titulo}
                 </h2>
                 <div className="mt-4">{children}</div>
             </div>
@@ -82,6 +153,7 @@ export default function EditarAgrupamento({ tipo, nivel, agrupamentos, exercicio
     const titulo = niveis.find((item) => item.value === String(nivel))?.label ?? nivel;
     const erros = usePage().props.errors as Record<string, string>;
     const [pendente, setPendente] = useState<ExercicioTreinoItem | null>(null);
+    const [editando, setEditando] = useState<ExercicioTreinoItem | null>(null);
     const [formularioAberto, setFormularioAberto] = useState(false);
     const form = useForm({
         agrupamento: '',
@@ -128,6 +200,7 @@ export default function EditarAgrupamento({ tipo, nivel, agrupamentos, exercicio
     };
 
     const fecharExclusao = useCallback(() => setPendente(null), []);
+    const fecharEdicao = useCallback(() => setEditando(null), []);
     const { lista, arrastando, iniciarArraste, moverArraste, soltarArraste, deslocar } = useOrdemLista(
         agrupamentos,
         tipo,
@@ -150,7 +223,7 @@ export default function EditarAgrupamento({ tipo, nivel, agrupamentos, exercicio
                             backHref="/professor/agrupamentos"
                             backLabel="Agrupamentos"
                             title={`Treino ${tipo} — ${titulo}`}
-                            description="Arraste um exercício para mudar a ordem. Incluir, excluir ou reordenar aqui não altera treinos já copiados para os alunos."
+                            description="Arraste um exercício para mudar a ordem. Incluir, editar, excluir ou reordenar aqui não altera treinos já copiados para os alunos."
                             titleClassName="text-xl font-bold sm:text-2xl"
                         />
                     </div>
@@ -214,11 +287,18 @@ export default function EditarAgrupamento({ tipo, nivel, agrupamentos, exercicio
                                             <p className="text-xs text-muted-foreground">{item.rotulo}</p>
                                             <p className="break-words font-medium text-foreground">{item.nome || 'Exercício'}</p>
                                             {item.serie ? <p className="break-words text-xs text-muted-foreground">{item.serie}</p> : null}
+                                            {item.obs ? <p className="break-words text-xs text-muted-foreground">OBS: {item.obs}</p> : null}
                                         </div>
                                     </div>
-                                    <Button type="button" variant="destructive" size="sm" className="w-full sm:w-auto" onClick={() => setPendente(item)}>
-                                        Excluir
-                                    </Button>
+                                    <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
+                                        <Button type="button" variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setEditando(item)}>
+                                            <Pencil className="h-4 w-4" />
+                                            Editar
+                                        </Button>
+                                        <Button type="button" variant="destructive" size="sm" className="w-full sm:w-auto" onClick={() => setPendente(item)}>
+                                            Excluir
+                                        </Button>
+                                    </div>
                                 </li>
                             ))}
                         </ul>
@@ -226,7 +306,7 @@ export default function EditarAgrupamento({ tipo, nivel, agrupamentos, exercicio
                 </section>
 
             </div>
-            <DialogoAdicionar aberto={formularioAberto} onFechar={fecharFormulario}>
+            <Dialogo aberto={formularioAberto} titulo="Adicionar exercício" onFechar={fecharFormulario}>
                 <FormExercicio
                     embutido
                     agrupamento={form.data.agrupamento}
@@ -245,7 +325,8 @@ export default function EditarAgrupamento({ tipo, nivel, agrupamentos, exercicio
                     onSubmit={adicionar}
                     onCancelar={fecharFormulario}
                 />
-            </DialogoAdicionar>
+            </Dialogo>
+            {editando ? <FormEdicao key={editando.id} item={editando} onFechar={fecharEdicao} /> : null}
             <ConfirmDialog
                 aberto={pendente !== null}
                 titulo="Excluir exercício"

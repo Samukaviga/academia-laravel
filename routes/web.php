@@ -127,6 +127,8 @@ Route::middleware(['teste'])->group(function () {
         Route::patch('/professor/agrupamento/{tipo}/editar/{nivel}/ordem', [ProfessorController::class, 'ordenarAgrupamento']);
     
         Route::post('/professor/agrupamento/adicionar', [ProfessorController::class, 'adicionarAgrupamentoPost']);
+
+        Route::put('/professor/agrupamento/{agrupamento}', [ProfessorController::class, 'atualizarAgrupamento'])->whereNumber('agrupamento');
         
         Route::delete('/professor/agrupamento/deletar', [ProfessorController::class, 'deletarAgrupamento']);
        

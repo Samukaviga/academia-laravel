@@ -10,6 +10,7 @@ rotas:
   - GET /professor/agrupamento/{tipo}/editar/{nivel}
   - POST /professor/agrupamento/adicionar
   - DELETE /professor/agrupamento/deletar
+  - PUT /professor/agrupamento/{id}
   - PATCH /professor/agrupamento/{tipo}/editar/{nivel}/ordem
 paginas:
   - Professor/Agrupamentos
@@ -28,9 +29,11 @@ Manter os modelos A, B e C em três níveis: Iniciante (`1`), Intermediario (`2`
 
 ## Editar um nível
 
-Mostra as linhas daquele `tipo` + `nivel`: rótulo, nome do exercício e série.
+Mostra as linhas daquele `tipo` + `nivel`: rótulo, nome do exercício, série e, quando houver, a observação. Cada linha oferece editar e excluir.
 
 Incluir exige agrupamento, exercício ativo do catálogo e série. Observação é opcional. A linha nova guarda `tipo` e `nivel` da página. Sucesso: "Treino adicionado".
+
+**Editar** abre um diálogo com a série e a observação daquela linha. Série é obrigatória, até 50 caracteres. Observação é opcional, até 50. Gravar permanece na mesma lista: "Agrupamento atualizado com sucesso". Não altera o catálogo nem treinos já copiados para alunos.
 
 Excluir remove só aquela linha do modelo. Não mexe nos treinos já copiados para alunos. Sucesso: "Agrupamento excluido com sucesso!".
 
@@ -43,6 +46,7 @@ O professor arrasta um exercício para cima ou para baixo. O pedido manda os `id
 - [ ] Iniciante de A e iniciante de B são listas diferentes
 - [ ] Excluir uma linha do modelo não apaga o exercício do catálogo
 - [ ] Excluir uma linha do modelo não altera o treino de quem já recebeu a cópia
+- [x] Editar série e observação grava só aquela linha do modelo e não altera o treino de quem já recebeu a cópia
 - [ ] O menu abre uma única lista com A, B e C
 - [ ] Tipo fora de A, B e C não entra no menu
 - [ ] Arrastar um exercício muda a ordem só daquele tipo e nível

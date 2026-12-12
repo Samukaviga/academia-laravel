@@ -294,6 +294,7 @@ class ProfessorController extends Controller
                 'rotulo' => $item->tipo.($index + 1),
                 'nome' => $item->exercicio?->nome,
                 'serie' => $item->serie,
+                'obs' => $item->obs,
             ]);
 
         return Inertia::render('Professor/EditarAgrupamento', [
@@ -323,6 +324,21 @@ class ProfessorController extends Controller
 
         return redirect("/professor/agrupamento/$request->tipo/editar/$request->nivel")
             ->with('mensagem.sucesso', 'Treino adicionado');
+    }
+
+    public function atualizarAgrupamento(Request $request, Agrupamento $agrupamento)
+    {
+        $dados = $request->validate([
+            'serie' => ['required', 'string', 'max:50'],
+            'obs' => ['nullable', 'string', 'max:50'],
+        ]);
+
+        $agrupamento->serie = $dados['serie'];
+        $agrupamento->obs = $dados['obs'] ?? null;
+        $agrupamento->save();
+
+        return redirect("/professor/agrupamento/{$agrupamento->tipo}/editar/{$agrupamento->nivel}")
+            ->with('mensagem.sucesso', 'Agrupamento atualizado com sucesso');
     }
 
     public function deletarAgrupamento(Request $request)
