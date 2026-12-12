@@ -63,8 +63,8 @@ Não altera o catálogo global do exercício. Gravar a mesma série, a mesma rep
 ## Aceite
 
 - [ ] Incluir sem série ou sem exercício não grava
-- [ ] Aplicar treino pronto do tipo B não apaga o treino A do mesmo aluno
-- [ ] Modelo vazio não apaga o treino atual
+- [x] Aplicar treino pronto do tipo B não apaga o treino A do mesmo aluno
+- [x] Modelo vazio não apaga o treino atual
 - [x] Editar série e observação na lista grava só aquela linha, permanece no treino e não muda o exercício de outro aluno
 - [ ] Arrastar um exercício muda a ordem na lista do professor e na do aluno
 - [ ] Uma ordem com exercício de outro aluno ou de outro tipo não grava

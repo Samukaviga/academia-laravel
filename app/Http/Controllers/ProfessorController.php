@@ -404,7 +404,10 @@ class ProfessorController extends Controller
             return back()->withErrors(['mensagem.erro' => 'Nenhum treino adicionado a esse agrupamento']);
         }
 
-        Treino::where(['id_user' => $request->id_aluno])->delete();
+        Treino::query()
+            ->where('id_user', $request->id_aluno)
+            ->where('tipo', $request->tipo)
+            ->delete();
 
         $agrupamentos->load('exercicio');
 
