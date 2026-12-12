@@ -98,8 +98,6 @@ export default function Gif({ treino, editarHref, voltarHref, voltarLabel }: Pro
                     <PageHeader title={treino.nome} titleClassName="break-words text-xl font-bold leading-tight sm:text-2xl" />
                 </div>
 
-                {podeMarcar ? <CronometroDescanso /> : null}
-
                 <section className="-mx-4 mt-4 overflow-hidden border-y border-border bg-card sm:mx-0 sm:mt-6 sm:rounded-xl sm:border sm:shadow-sm">
                     {treino.imagem ? (
                         <div className="bg-muted">
@@ -132,6 +130,8 @@ export default function Gif({ treino, editarHref, voltarHref, voltarLabel }: Pro
                         <p className="mt-1 break-words text-base leading-relaxed text-foreground">{treino.obs || 'Nenhuma observação.'}</p>
                     </div>
                 </section>
+
+                {podeMarcar ? <CronometroDescanso /> : null}
             </div>
 
             {podeMarcar ? (

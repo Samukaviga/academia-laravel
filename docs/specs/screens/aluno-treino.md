@@ -25,7 +25,7 @@ O controle **Feito** alterna `treino.concluido` na própria lista, sem recarrega
 
 O nome do exercício e o botão **Ver** abrem a mesma tela: nome, série, repetição quando houver, observação e imagem. Sem imagem, a tela segue sem o GIF. **Voltar** fica no topo, em botão de toque largo, e retorna ao treino daquele tipo. O mesmo controle **Feito** da lista alterna `treino.concluido` nesta tela, sem recarregar. No celular, **Feito** permanece fixo no rodapé.
 
-Acima da imagem, o aluno vê um cronômetro de descanso entre as séries. Ele conta para cima a partir de `00:00`. **Iniciar** começa, **Pausar** congela, **Continuar** retoma do mesmo ponto e **Reiniciar** volta a `00:00` parado. O tempo fica só no navegador: não grava nada, não altera `concluido` e zera ao sair da página. A prévia do professor não mostra esse controle.
+Abaixo dos detalhes do exercício, o aluno vê um cronômetro de descanso entre as séries. Ele conta para cima a partir de `00:00`. **Iniciar** começa, **Pausar** congela, **Continuar** retoma do mesmo ponto e **Reiniciar** volta a `00:00` parado. O tempo fica só no navegador: não grava nada, não altera `concluido` e zera ao sair da página. A prévia do professor não mostra esse controle.
 
 ## Concluir
 
