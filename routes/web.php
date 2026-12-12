@@ -96,6 +96,14 @@ Route::middleware(['teste'])->group(function () {
 
         Route::put('/professor/configuracoes/alertas', [ConfiguracaoController::class, 'atualizarAlertas'])->name('professor.configuracoes.alertas');
 
+        Route::post('/professor/configuracoes/planos', [ConfiguracaoController::class, 'incluirPlano'])->name('professor.configuracoes.planos.store');
+
+        Route::put('/professor/configuracoes/planos/{plano}/padrao', [ConfiguracaoController::class, 'definirPlanoPadrao'])->whereNumber('plano')->name('professor.configuracoes.planos.padrao');
+
+        Route::put('/professor/configuracoes/planos/{plano}', [ConfiguracaoController::class, 'atualizarPlano'])->whereNumber('plano')->name('professor.configuracoes.planos.update');
+
+        Route::delete('/professor/configuracoes/planos/{plano}', [ConfiguracaoController::class, 'excluirPlano'])->whereNumber('plano')->name('professor.configuracoes.planos.destroy');
+
         Route::post('/professor/notificacoes/limpar', [ConfiguracaoController::class, 'limparAlertas'])->name('professor.notificacoes.limpar');
 
         Route::post('/professor/notificacoes/{id}/limpar', [ConfiguracaoController::class, 'limparAlerta'])->whereNumber('id')->name('professor.notificacoes.limpar-um');

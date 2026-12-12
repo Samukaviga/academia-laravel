@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Plano;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -44,6 +45,7 @@ class RegisteredUserController extends Controller
             'data_nascimento' => $request->nascimento,
             'saude_medicamento' => $request->saude_medicamento,
             'password' => Hash::make($request->password),
+            'plano_id' => Plano::padrao()->id,
         ]);
 
         event(new Registered($user));

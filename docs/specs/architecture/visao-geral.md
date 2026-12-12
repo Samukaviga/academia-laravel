@@ -25,7 +25,7 @@ Rotas de professor ficam no grupo de middleware `teste`, que só deixa passar `t
 | Camada | Onde |
 |--------|------|
 | Rotas | `routes/web.php`, `routes/auth.php` |
-| Regra e dados da tela | `app/Http/Controllers/ProfessorController.php`, `AlunoController.php` |
+| Regra e dados da tela | `app/Http/Controllers/ProfessorController.php`, `AlunoController.php`, `ConfiguracaoController.php` |
 | Modelos | `app/Models` |
 | Páginas | `resources/js/pages` via Inertia |
 | Menu | `resources/js/components/layout/AppSidebar.tsx` |

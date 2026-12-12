@@ -16,7 +16,7 @@ O aluno escolhe o treino do dia, revê a própria ficha e o histórico de conclu
 ## O que a tela mostra
 
 - Cartões A, B e C. O cartão D só aparece se `treino_adicional` for verdadeiro.
-- Ficha: nome, professor, nascimento, início, troca, saúde/medicamento, objetivo.
+- Ficha: nome, professor, plano, nascimento, início, troca, saúde/medicamento, objetivo. O plano aparece só para leitura.
 - Lista de treinos concluídos (tipo, data, hora). Vazia: "Nenhum treino concluído ainda."
 - Atalho para editar a ficha.
 
@@ -32,3 +32,4 @@ Datas vazias aparecem como "—". Saúde vazia aparece como "Sem problemas de sa
 - [ ] Aluno sem treino D não vê o cartão D nem o item no menu
 - [ ] Aluno com treino D vê o cartão D
 - [ ] Histórico lista só conclusões deste aluno
+- [x] A ficha mostra o nome do plano do aluno e não oferece troca

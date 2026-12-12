@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Calendar, CalendarClock, ChevronRight, CircleCheck, Dumbbell, Heart, Lock, Pencil, Pill, User, type LucideIcon } from 'lucide-react';
+import { Calendar, CalendarClock, ChevronRight, CircleCheck, Dumbbell, Heart, Lock, Pencil, Pill, Tag, User, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -13,6 +13,7 @@ export type AlunoFicha = {
     saude_medicamento: string | null;
     objetivo: string | null;
     treino_adicional: boolean;
+    plano: string;
 };
 
 export type TreinoConcluido = {
@@ -132,6 +133,7 @@ export function FichaAluno({ aluno, treinosConcluidos, hrefTreino, hrefEditar, s
                     <dl className="grid gap-4 p-4 sm:grid-cols-2">
                         <Dado icon={User} rotulo="Nome" valor={aluno.name} />
                         <Dado icon={User} rotulo="Professor" valor="Taua" />
+                        <Dado icon={Tag} rotulo="Plano" valor={aluno.plano} />
                         <Dado icon={Calendar} rotulo="Data de nascimento" valor={aluno.data_nascimento} />
                         <Dado icon={Calendar} rotulo="Data de início" valor={aluno.data_inicio} />
                         <Dado icon={CalendarClock} rotulo="Data de troca" valor={aluno.data_troca} />

@@ -15,12 +15,15 @@ type Props = {
     objetivo: string;
     dataInicio: string;
     dataTroca: string;
+    planoId: number | '';
+    planos: { id: number; nome: string }[];
     erroNome?: string;
     erroNascimento?: string;
     erroSaude?: string;
     erroObjetivo?: string;
     erroInicio?: string;
     erroTroca?: string;
+    erroPlano?: string;
     processando: boolean;
     onNome: (valor: string) => void;
     onNascimento: (valor: string) => void;
@@ -28,6 +31,7 @@ type Props = {
     onObjetivo: (valor: string) => void;
     onInicio: (valor: string) => void;
     onTroca: (valor: string) => void;
+    onPlano: (valor: number | '') => void;
     onSubmit: (event: FormEvent) => void;
     onFechar: () => void;
 };
@@ -40,12 +44,15 @@ export function EditarAlunoDialog({
     objetivo,
     dataInicio,
     dataTroca,
+    planoId,
+    planos,
     erroNome,
     erroNascimento,
     erroSaude,
     erroObjetivo,
     erroInicio,
     erroTroca,
+    erroPlano,
     processando,
     onNome,
     onNascimento,
@@ -53,6 +60,7 @@ export function EditarAlunoDialog({
     onObjetivo,
     onInicio,
     onTroca,
+    onPlano,
     onSubmit,
     onFechar,
 }: Props) {
@@ -114,6 +122,24 @@ export function EditarAlunoDialog({
                             onChange={(event) => onNome(event.target.value)}
                         />
                         <InputError message={erroNome} />
+                    </div>
+                    <div>
+                        <Label htmlFor="plano_id">Plano</Label>
+                        <Select
+                            id="plano_id"
+                            className="mt-1.5"
+                            value={planoId === '' ? '' : String(planoId)}
+                            required
+                            onChange={(event) => onPlano(event.target.value === '' ? '' : Number(event.target.value))}
+                        >
+                            {planoId === '' ? <option value="">Plano</option> : null}
+                            {planos.map((plano) => (
+                                <option key={plano.id} value={plano.id}>
+                                    {plano.nome}
+                                </option>
+                            ))}
+                        </Select>
+                        <InputError message={erroPlano} />
                     </div>
                     <div>
                         <Label htmlFor="data_nascimento">Data de nascimento</Label>

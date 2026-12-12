@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Agrupamento;
 use App\Models\Exercicio;
+use App\Models\Plano;
 use App\Models\Treino;
 use App\Models\TreinoAlteracao;
 use App\Models\TreinoConcluido;
@@ -59,7 +60,10 @@ class ProfessorController extends Controller
                 'saude_medicamento' => $aluno->saude_medicamento,
                 'objetivo' => $aluno->objetivo,
                 'treino_adicional' => (bool) $aluno->treino_adicional,
+                'plano' => $aluno->plano?->nome ?? '—',
+                'plano_id' => $aluno->plano_id,
             ],
+            'planos' => Plano::opcoes(),
             'treinosConcluidos' => $treinosConcluidos,
             'alteracoes' => $this->alteracoesDoAluno($id),
         ]);
@@ -472,7 +476,9 @@ class ProfessorController extends Controller
                 'data_nascimento' => $this->dataInput($aluno->data_nascimento),
                 'data_inicio' => $this->dataInput($aluno->data_inicio),
                 'data_troca' => $this->dataInput($aluno->data_troca),
+                'plano_id' => $aluno->plano_id,
             ],
+            'planos' => Plano::opcoes(),
         ]);
     }
 
@@ -499,6 +505,10 @@ class ProfessorController extends Controller
             'data_nascimento' => ['nullable', 'date'],
             'data_inicio' => ['nullable', 'date'],
             'data_troca' => ['nullable', 'date'],
+            'plano_id' => ['required', 'integer', Rule::exists('planos', 'id')],
+        ], [
+            'plano_id.required' => 'Escolha um plano.',
+            'plano_id.exists' => 'Escolha um plano.',
         ]);
 
         $inicio = $dados['data_inicio'] ?? null;
@@ -512,6 +522,7 @@ class ProfessorController extends Controller
         $user->objetivo = $objetivo !== '' ? $objetivo : null;
         $user->data_inicio = $inicio;
         $user->data_troca = $troca;
+        $user->plano_id = (int) $dados['plano_id'];
         $user->save();
 
         if ($descricao !== null) {
@@ -690,7 +701,7 @@ class ProfessorController extends Controller
 
     private function consultaAlunos(string $nome, string $situacao, string $troca = '')
     {
-        $consulta = User::query()->where('tipo_usuario', 0)->orderByDesc('id');
+        $consulta = User::query()->with('plano')->where('tipo_usuario', 0)->orderByDesc('id');
 
         if ($nome !== '') {
             $termo = addcslashes($nome, '%_\\');
@@ -737,6 +748,7 @@ class ProfessorController extends Controller
             'ativo' => (bool) $aluno->ativo,
             'data_troca' => $this->dataExibicao($aluno->data_troca),
             'precisa_trocar' => $this->precisaTrocar($aluno->data_troca),
+            'plano' => $aluno->plano?->nome ?? '—',
         ];
 
         if ($alunos instanceof \Illuminate\Contracts\Pagination\Paginator) {

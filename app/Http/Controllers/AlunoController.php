@@ -38,6 +38,7 @@ class AlunoController extends Controller
                 'saude_medicamento' => $user->saude_medicamento,
                 'objetivo' => $user->objetivo,
                 'treino_adicional' => (bool) $user->treino_adicional,
+                'plano' => $user->plano?->nome ?? '—',
             ],
             'treinosConcluidos' => $treinosConcluidos,
         ]);

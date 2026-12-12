@@ -8,19 +8,26 @@ import { HistoricoAlteracoes, type AlteracaoTreino } from '@/components/professo
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/Layouts/AppLayout';
 
+type PlanoOpcao = {
+    id: number;
+    nome: string;
+};
+
 type AlunoPagina = AlunoFicha & {
     data_nascimento_input: string;
     data_inicio_input: string;
     data_troca_input: string;
+    plano_id: number | null;
 };
 
 type Props = {
     aluno: AlunoPagina;
+    planos: PlanoOpcao[];
     treinosConcluidos: TreinoConcluido[];
     alteracoes: AlteracaoTreino[];
 };
 
-export default function DadosAluno({ aluno, treinosConcluidos, alteracoes }: Props) {
+export default function DadosAluno({ aluno, planos, treinosConcluidos, alteracoes }: Props) {
     const [editando, setEditando] = useState(false);
     const form = useForm({
         name: aluno.name,
@@ -29,6 +36,7 @@ export default function DadosAluno({ aluno, treinosConcluidos, alteracoes }: Pro
         objetivo: aluno.objetivo ?? '',
         data_inicio: aluno.data_inicio_input,
         data_troca: aluno.data_troca_input,
+        plano_id: (aluno.plano_id ?? '') as number | '',
     });
 
     const liberarTreinoD = () => {
@@ -44,6 +52,7 @@ export default function DadosAluno({ aluno, treinosConcluidos, alteracoes }: Pro
             objetivo: aluno.objetivo ?? '',
             data_inicio: aluno.data_inicio_input,
             data_troca: aluno.data_troca_input,
+            plano_id: aluno.plano_id ?? '',
         });
         setEditando(true);
     };
@@ -98,12 +107,15 @@ export default function DadosAluno({ aluno, treinosConcluidos, alteracoes }: Pro
                 objetivo={form.data.objetivo}
                 dataInicio={form.data.data_inicio}
                 dataTroca={form.data.data_troca}
+                planoId={form.data.plano_id}
+                planos={planos}
                 erroNome={form.errors.name}
                 erroNascimento={form.errors.data_nascimento}
                 erroSaude={form.errors.saude_medicamento}
                 erroObjetivo={form.errors.objetivo}
                 erroInicio={form.errors.data_inicio}
                 erroTroca={form.errors.data_troca}
+                erroPlano={form.errors.plano_id}
                 processando={form.processing}
                 onNome={(valor) => form.setData('name', valor)}
                 onNascimento={(valor) => form.setData('data_nascimento', valor)}
@@ -111,6 +123,7 @@ export default function DadosAluno({ aluno, treinosConcluidos, alteracoes }: Pro
                 onObjetivo={(valor) => form.setData('objetivo', valor)}
                 onInicio={(valor) => form.setData('data_inicio', valor)}
                 onTroca={(valor) => form.setData('data_troca', valor)}
+                onPlano={(valor) => form.setData('plano_id', valor)}
                 onSubmit={salvar}
                 onFechar={fecharEdicao}
             />

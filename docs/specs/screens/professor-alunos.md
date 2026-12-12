@@ -18,7 +18,7 @@ Ver os alunos da academia, filtrar por nome, situação e status da troca, abrir
 
 ## Lista
 
-Só usuários com `tipo_usuario = 0`, ativos e inativos, do mais recente para o mais antigo, 10 por página. Cada linha tem o nome, a data de troca (`users.data_troca`, `d/m/Y` ou —), a situação (`ativo`), o status da troca, um link para a ficha e a ação da situação.
+Só usuários com `tipo_usuario = 0`, ativos e inativos, do mais recente para o mais antigo, 10 por página. Cada linha tem o nome, o plano, a data de troca (`users.data_troca`, `d/m/Y` ou —), a situação (`ativo`), o status da troca, um link para a ficha e a ação da situação. O plano é o nome vinculado. Sem plano, a linha mostra —. Não há filtro por plano.
 
 **Precisa trocar** quando `data_troca` está vazia, é hoje ou é anterior. **Em dia** quando `data_troca` é posterior a hoje. O servidor calcula o status; a página só exibe.
 
@@ -71,3 +71,4 @@ Ordem: cabeçalho, contadores, filtro, lista. No celular os contadores ficam um 
 - [ ] Aluno autenticado recebe "Acesso negado." e vai para `/alunos`
 - [x] Total, ativos e inativos seguem a coluna `ativo` e não mudam ao filtrar o nome
 - [x] No celular a lista aparece em cartões e os três contadores empilham
+- [x] Cada linha mostra o plano do aluno

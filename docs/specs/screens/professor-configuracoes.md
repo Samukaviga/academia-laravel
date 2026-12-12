@@ -7,6 +7,10 @@ papel: professor
 rotas:
   - GET /professor/configuracoes
   - PUT /professor/configuracoes/alertas
+  - POST /professor/configuracoes/planos
+  - PUT /professor/configuracoes/planos/{id}
+  - PUT /professor/configuracoes/planos/{id}/padrao
+  - DELETE /professor/configuracoes/planos/{id}
   - POST /professor/notificacoes/{id}/limpar
   - POST /professor/notificacoes/limpar
 pagina: Professor/Configuracoes
@@ -14,7 +18,7 @@ pagina: Professor/Configuracoes
 
 ## Propósito
 
-Tela do professor para opções da academia. Nesta entrega a única seção é Alertas: a antecedência com que o sininho avisa a troca de treino. Seções novas entram nesta mesma página.
+Tela do professor para opções da academia. As seções são Alertas e Planos. Seções novas entram nesta mesma página.
 
 ## Quem acessa
 
@@ -34,6 +38,18 @@ Um campo: **Avisar com quantos dias de antecedência**.
 `0` avisa no dia da troca e quem já passou da data. Um número maior também avisa quem troca dentro dessa quantidade de dias, inclusive o último dia. A gravação fica em `configuracoes`, chave `alertas.troca.antecedencia_dias`.
 
 `PUT /professor/configuracoes/alertas` exige o campo. Fora do intervalo a página mostra o erro e não grava. Sucesso volta para `GET /professor/configuracoes` com "Antecedência dos alertas atualizada."
+
+## Planos
+
+Lista os planos da academia. Cada linha mostra o nome, a quantidade de alunos vinculados (ativos e inativos), o selo Padrão quando `padrao` está ligado, e as ações Editar, Tornar padrão e Excluir. O plano padrão não mostra Tornar padrão.
+
+Incluir pede o nome e grava um plano sem a marca de padrão e sem alunos. Renomear grava o novo nome e mantém a marca e os vínculos. O nome é obrigatório, único sem distinguir maiúsculas, e tem no máximo 50 caracteres. Nome vazio ou repetido mostra o erro e não grava.
+
+Tornar padrão liga `padrao` nesse plano e desliga nos demais. Sucesso: "Plano padrão atualizado." Incluir: "Plano incluído." Renomear: "Plano atualizado."
+
+Excluir pede confirmação. O plano padrão responde "O plano padrão não pode ser excluído." Plano com algum aluno vinculado responde "Este plano ainda está vinculado a alunos." Nos dois casos nada é apagado. Plano sem marca e sem alunos é apagado. Sucesso: "Plano excluído."
+
+Aluno autenticado nas quatro rotas recebe "Acesso negado." e vai para `/alunos`.
 
 ## Sininho
 
@@ -65,3 +81,8 @@ A lista de alunos e o filtro Precisa trocar / Em dia não usam esta antecedênci
 - [x] Limpar tudo esvazia o sino nesta sessão
 - [x] Sair e entrar de novo mostra de novo quem ainda está na janela
 - [x] Aluno autenticado nas rotas de limpar recebe "Acesso negado." e vai para `/alunos`
+- [x] A tela lista Básico como padrão, com os alunos vinculados, e Pro sem alunos
+- [x] Incluir e renomear gravam o nome e recusam vazio ou repetido
+- [x] Tornar padrão deixa só um plano com a marca
+- [x] Excluir recusa o plano padrão e o plano com alunos, e apaga o plano livre
+- [x] Aluno autenticado nas rotas de planos recebe "Acesso negado." e vai para `/alunos`

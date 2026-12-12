@@ -17,6 +17,7 @@ type AlunoItem = {
     ativo: boolean;
     data_troca: string;
     precisa_trocar: boolean;
+    plano: string;
 };
 
 type LinkPagina = {
@@ -301,6 +302,7 @@ export default function Index({ alunos, filtro, situacao, troca, contadores }: P
                                                 <div className="min-w-0">
                                                     <p className="truncate font-medium text-foreground">{aluno.name}</p>
                                                     <p className="text-xs text-muted-foreground">ID {aluno.id}</p>
+                                                    <p className="text-xs text-muted-foreground">Plano {aluno.plano}</p>
                                                     <p className="text-xs text-muted-foreground">Troca {aluno.data_troca}</p>
                                                 </div>
                                             </div>
@@ -332,6 +334,7 @@ export default function Index({ alunos, filtro, situacao, troca, contadores }: P
                                     <thead className="border-b border-border bg-muted/50 text-muted-foreground">
                                         <tr>
                                             <th className="px-4 py-3 font-medium">Aluno</th>
+                                            <th className="px-4 py-3 font-medium">Plano</th>
                                             <th className="px-4 py-3 font-medium">Situação</th>
                                             <th className="px-4 py-3 font-medium">Data de troca</th>
                                             <th className="px-4 py-3 font-medium">Status</th>
@@ -357,6 +360,7 @@ export default function Index({ alunos, filtro, situacao, troca, contadores }: P
                                                         </div>
                                                     </div>
                                                 </td>
+                                                <td className="px-4 py-3 text-foreground">{aluno.plano}</td>
                                                 <td className="px-4 py-3">
                                                     <Situacao ativo={aluno.ativo} />
                                                 </td>

@@ -26,6 +26,7 @@ class User extends Authenticatable
         'tipo_usuario',
         'treino_adicional',
         'ativo',
+        'plano_id',
     ];
 
 
@@ -36,6 +37,11 @@ class User extends Authenticatable
     public function treinos()
     {
         return $this->hasMany(Treino::class, 'id_user');
+    }
+
+    public function plano()
+    {
+        return $this->belongsTo(Plano::class, 'plano_id');
     }
 
 

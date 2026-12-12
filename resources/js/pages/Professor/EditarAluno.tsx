@@ -9,6 +9,11 @@ import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import AppLayout from '@/Layouts/AppLayout';
 
+type PlanoOpcao = {
+    id: number;
+    nome: string;
+};
+
 type Props = {
     aluno: {
         id: number;
@@ -18,10 +23,12 @@ type Props = {
         data_nascimento: string;
         data_inicio: string;
         data_troca: string;
+        plano_id: number | null;
     };
+    planos: PlanoOpcao[];
 };
 
-export default function EditarAluno({ aluno }: Props) {
+export default function EditarAluno({ aluno, planos }: Props) {
     const form = useForm({
         name: aluno.name ?? '',
         saude_medicamento: aluno.saude_medicamento ?? '',
@@ -29,6 +36,7 @@ export default function EditarAluno({ aluno }: Props) {
         data_nascimento: aluno.data_nascimento ?? '',
         data_inicio: aluno.data_inicio ?? '',
         data_troca: aluno.data_troca ?? '',
+        plano_id: (aluno.plano_id ?? '') as number | '',
     });
 
     const opcoes = form.data.objetivo && !objetivos.includes(form.data.objetivo) ? [form.data.objetivo, ...objetivos] : objetivos;
@@ -60,6 +68,23 @@ export default function EditarAluno({ aluno }: Props) {
                             onChange={(event) => form.setData('name', event.target.value)}
                         />
                         <InputError message={form.errors.name} />
+                    </div>
+                    <div>
+                        <Label htmlFor="plano_id">Plano</Label>
+                        <Select
+                            id="plano_id"
+                            value={form.data.plano_id === '' ? '' : String(form.data.plano_id)}
+                            required
+                            onChange={(event) => form.setData('plano_id', event.target.value === '' ? '' : Number(event.target.value))}
+                        >
+                            {form.data.plano_id === '' ? <option value="">Plano</option> : null}
+                            {planos.map((plano) => (
+                                <option key={plano.id} value={plano.id}>
+                                    {plano.nome}
+                                </option>
+                            ))}
+                        </Select>
+                        <InputError message={form.errors.plano_id} />
                     </div>
                     <div>
                         <Label htmlFor="data_nascimento">Data de nascimento</Label>

@@ -1,6 +1,7 @@
 import { Head, useForm } from '@inertiajs/react';
 import type { FormEvent, ReactNode } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { PlanosConfiguracao, type PlanoItem } from '@/components/professor/PlanosConfiguracao';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { InputError } from '@/components/ui/input-error';
@@ -9,9 +10,10 @@ import AppLayout from '@/Layouts/AppLayout';
 
 type Props = {
     antecedenciaDias: number;
+    planos: PlanoItem[];
 };
 
-export default function Configuracoes({ antecedenciaDias }: Props) {
+export default function Configuracoes({ antecedenciaDias, planos }: Props) {
     const form = useForm<{ antecedencia_dias: number | '' }>({
         antecedencia_dias: antecedenciaDias,
     });
@@ -27,7 +29,7 @@ export default function Configuracoes({ antecedenciaDias }: Props) {
             <div className="mx-auto max-w-3xl">
                 <PageHeader
                     title="Configurações"
-                    description="Opções da academia. As próximas entram nesta mesma tela."
+                    description="Alertas e planos da academia."
                 />
 
                 <form onSubmit={submit} className="mt-6 space-y-4 rounded-xl border border-border bg-card p-6 shadow-sm">
@@ -60,6 +62,8 @@ export default function Configuracoes({ antecedenciaDias }: Props) {
                         {form.processing ? 'Salvando...' : 'Salvar'}
                     </Button>
                 </form>
+
+                <PlanosConfiguracao planos={planos} />
             </div>
         </>
     );
