@@ -7,6 +7,8 @@ papel: professor
 rotas:
   - GET /professor/configuracoes
   - PUT /professor/configuracoes/alertas
+  - POST /professor/notificacoes/{id}/limpar
+  - POST /professor/notificacoes/limpar
 pagina: Professor/Configuracoes
 ```
 
@@ -35,7 +37,9 @@ Um campo: **Avisar com quantos dias de antecedência**.
 
 ## Sininho
 
-O servidor calcula a lista a cada página do professor e envia em `alertasTroca`. O aluno recebe lista vazia. Não há registro de leitura: o item sai quando o aluno deixa de cumprir a regra.
+O servidor calcula a lista a cada página do professor e envia em `alertasTroca`. O aluno recebe lista vazia. Não há registro permanente de leitura: o item sai de vez quando o aluno deixa de cumprir a regra.
+
+Nesta sessão o professor pode tirar um item ou limpar a lista inteira sem recarregar a página. O painel pede JSON: as duas rotas respondem 204 e o sino tira o item na hora. Um POST comum continua voltando para a página anterior. `POST /professor/notificacoes/{id}/limpar` esconde aquele aluno; o `{id}` precisa estar na lista calculada, senão a rota responde 404. `POST /professor/notificacoes/limpar` esconde todos os itens visíveis agora. Quem entrar na janela depois continua aparecendo. Os ids ficam só na sessão. Sair invalida a sessão; o próximo login mostra de novo quem ainda cumpre a regra. Aluno autenticado nas duas rotas recebe "Acesso negado." e vai para `/alunos`.
 
 Entra aluno ativo (`ativo = 1`) com `data_troca` preenchida e menor ou igual a hoje mais a antecedência. Aluno sem data, inativo ou com troca depois da janela não entra. Professor não entra. O dia segue o fuso da aplicação.
 
@@ -45,7 +49,7 @@ Entra aluno ativo (`ativo = 1`) com `data_troca` preenchida e menor ou igual a h
 | Data igual a hoje | Troca hoje |
 | Data posterior, dentro da antecedência | Em 1 dia, ou Em N dias |
 
-Ordem: data de troca da mais antiga para a mais recente; no mesmo dia, nome. Cada item mostra nome, data (`d/m/Y`) e rótulo, e abre `GET /professor/{id}/aluno`. O sino mostra a quantidade quando a lista não está vazia.
+Ordem: data de troca da mais antiga para a mais recente; no mesmo dia, nome. Cada item mostra nome, data (`d/m/Y`) e rótulo, e abre `GET /professor/{id}/aluno`. Ao lado de cada item há a ação de remover só aquele. Com a lista visível não vazia, o painel também oferece limpar tudo. O sino mostra a quantidade dos itens ainda visíveis.
 
 A lista de alunos e o filtro Precisa trocar / Em dia não usam esta antecedência.
 
@@ -57,3 +61,7 @@ A lista de alunos e o filtro Precisa trocar / Em dia não usam esta antecedênci
 - [x] O sino do professor lista ativo atrasado, de hoje e dentro da antecedência, nessa ordem de data
 - [x] Sem data, inativo e data além da antecedência ficam de fora
 - [x] O sino do aluno permanece vazio
+- [x] Remover um item esconde só aquele aluno nas páginas seguintes da mesma sessão
+- [x] Limpar tudo esvazia o sino nesta sessão
+- [x] Sair e entrar de novo mostra de novo quem ainda está na janela
+- [x] Aluno autenticado nas rotas de limpar recebe "Acesso negado." e vai para `/alunos`

@@ -11,6 +11,8 @@ class AlertasTroca
 {
     public const CHAVE = 'alertas.troca.antecedencia_dias';
 
+    public const SESSAO_OCULTOS = 'alertas.troca.ocultos';
+
     public const PADRAO = 7;
 
     public const MINIMO = 0;
@@ -57,6 +59,20 @@ class AlertasTroca
             ->get(['id', 'name', 'data_troca']);
 
         return $this->itens($alunos);
+    }
+
+    /**
+     * @param  array<int, mixed>  $ocultos
+     * @return array<int, array{id: int, nome: string, data_troca: string, situacao: string, rotulo: string}>
+     */
+    public function listaVisivel(array $ocultos): array
+    {
+        $ids = array_map(intval(...), $ocultos);
+
+        return array_values(array_filter(
+            $this->lista(),
+            fn (array $item) => ! in_array($item['id'], $ids, true),
+        ));
     }
 
     private function itens(Collection $alunos): array

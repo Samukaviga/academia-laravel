@@ -1,6 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { Bell, Check, KeyRound, LogOut, Menu, Moon, Sun } from 'lucide-react';
-import { useState } from 'react';
+import { Bell, Check, KeyRound, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -14,6 +14,30 @@ import { useSidebar } from '@/contexts/SidebarContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
+
+function tokenCsrf(): string {
+    const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+
+    return match ? decodeURIComponent(match[1]) : '';
+}
+
+function postSemNavegar(url: string): Promise<void> {
+    return fetch(url, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-XSRF-TOKEN': tokenCsrf(),
+        },
+        body: '{}',
+    }).then((resposta) => {
+        if (!resposta.ok) {
+            throw new Error('Não foi possível limpar a notificação.');
+        }
+    });
+}
 
 function initials(name: string): string {
     return name
@@ -31,7 +55,37 @@ export function AppHeader() {
     const { theme, setTheme } = useTheme();
     const user = auth.user;
     const [loggingOut, setLoggingOut] = useState(false);
-    const totalAlertas = alertasTroca.length;
+    const [ocultos, setOcultos] = useState<number[]>([]);
+    const visiveis = alertasTroca.filter((alerta) => !ocultos.includes(alerta.id));
+    const totalAlertas = visiveis.length;
+
+    useEffect(() => {
+        const ids = new Set(alertasTroca.map((alerta) => alerta.id));
+        setOcultos((atual) => {
+            if (atual.length === 0) {
+                return atual;
+            }
+
+            const proximos = atual.filter((id) => ids.has(id));
+
+            return proximos.length === atual.length ? atual : proximos;
+        });
+    }, [alertasTroca]);
+
+    const limparUm = (id: number) => {
+        setOcultos((atual) => (atual.includes(id) ? atual : [...atual, id]));
+        postSemNavegar(`/professor/notificacoes/${id}/limpar`).catch(() => {
+            setOcultos((atual) => atual.filter((item) => item !== id));
+        });
+    };
+
+    const limparTudo = () => {
+        const ids = visiveis.map((alerta) => alerta.id);
+        setOcultos((atual) => [...new Set([...atual, ...ids])]);
+        postSemNavegar('/professor/notificacoes/limpar').catch(() => {
+            setOcultos((atual) => atual.filter((id) => !ids.includes(id)));
+        });
+    };
 
     const logout = () => {
         setLoggingOut(true);
@@ -64,7 +118,11 @@ export function AppHeader() {
                         <button
                             type="button"
                             className="relative rounded-lg p-2.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                            aria-label={totalAlertas > 0 ? `Notificações, ${totalAlertas} alertas de troca` : 'Notificações'}
+                            aria-label={
+                                totalAlertas === 0
+                                    ? 'Notificações'
+                                    : `Notificações, ${totalAlertas} ${totalAlertas === 1 ? 'alerta' : 'alertas'} de troca`
+                            }
                         >
                             <Bell className="h-5 w-5" />
                             {totalAlertas > 0 ? (
@@ -75,7 +133,18 @@ export function AppHeader() {
                         </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-80">
-                        <DropdownMenuLabel>Notificações</DropdownMenuLabel>
+                        <div className="flex items-center justify-between gap-2 px-2 py-1.5">
+                            <span className="text-sm font-semibold">Notificações</span>
+                            {totalAlertas > 0 ? (
+                                <button
+                                    type="button"
+                                    className="text-xs font-medium text-muted-foreground hover:text-foreground"
+                                    onClick={limparTudo}
+                                >
+                                    Limpar tudo
+                                </button>
+                            ) : null}
+                        </div>
                         <DropdownMenuSeparator />
                         {totalAlertas === 0 ? (
                             <div className="px-2 py-4 text-center text-sm text-muted-foreground">
@@ -83,15 +152,30 @@ export function AppHeader() {
                             </div>
                         ) : (
                             <div className="max-h-80 overflow-y-auto">
-                                {alertasTroca.map((alerta) => (
-                                    <DropdownMenuItem key={alerta.id} asChild>
-                                        <Link href={`/professor/${alerta.id}/aluno`} className="cursor-pointer flex-col items-start gap-0.5">
-                                            <span className="w-full truncate font-medium">{alerta.nome}</span>
-                                            <span className="text-xs font-normal text-muted-foreground">
+                                {visiveis.map((alerta) => (
+                                    <div key={alerta.id} className="flex items-start gap-1 rounded-sm hover:bg-accent">
+                                        <Link
+                                            href={`/professor/${alerta.id}/aluno`}
+                                            className="min-w-0 flex-1 cursor-pointer px-2 py-1.5"
+                                        >
+                                            <span className="block truncate text-sm font-medium">{alerta.nome}</span>
+                                            <span className="text-xs text-muted-foreground">
                                                 Troca {alerta.data_troca} · {alerta.rotulo}
                                             </span>
                                         </Link>
-                                    </DropdownMenuItem>
+                                        <button
+                                            type="button"
+                                            className="mr-1 mt-1.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-background hover:text-foreground disabled:opacity-50"
+                                            aria-label={`Remover notificação de ${alerta.nome}`}
+                                            onClick={(event) => {
+                                                event.preventDefault();
+                                                event.stopPropagation();
+                                                limparUm(alerta.id);
+                                            }}
+                                        >
+                                            <X className="h-3.5 w-3.5" />
+                                        </button>
+                                    </div>
                                 ))}
                             </div>
                         )}
