@@ -52,7 +52,7 @@ O professor arrasta um exercício para cima ou para baixo. A lista do aluno segu
 
 Remover uma linha volta à lista: "Treino excluido com sucesso!".
 
-O GIF mostra nome, série, repetição quando houver, observação e imagem, com atalhos para editar e para voltar ao treino.
+O GIF mostra nome, série, repetição quando houver, observação e imagem, com atalhos para editar e para voltar ao treino. No celular, esses dois atalhos ficam fixos no rodapé.
 
 Na lista, **Editar** abre um diálogo com a série, a repetição e a observação daquela linha. Série é obrigatória, até 50 caracteres. Repetição e observação são opcionais, até 50. Gravar permanece na lista: "Treino atualizado com sucesso".
 

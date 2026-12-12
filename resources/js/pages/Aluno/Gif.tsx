@@ -1,8 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
+import { ArrowLeft, ImageOff, Pencil } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/Layouts/AppLayout';
+import { cn } from '@/lib/utils';
 
 type Props = {
     treino: {
@@ -18,36 +20,84 @@ type Props = {
 };
 
 export default function Gif({ treino, editarHref, voltarHref, voltarLabel }: Props) {
-    const serie = treino.serie ? `Série: ${treino.serie}` : `Série: ${treino.nome}`;
+    const destino = voltarHref || '/alunos';
+    const rotuloVoltar = voltarLabel || 'Início';
+    const metricas = [
+        treino.serie ? { rotulo: 'Série', valor: treino.serie } : null,
+        treino.repeticao ? { rotulo: 'Repetição', valor: treino.repeticao } : null,
+    ].filter((item): item is { rotulo: string; valor: string } => item !== null);
 
     return (
         <>
             <Head title={treino.nome} />
-            <div className="mx-auto max-w-3xl">
+            <div className="mx-auto max-w-3xl pb-28 sm:pb-0">
                 <PageHeader
-                    backHref={voltarHref || '/alunos'}
-                    backLabel={voltarLabel || 'Início'}
+                    backHref={destino}
+                    backLabel={rotuloVoltar}
                     title={treino.nome}
+                    titleClassName="break-words text-xl font-bold leading-tight sm:text-2xl"
+                    actions={
+                        editarHref ? (
+                            <Button asChild variant="outline" className="hidden h-11 sm:inline-flex">
+                                <Link href={editarHref}>
+                                    <Pencil className="h-4 w-4" />
+                                    Editar
+                                </Link>
+                            </Button>
+                        ) : null
+                    }
                 />
 
-                <div className="mt-6 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+                <section className="-mx-4 mt-4 overflow-hidden border-y border-border bg-card sm:mx-0 sm:mt-6 sm:rounded-xl sm:border sm:shadow-sm">
                     {treino.imagem ? (
-                        <img src={treino.imagem} alt={treino.nome} className="max-h-[28rem] w-full object-contain bg-muted" />
+                        <div className="bg-muted">
+                            <img
+                                src={treino.imagem}
+                                alt={`Movimento de ${treino.nome}`}
+                                className="mx-auto max-h-[min(62dvh,32rem)] w-full object-contain sm:max-h-[36rem]"
+                            />
+                        </div>
                     ) : (
-                        <p className="px-6 py-16 text-center text-sm text-muted-foreground">Sem imagem deste exercício.</p>
+                        <div className="flex flex-col items-center gap-2 bg-muted px-6 py-16 text-center">
+                            <ImageOff className="h-8 w-8 text-muted-foreground" aria-hidden />
+                            <p className="text-sm text-muted-foreground">Sem imagem deste exercício.</p>
+                        </div>
                     )}
-                    <div className="space-y-2 px-6 py-5">
-                        <p className="text-lg font-semibold text-foreground">{serie}</p>
-                        {treino.repeticao ? <p className="text-sm text-muted-foreground">Repetição: {treino.repeticao}</p> : null}
-                        <p className="text-sm text-muted-foreground">OBS: {treino.obs || '—'}</p>
-                        {editarHref ? (
-                            <div className="flex justify-end pt-2">
-                                <Button asChild variant="outline" size="sm">
-                                    <Link href={editarHref}>Editar</Link>
-                                </Button>
-                            </div>
-                        ) : null}
+
+                    {metricas.length > 0 ? (
+                        <dl className={cn('grid border-t border-border', metricas.length > 1 && 'grid-cols-2 divide-x divide-border')}>
+                            {metricas.map((metrica) => (
+                                <div key={metrica.rotulo} className="px-4 py-4">
+                                    <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{metrica.rotulo}</dt>
+                                    <dd className="mt-1 break-words text-lg font-bold leading-tight text-foreground sm:text-xl">{metrica.valor}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    ) : null}
+
+                    <div className="border-t border-border px-4 py-4">
+                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Observação</p>
+                        <p className="mt-1 break-words text-base leading-relaxed text-foreground">{treino.obs || 'Nenhuma observação.'}</p>
                     </div>
+                </section>
+            </div>
+
+            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden">
+                <div className={cn(editarHref && 'grid grid-cols-2 gap-2')}>
+                    <Button asChild variant="outline" className="h-12 w-full text-base">
+                        <Link href={destino}>
+                            <ArrowLeft className="h-4 w-4" />
+                            {rotuloVoltar}
+                        </Link>
+                    </Button>
+                    {editarHref ? (
+                        <Button asChild className="h-12 w-full text-base">
+                            <Link href={editarHref}>
+                                <Pencil className="h-4 w-4" />
+                                Editar
+                            </Link>
+                        </Button>
+                    ) : null}
                 </div>
             </div>
         </>
