@@ -1,6 +1,6 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { Check, ImageIcon } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/Layouts/AppLayout';
@@ -25,22 +25,52 @@ function rotuloQuantidade(total: number): string {
     return total === 1 ? '1 exercício' : `${total} exercícios`;
 }
 
+function tokenCsrf(): string {
+    const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+
+    return match ? decodeURIComponent(match[1]) : '';
+}
+
 export default function Treino({ tipo, treinos }: Props) {
     const { auth } = usePage<SharedProps>().props;
+    const [itens, setItens] = useState(treinos);
     const [pendente, setPendente] = useState<number | null>(null);
-    const feitos = treinos.filter((treino) => treino.concluido).length;
-    const progresso = treinos.length === 0 ? 0 : Math.round((feitos / treinos.length) * 100);
+    const feitos = itens.filter((treino) => treino.concluido).length;
+    const progresso = itens.length === 0 ? 0 : Math.round((feitos / itens.length) * 100);
+
+    useEffect(() => {
+        setItens(treinos);
+    }, [treinos]);
 
     const alternar = (id: number) => {
+        const anterior = itens.find((treino) => treino.id === id);
+        if (!anterior || pendente === id) {
+            return;
+        }
+
         setPendente(id);
-        router.patch(
-            `/alunos/treino/${id}/concluido`,
-            {},
-            {
-                preserveScroll: true,
-                onFinish: () => setPendente(null),
+        setItens((atual) => atual.map((treino) => (treino.id === id ? { ...treino, concluido: !treino.concluido } : treino)));
+
+        fetch(`/alunos/treino/${id}/concluido`, {
+            method: 'PATCH',
+            credentials: 'same-origin',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-XSRF-TOKEN': tokenCsrf(),
             },
-        );
+            body: '{}',
+        })
+            .then((resposta) => {
+                if (!resposta.ok) {
+                    throw new Error('Não foi possível marcar o exercício.');
+                }
+            })
+            .catch(() => {
+                setItens((atual) => atual.map((treino) => (treino.id === id ? { ...treino, concluido: anterior.concluido } : treino)));
+            })
+            .finally(() => setPendente(null));
     };
 
     return (
@@ -51,7 +81,7 @@ export default function Treino({ tipo, treinos }: Props) {
                     backHref="/alunos"
                     backLabel="Início"
                     title={`Treino ${tipo}`}
-                    description="Marque cada exercício conforme for fazendo e abra o GIF quando precisar ver o movimento."
+                    description="Marque cada exercício conforme for fazendo e clique no botão 'Ver' quando precisar ver o movimento."
                     titleClassName="text-xl font-bold sm:text-2xl"
                     actions={
                         <Button asChild className="hidden h-11 sm:inline-flex">
@@ -68,7 +98,7 @@ export default function Treino({ tipo, treinos }: Props) {
                         <div className="min-w-0 flex-1">
                             <h2 className="font-semibold text-foreground">Exercícios</h2>
                             <p className="text-xs text-muted-foreground">
-                                {treinos.length === 0 ? 'Nenhum exercício' : `${feitos} de ${rotuloQuantidade(treinos.length)} feitos`}
+                                {itens.length === 0 ? 'Nenhum exercício' : `${feitos} de ${rotuloQuantidade(itens.length)} feitos`}
                             </p>
                         </div>
                         <p className="text-sm font-semibold tabular-nums text-foreground">{progresso}%</p>
@@ -77,11 +107,11 @@ export default function Treino({ tipo, treinos }: Props) {
                         <div className="h-full bg-primary transition-[width]" style={{ width: `${progresso}%` }} />
                     </div>
 
-                    {treinos.length === 0 ? (
+                    {itens.length === 0 ? (
                         <p className="px-4 py-10 text-center text-sm text-muted-foreground">Nenhum exercício neste treino.</p>
                     ) : (
                         <ul className="divide-y divide-border">
-                            {treinos.map((treino) => (
+                            {itens.map((treino) => (
                                 <li
                                     key={treino.id}
                                     className={cn(
@@ -139,7 +169,7 @@ export default function Treino({ tipo, treinos }: Props) {
                 <Button asChild className="h-12 w-full text-base">
                     <Link href={`/alunos/${auth.user?.id}/concluir/${tipo}`}>
                         Concluir treino
-                        {treinos.length > 0 ? ` · ${feitos}/${treinos.length}` : ''}
+                        {itens.length > 0 ? ` · ${feitos}/${itens.length}` : ''}
                     </Link>
                 </Button>
             </div>

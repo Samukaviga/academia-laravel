@@ -68,12 +68,16 @@ class AlunoController extends Controller
         ]);
     }
 
-    public function alternarConcluido(Treino $treino)
+    public function alternarConcluido(Request $request, Treino $treino)
     {
         abort_unless((int) $treino->id_user === (int) Auth::id(), 403);
 
         $treino->concluido = $treino->concluido ? 0 : 1;
         $treino->save();
+
+        if ($request->expectsJson()) {
+            return response()->noContent();
+        }
 
         return back();
     }
