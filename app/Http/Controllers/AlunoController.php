@@ -33,6 +33,7 @@ class AlunoController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'data_nascimento' => $this->dataExibicao($user->data_nascimento),
+                'data_nascimento_input' => $this->dataInput($user->data_nascimento),
                 'data_inicio' => $this->dataExibicao($user->data_inicio),
                 'data_troca' => $this->dataExibicao($user->data_troca),
                 'saude_medicamento' => $user->saude_medicamento,
@@ -151,8 +152,7 @@ class AlunoController extends Controller
         $user->fill($request->only(['name', 'saude_medicamento', 'objetivo', 'data_nascimento']));
         $user->save();
 
-        return to_route('aluno.editar', ['id' => $user->id])
-            ->with('mensagem.sucesso', "Seus dados foram atualizados com sucesso!");
+        return back()->with('mensagem.sucesso', 'Seus dados foram atualizados com sucesso!');
     }
 
     public function alterarSenha()

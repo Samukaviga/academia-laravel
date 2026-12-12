@@ -14,6 +14,8 @@ pagina: Aluno/Edit
 
 O aluno atualiza nome, data de nascimento, saúde/medicamento e objetivo.
 
+Na home (`GET /alunos`), o botão Editar abre esses campos num diálogo. A rota `GET /alunos/{id}/editar` continua mostrando o mesmo formulário em página.
+
 ## Campos
 
 | Campo | Grava |
@@ -25,7 +27,7 @@ O aluno atualiza nome, data de nascimento, saúde/medicamento e objetivo.
 
 Início, troca e plano não entram neste formulário. O professor altera essas datas, o plano, e também nome, nascimento, saúde e objetivo, na ficha do aluno.
 
-Sucesso permanece na mesma tela: "Seus dados foram atualizados com sucesso!".
+Sucesso permanece na tela que enviou o formulário: "Seus dados foram atualizados com sucesso!". Na home, o diálogo fecha.
 
 ## Regras
 
