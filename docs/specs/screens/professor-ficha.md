@@ -8,6 +8,7 @@ rotas:
   - GET /professor/{id}/aluno
   - GET /professor/{id}/aluno/editar
   - PUT /professor/{id_aluno}/aluno/editar
+  - POST /professor/{id}/aluno/treinoAdicional
   - DELETE /professor/{id}/aluno/treinoAdicional
   - POST /professor/{id}/aluno/mensalidade/pagar
   - POST /professor/{id}/aluno/mensalidade/antecipar
@@ -18,13 +19,13 @@ paginas:
 
 ## Propósito
 
-O professor abre um aluno, entra no treino A–D, libera o treino D, vê o histórico e ajusta os dados da ficha.
+O professor abre um aluno, entra no treino A–D, libera ou bloqueia o treino D, vê o histórico e ajusta os dados da ficha.
 
 ## Ficha
 
 Mesmos dados da home do aluno, mais o histórico de conclusões desse `id`. Cartões A, B e C sempre. O cartão D só com `treino_adicional`.
 
-**Liberar treino D** grava `treino_adicional = 1` e permanece na ficha. Com a flag ligada, o botão fica desabilitado com o texto "Treino D liberado". Não há ação para desligar.
+**Liberar treino D** abre um diálogo de confirmação. Confirmar grava `treino_adicional = 1` e permanece na ficha. Cancelar não grava. Com a flag ligada, o botão passa a **Bloquear treino D** e também pede confirmação. Confirmar grava `treino_adicional = 0`. O cartão D some da ficha do professor e da home e do menu do aluno. Os exercícios do D permanecem; liberar de novo reexibe a mesma lista. `POST /professor/{id}/aluno/treinoAdicional` libera e `DELETE` na mesma URL bloqueia. Só um aluno (`tipo_usuario = 0`); outro id responde 404. Liberar ou bloquear não gera linha no histórico de alterações.
 
 Quando a categoria é Academia, a ficha mostra o dia de vencimento, o valor da mensalidade, o status do mês (**Pago** ou **Devendo**) e, se `mensalidade_paga_ate` for posterior ao mês atual, **Pago até** `mm/YYYY`. Sem dia ou sem valor, mostra —. **Marcar pago** grava o mês atual em `mensalidade_paga_ate` e uma linha em `mensalidade_pagamentos` com o valor da mensalidade naquele momento. Com o mês atual já pago, o botão fica desabilitado. **Antecipar próximo mês** só aparece com o mês atual pago, grava o mês seguinte em `mensalidade_paga_ate` e a linha desse mês no histórico. Sem valor cadastrado, a linha do histórico entra com valor vazio. Assinante não mostra esses dados nem essas ações. Assinante em `POST /professor/{id}/aluno/mensalidade/pagar` ou `POST /professor/{id}/aluno/mensalidade/antecipar` responde 404.
 
@@ -71,7 +72,9 @@ A home do aluno não mostra essa lista.
 ## Aceite
 
 - [ ] Aluno inexistente responde 404
-- [ ] Liberar D faz o cartão D aparecer para o professor e para o aluno
+- [x] Liberar D faz o cartão D aparecer para o professor e para o aluno
+- [x] Bloquear D faz o cartão D sumir para o professor e para o aluno
+- [x] Cancelar o diálogo de liberar ou bloquear não altera a flag
 - [ ] Salvar grava nome, nascimento, saúde, objetivo, início e troca; campo vazio (exceto o nome) volta a aparecer como "—"
 - [x] Salvar grava o plano escolhido
 - [x] Trocar o plano não gera linha no histórico de alterações

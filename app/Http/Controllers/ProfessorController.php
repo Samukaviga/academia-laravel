@@ -689,11 +689,20 @@ class ProfessorController extends Controller
         return back()->with('mensagem.sucesso', 'Aluno reativado com sucesso');
     }
 
-    public function treinoAdicional(Request $request)
+    public function liberarTreinoAdicional(int $id)
     {
-        $user = User::find($request->id);
-        $user->treino_adicional = true;
-        $user->save();
+        $aluno = User::query()->where('tipo_usuario', 0)->findOrFail($id);
+        $aluno->treino_adicional = true;
+        $aluno->save();
+
+        return back();
+    }
+
+    public function bloquearTreinoAdicional(int $id)
+    {
+        $aluno = User::query()->where('tipo_usuario', 0)->findOrFail($id);
+        $aluno->treino_adicional = false;
+        $aluno->save();
 
         return back();
     }

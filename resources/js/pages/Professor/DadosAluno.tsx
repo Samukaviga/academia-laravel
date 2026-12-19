@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { EditarAlunoDialog } from '@/components/professor/EditarAlunoDialog';
 import { HistoricoAlteracoes, type AlteracaoTreino } from '@/components/professor/HistoricoAlteracoes';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import AppLayout from '@/Layouts/AppLayout';
 
 type PlanoOpcao = {
@@ -47,6 +48,7 @@ type Props = {
 
 export default function DadosAluno({ aluno, planos, assinaturas, mensalidade, treinosConcluidos, alteracoes }: Props) {
     const [editando, setEditando] = useState(false);
+    const [acaoTreinoD, setAcaoTreinoD] = useState<'liberar' | 'bloquear' | null>(null);
     const form = useForm({
         name: aluno.name,
         data_nascimento: aluno.data_nascimento_input,
@@ -60,9 +62,17 @@ export default function DadosAluno({ aluno, planos, assinaturas, mensalidade, tr
         dia_vencimento: (aluno.dia_vencimento ?? '') as number | '',
     });
 
-    const liberarTreinoD = () => {
-        router.delete(`/professor/${aluno.id}/aluno/treinoAdicional`, { preserveScroll: true });
+    const confirmarTreinoD = () => {
+        if (acaoTreinoD === 'liberar') {
+            router.post(`/professor/${aluno.id}/aluno/treinoAdicional`, {}, { preserveScroll: true });
+        } else if (acaoTreinoD === 'bloquear') {
+            router.delete(`/professor/${aluno.id}/aluno/treinoAdicional`, { preserveScroll: true });
+        }
+
+        setAcaoTreinoD(null);
     };
+
+    const fecharTreinoD = useCallback(() => setAcaoTreinoD(null), []);
 
     const abrirEdicao = () => {
         form.clearErrors();
@@ -107,8 +117,13 @@ export default function DadosAluno({ aluno, planos, assinaturas, mensalidade, tr
                                 <Pencil className="h-4 w-4" />
                                 Editar
                             </Button>
-                            <Button type="button" size="sm" variant="outline" onClick={liberarTreinoD} disabled={aluno.treino_adicional}>
-                                {aluno.treino_adicional ? 'Treino D liberado' : 'Liberar treino D'}
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setAcaoTreinoD(aluno.treino_adicional ? 'bloquear' : 'liberar')}
+                            >
+                                {aluno.treino_adicional ? 'Bloquear treino D' : 'Liberar treino D'}
                             </Button>
                         </div>
                     }
@@ -228,6 +243,19 @@ export default function DadosAluno({ aluno, planos, assinaturas, mensalidade, tr
                 onDiaVencimento={(valor) => form.setData('dia_vencimento', valor)}
                 onSubmit={salvar}
                 onFechar={fecharEdicao}
+            />
+            <ConfirmDialog
+                aberto={acaoTreinoD !== null}
+                titulo={acaoTreinoD === 'bloquear' ? 'Bloquear treino D' : 'Liberar treino D'}
+                descricao={
+                    acaoTreinoD === 'bloquear'
+                        ? `Bloquear o treino D de ${aluno.name}? O treino some para o aluno e os exercícios permanecem.`
+                        : `Liberar o treino D de ${aluno.name}? O aluno passa a ver o treino D.`
+                }
+                rotuloConfirmar={acaoTreinoD === 'bloquear' ? 'Bloquear' : 'Liberar'}
+                destrutivo={acaoTreinoD === 'bloquear'}
+                onConfirmar={confirmarTreinoD}
+                onFechar={fecharTreinoD}
             />
         </>
     );

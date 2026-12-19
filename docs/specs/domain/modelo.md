@@ -18,7 +18,7 @@ Aluno e professor são a mesma tabela.
 | `data_nascimento` | Aluno edita |
 | `data_inicio`, `data_troca` | Professor edita. `data_troca` é o dia em que o treino deve ser trocado. Vazia, hoje ou anterior: precisa trocar. Posterior a hoje: em dia. O dia segue o fuso da aplicação |
 | `saude_medicamento` | Aluno edita. Vazio na tela vira "Sem problemas de saúde" |
-| `treino_adicional` | `0` ou `1`. Liga o treino D |
+| `treino_adicional` | `0` ou `1`. Liga e desliga o treino D |
 | `ativo` | `1` aluno em atividade, `0` inativo. Padrão `1`. Vale para o aluno; o professor não usa essa flag na lista |
 | `plano_id` | Plano do aluno. Professor fica vazio |
 | `categoria` | `academia` ou `assinante`. Padrão `academia`. Professor fica vazio |
@@ -104,7 +104,7 @@ Uma linha é um exercício dentro de um tipo, para um aluno.
 
 O rótulo na lista é o tipo mais a posição (`A1`, `A2`, …), nessa ordem. Incluir um exercício coloca a linha no fim. Aplicar um treino pronto numera a cópia na ordem do modelo.
 
-Todo aluno tem treinos A, B e C. O D só existe na interface quando `treino_adicional` é verdadeiro. Liberar o D grava a flag; não cria linhas de exercício.
+Todo aluno tem treinos A, B e C. O D só existe na interface quando `treino_adicional` é verdadeiro. Liberar o D grava a flag; não cria linhas de exercício. Bloquear o D desliga a flag; as linhas do tipo D permanecem.
 
 ## Treino pronto (`agrupamento`)
 

@@ -10,6 +10,5 @@ O código de hoje diverge das specs `accepted`. Correção segue a spec da tela.
 | Onde | O que acontece hoje | Spec |
 |------|--------------------|------|
 | `AlunoController::treino`, `gif`, `edit`, `atualizandoDadosAluno`, `concluirTreino` | O `id` da URL não é comparado com o usuário logado | Aluno só mexe na própria ficha e nos próprios treinos |
-| `treinoAdicional` | Rota `DELETE` que apenas liga a flag. Não há como desligar | Liberar D é ação do professor; desligar fica fora até existir spec |
 | Home do aluno | O rótulo do professor está fixo em "Taua" | Mostrar o professor ligado em `id_professor`, ou "—" se vazio |
 | Grupo de middleware | O alias do professor se chama `teste` | Nome do grupo descreve o papel (`professor`) quando a rota for mexida |

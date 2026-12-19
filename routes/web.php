@@ -189,7 +189,9 @@ Route::middleware(['teste'])->group(function () {
     
         Route::post('/professor/pesquisar', [ProfessorController::class, 'pesquisar'])->name('pesquisar');
 
-        Route::delete('/professor/{id}/aluno/treinoAdicional', [ProfessorController::class, 'treinoAdicional'])->name('professor.aluno.treino-adicional');
+        Route::post('/professor/{id}/aluno/treinoAdicional', [ProfessorController::class, 'liberarTreinoAdicional'])->name('professor.aluno.treino-adicional.liberar');
+
+        Route::delete('/professor/{id}/aluno/treinoAdicional', [ProfessorController::class, 'bloquearTreinoAdicional'])->name('professor.aluno.treino-adicional.bloquear');
 
 });
 
