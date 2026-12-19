@@ -27,7 +27,7 @@ export default function AuthSplitLayout({
     return (
         <>
             <Head title={title} />
-            <div className="flex min-h-screen bg-background text-foreground [--primary:217_91%_48%] [--primary-hover:217_91%_40%] [--secondary:222_72%_32%] [--ring:217_91%_48%]">
+            <div className="flex min-h-screen bg-background text-foreground">
                 <div className="sticky top-0 hidden h-screen min-w-0 flex-[1.8] overflow-hidden bg-sidebar lg:block">
                     {mostrarFoto ? (
                         <img

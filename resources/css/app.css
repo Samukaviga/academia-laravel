@@ -15,18 +15,18 @@
         --popover: 0 0% 100%;
         --popover-foreground: 220 25% 12%;
 
-        --primary: 85 78% 40%;
+        --primary: 217 91% 48%;
         --primary-foreground: 0 0% 100%;
-        --primary-hover: 85 78% 35%;
+        --primary-hover: 217 91% 40%;
 
-        --secondary: 78 45% 30%;
+        --secondary: 222 72% 32%;
         --secondary-foreground: 0 0% 100%;
 
         --muted: 220 14% 96%;
         --muted-foreground: 220 10% 46%;
 
-        --accent: 85 65% 92%;
-        --accent-foreground: 78 45% 25%;
+        --accent: 217 91% 94%;
+        --accent-foreground: 222 72% 28%;
 
         --destructive: 0 72% 51%;
         --destructive-foreground: 0 0% 100%;
@@ -36,18 +36,18 @@
 
         --border: 220 13% 91%;
         --input: 220 13% 91%;
-        --ring: 85 78% 40%;
+        --ring: 217 91% 48%;
 
         --radius: 0.625rem;
 
         --sidebar-background: 220 25% 14%;
         --sidebar-foreground: 220 10% 85%;
-        --sidebar-primary: 85 78% 45%;
+        --sidebar-primary: 217 91% 55%;
         --sidebar-primary-foreground: 0 0% 100%;
         --sidebar-accent: 220 20% 20%;
         --sidebar-accent-foreground: 220 10% 90%;
         --sidebar-border: 220 20% 22%;
-        --sidebar-ring: 85 78% 45%;
+        --sidebar-ring: 217 91% 55%;
         --sidebar-muted: 220 15% 35%;
 
         --shadow-sm: 0 1px 2px 0 hsl(220 25% 12% / 0.05);
@@ -67,18 +67,18 @@
         --popover: 222 25% 11%;
         --popover-foreground: 210 20% 98%;
 
-        --primary: 85 78% 45%;
+        --primary: 217 91% 55%;
         --primary-foreground: 0 0% 100%;
-        --primary-hover: 85 78% 50%;
+        --primary-hover: 217 91% 60%;
 
-        --secondary: 85 65% 25%;
-        --secondary-foreground: 85 65% 90%;
+        --secondary: 217 70% 40%;
+        --secondary-foreground: 217 91% 92%;
 
         --muted: 220 20% 18%;
         --muted-foreground: 220 10% 60%;
 
         --accent: 220 20% 20%;
-        --accent-foreground: 85 65% 70%;
+        --accent-foreground: 217 91% 75%;
 
         --destructive: 0 62% 45%;
         --destructive-foreground: 0 0% 100%;
@@ -88,16 +88,16 @@
 
         --border: 220 20% 18%;
         --input: 220 20% 18%;
-        --ring: 85 78% 50%;
+        --ring: 217 91% 55%;
 
         --sidebar-background: 222 30% 6%;
         --sidebar-foreground: 220 10% 85%;
-        --sidebar-primary: 85 78% 50%;
+        --sidebar-primary: 217 91% 58%;
         --sidebar-primary-foreground: 0 0% 100%;
         --sidebar-accent: 222 25% 14%;
         --sidebar-accent-foreground: 220 10% 90%;
         --sidebar-border: 222 25% 14%;
-        --sidebar-ring: 85 78% 50%;
+        --sidebar-ring: 217 91% 58%;
         --sidebar-muted: 220 15% 40%;
 
         --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.3);
