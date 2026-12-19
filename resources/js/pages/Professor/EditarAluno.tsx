@@ -14,6 +14,11 @@ type PlanoOpcao = {
     nome: string;
 };
 
+type AssinaturaOpcao = {
+    id: number;
+    nome: string;
+};
+
 type Props = {
     aluno: {
         id: number;
@@ -24,11 +29,15 @@ type Props = {
         data_inicio: string;
         data_troca: string;
         plano_id: number | null;
+        categoria: string;
+        assinatura_id: number | null;
+        dia_vencimento: number | null;
     };
     planos: PlanoOpcao[];
+    assinaturas: AssinaturaOpcao[];
 };
 
-export default function EditarAluno({ aluno, planos }: Props) {
+export default function EditarAluno({ aluno, planos, assinaturas }: Props) {
     const form = useForm({
         name: aluno.name ?? '',
         saude_medicamento: aluno.saude_medicamento ?? '',
@@ -37,6 +46,9 @@ export default function EditarAluno({ aluno, planos }: Props) {
         data_inicio: aluno.data_inicio ?? '',
         data_troca: aluno.data_troca ?? '',
         plano_id: (aluno.plano_id ?? '') as number | '',
+        categoria: aluno.categoria || 'academia',
+        assinatura_id: (aluno.assinatura_id ?? '') as number | '',
+        dia_vencimento: (aluno.dia_vencimento ?? '') as number | '',
     });
 
     const opcoes = form.data.objetivo && !objetivos.includes(form.data.objetivo) ? [form.data.objetivo, ...objetivos] : objetivos;
@@ -86,6 +98,64 @@ export default function EditarAluno({ aluno, planos }: Props) {
                         </Select>
                         <InputError message={form.errors.plano_id} />
                     </div>
+                    <div>
+                        <Label htmlFor="categoria">Categoria</Label>
+                        <Select
+                            id="categoria"
+                            value={form.data.categoria}
+                            required
+                            onChange={(event) => {
+                                const valor = event.target.value;
+                                form.setData({
+                                    ...form.data,
+                                    categoria: valor,
+                                    assinatura_id: valor === 'assinante' ? form.data.assinatura_id : '',
+                                });
+                            }}
+                        >
+                            <option value="academia">Academia</option>
+                            <option value="assinante">Assinante</option>
+                        </Select>
+                        <InputError message={form.errors.categoria} />
+                    </div>
+                    {form.data.categoria === 'assinante' ? (
+                        <div>
+                            <Label htmlFor="assinatura_id">Assinatura</Label>
+                            <Select
+                                id="assinatura_id"
+                                value={form.data.assinatura_id === '' ? '' : String(form.data.assinatura_id)}
+                                required
+                                onChange={(event) =>
+                                    form.setData('assinatura_id', event.target.value === '' ? '' : Number(event.target.value))
+                                }
+                            >
+                                {form.data.assinatura_id === '' ? <option value="">Assinatura</option> : null}
+                                {assinaturas.map((assinatura) => (
+                                    <option key={assinatura.id} value={assinatura.id}>
+                                        {assinatura.nome}
+                                    </option>
+                                ))}
+                            </Select>
+                            <InputError message={form.errors.assinatura_id} />
+                        </div>
+                    ) : (
+                        <div>
+                            <Label htmlFor="dia_vencimento">Dia de vencimento</Label>
+                            <Input
+                                id="dia_vencimento"
+                                type="number"
+                                min={1}
+                                max={31}
+                                step={1}
+                                value={form.data.dia_vencimento}
+                                className="mt-1"
+                                onChange={(event) =>
+                                    form.setData('dia_vencimento', event.target.value === '' ? '' : Number(event.target.value))
+                                }
+                            />
+                            <InputError message={form.errors.dia_vencimento} />
+                        </div>
+                    )}
                     <div>
                         <Label htmlFor="data_nascimento">Data de nascimento</Label>
                         <Input

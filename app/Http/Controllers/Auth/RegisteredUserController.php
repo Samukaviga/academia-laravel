@@ -46,6 +46,8 @@ class RegisteredUserController extends Controller
             'saude_medicamento' => $request->saude_medicamento,
             'password' => Hash::make($request->password),
             'plano_id' => Plano::padrao()->id,
+            'categoria' => 'academia',
+            'assinatura_id' => null,
         ]);
 
         event(new Registered($user));

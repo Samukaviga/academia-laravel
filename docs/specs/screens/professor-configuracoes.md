@@ -11,6 +11,10 @@ rotas:
   - PUT /professor/configuracoes/planos/{id}
   - PUT /professor/configuracoes/planos/{id}/padrao
   - DELETE /professor/configuracoes/planos/{id}
+  - POST /professor/configuracoes/assinaturas
+  - PUT /professor/configuracoes/assinaturas/{id}
+  - DELETE /professor/configuracoes/assinaturas/{id}
+  - PUT /professor/configuracoes/mensalidade
   - POST /professor/notificacoes/{id}/limpar
   - POST /professor/notificacoes/limpar
 pagina: Professor/Configuracoes
@@ -18,7 +22,7 @@ pagina: Professor/Configuracoes
 
 ## Propósito
 
-Tela do professor para opções da academia. As seções são Alertas e Planos, em abas na mesma página. A aba escolhida permanece nesta sessão do navegador. Um erro de validação abre a seção do campo. Seções novas entram nesta mesma página.
+Tela do professor para opções da academia. As seções são Alertas, Planos, Assinaturas e Mensalidade, em abas na mesma página. A aba escolhida permanece nesta sessão do navegador. Um erro de validação abre a seção do campo. Seções novas entram nesta mesma página.
 
 ## Quem acessa
 
@@ -50,6 +54,34 @@ Tornar padrão liga `padrao` nesse plano e desliga nos demais. Sucesso: "Plano p
 Excluir pede confirmação. O plano padrão responde "O plano padrão não pode ser excluído." Plano com algum aluno vinculado responde "Este plano ainda está vinculado a alunos." Nos dois casos nada é apagado. Plano sem marca e sem alunos é apagado. Sucesso: "Plano excluído."
 
 Aluno autenticado nas quatro rotas recebe "Acesso negado." e vai para `/alunos`.
+
+## Assinaturas
+
+Lista as assinaturas da academia. Cada linha mostra o nome, a quantidade de alunos vinculados (ativos e inativos) e as ações Editar e Excluir. Não há marca de padrão: o aluno novo entra como Academia, fora deste catálogo.
+
+Incluir e renomear abrem um diálogo pedindo o nome. Incluir grava uma assinatura sem alunos. Renomear grava o novo nome e mantém os vínculos. O nome é obrigatório, único sem distinguir maiúsculas, e tem no máximo 50 caracteres. Nome vazio ou repetido mostra o erro no diálogo e não grava.
+
+Incluir: "Assinatura incluída." Renomear: "Assinatura atualizada."
+
+Excluir pede confirmação. Assinatura com algum aluno vinculado responde "Esta assinatura ainda está vinculada a alunos." e nada é apagado. Assinatura sem alunos é apagada. Sucesso: "Assinatura excluída."
+
+A migração deixa **Wellhub** e **TotalPass** nesta lista.
+
+Aluno autenticado nas três rotas recebe "Acesso negado." e vai para `/alunos`.
+
+## Mensalidade
+
+Um campo: **Valor da mensalidade**. Vale para todos os alunos da academia. Assinante não usa esse valor.
+
+| Regra | Valor |
+|-------|--------|
+| Tipo | número maior que zero |
+| Casas | até duas |
+| Sem registro gravado | a tela mostra vazio |
+
+`PUT /professor/configuracoes/mensalidade` exige o campo. Vazio, zero ou negativo a página mostra o erro e não grava. Sucesso volta para `GET /professor/configuracoes` com "Mensalidade atualizada."
+
+Aluno autenticado nessa rota recebe "Acesso negado." e vai para `/alunos`.
 
 ## Sininho
 
@@ -86,3 +118,9 @@ A lista de alunos e o filtro Precisa trocar / Em dia não usam esta antecedênci
 - [x] Tornar padrão deixa só um plano com a marca
 - [x] Excluir recusa o plano padrão e o plano com alunos, e apaga o plano livre
 - [x] Aluno autenticado nas rotas de planos recebe "Acesso negado." e vai para `/alunos`
+- [x] A tela lista Wellhub e TotalPass, com os alunos vinculados
+- [x] Incluir e renomear assinatura gravam o nome e recusam vazio ou repetido
+- [x] Excluir recusa a assinatura com alunos e apaga a assinatura livre
+- [x] Aluno autenticado nas rotas de assinaturas recebe "Acesso negado." e vai para `/alunos`
+- [x] Salvar grava o valor da mensalidade e recusa vazio ou zero
+- [x] Aluno autenticado na rota de mensalidade recebe "Acesso negado." e vai para `/alunos`

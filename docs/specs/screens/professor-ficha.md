@@ -9,6 +9,8 @@ rotas:
   - GET /professor/{id}/aluno/editar
   - PUT /professor/{id_aluno}/aluno/editar
   - DELETE /professor/{id}/aluno/treinoAdicional
+  - POST /professor/{id}/aluno/mensalidade/pagar
+  - POST /professor/{id}/aluno/mensalidade/antecipar
 paginas:
   - Professor/DadosAluno
   - Professor/EditarAluno
@@ -24,6 +26,8 @@ Mesmos dados da home do aluno, mais o histórico de conclusões desse `id`. Cart
 
 **Liberar treino D** grava `treino_adicional = 1` e permanece na ficha. Com a flag ligada, o botão fica desabilitado com o texto "Treino D liberado". Não há ação para desligar.
 
+Quando a categoria é Academia, a ficha mostra o dia de vencimento, o valor da mensalidade, o status do mês (**Pago** ou **Devendo**) e, se `mensalidade_paga_ate` for posterior ao mês atual, **Pago até** `mm/YYYY`. Sem dia ou sem valor, mostra —. **Marcar pago** grava o mês atual em `mensalidade_paga_ate`. Com o mês atual já pago, o botão fica desabilitado. **Antecipar próximo mês** só aparece com o mês atual pago e grava o mês seguinte. Assinante não mostra esses dados nem essas ações. Assinante em `POST /professor/{id}/aluno/mensalidade/pagar` ou `POST /professor/{id}/aluno/mensalidade/antecipar` responde 404.
+
 ## Dados
 
 O botão Editar na ficha — no topo e no cartão de dados — abre o formulário na própria página. A rota `GET /professor/{id}/aluno/editar` mostra o mesmo formulário. Só um aluno (`tipo_usuario = 0`) pode ser gravado; outro id responde 404.
@@ -37,12 +41,15 @@ O botão Editar na ficha — no topo e no cartão de dados — abre o formulári
 | Início | `data_inicio`. Vazio grava `null` |
 | Troca | `data_troca`. Vazio grava `null` |
 | Plano | `plano_id`. Obrigatório. Um plano existente |
+| Categoria | `categoria`. Obrigatório. `academia` ou `assinante` |
+| Assinatura | `assinatura_id`. Obrigatório quando a categoria é `assinante`. Uma assinatura existente. `academia` grava vazio |
+| Dia de vencimento | `dia_vencimento`. Só quando a categoria é Academia. Inteiro de 1 a 31, ou vazio. Assinante não altera o valor gravado |
 
-A ficha mostra o nome do plano no cartão de dados. O select lista os planos por nome.
+A ficha mostra o nome do plano e o rótulo da categoria no cartão de dados: **Academia**, ou o nome da assinatura. O select de plano lista os planos por nome. O select de assinatura lista as assinaturas por nome e só aparece quando a categoria é Assinante. O campo do dia de vencimento só aparece quando a categoria é Academia.
 
 Sucesso permanece na ficha, o diálogo fecha e a faixa verde mostra "Dados do aluno atualizado com sucesso", no mesmo lugar das outras telas do professor. Salvar pela rota `GET /professor/{id}/aluno/editar` também volta para essa ficha com essa mensagem.
 
-O histórico registra só a mudança de início ou troca. Nome, nascimento, saúde, objetivo e plano não geram linha.
+O histórico registra só a mudança de início ou troca. Nome, nascimento, saúde, objetivo, plano, categoria, assinatura, dia de vencimento e pagamento da mensalidade não geram linha.
 
 ## Histórico de alterações
 
@@ -68,6 +75,12 @@ A home do aluno não mostra essa lista.
 - [ ] Salvar grava nome, nascimento, saúde, objetivo, início e troca; campo vazio (exceto o nome) volta a aparecer como "—"
 - [x] Salvar grava o plano escolhido
 - [x] Trocar o plano não gera linha no histórico de alterações
+- [x] Salvar grava Academia, ou Assinante com a assinatura escolhida
+- [x] Assinante sem assinatura não grava
+- [x] Trocar a categoria ou a assinatura não gera linha no histórico de alterações
+- [x] A ficha da academia mostra vencimento, valor, Pago ou Devendo, e as ações de pagamento
+- [x] Marcar pago e antecipar gravam a competência e não geram linha no histórico
+- [x] Assinante não mostra mensalidade e as rotas de pagamento respondem 404
 - [ ] O histórico de conclusões é o do aluno aberto, não o do professor
 - [x] Incluir, remover, alterar série ou observação e aplicar treino pronto aparecem nesta ficha
 - [x] Gravar a mesma série, repetição e observação não cria linha

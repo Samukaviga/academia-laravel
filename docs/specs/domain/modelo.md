@@ -21,8 +21,20 @@ Aluno e professor são a mesma tabela.
 | `treino_adicional` | `0` ou `1`. Liga o treino D |
 | `ativo` | `1` aluno em atividade, `0` inativo. Padrão `1`. Vale para o aluno; o professor não usa essa flag na lista |
 | `plano_id` | Plano do aluno. Professor fica vazio |
+| `categoria` | `academia` ou `assinante`. Padrão `academia`. Professor fica vazio |
+| `assinatura_id` | Assinatura do aluno quando `categoria = assinante`. Vazio quando `academia`. Professor fica vazio |
+| `dia_vencimento` | Dia da mensalidade do aluno da academia, de 1 a 31. Vazio até o professor gravar. Assinante e professor ficam vazios na tela |
+| `mensalidade_paga_ate` | Competência `YYYY-MM` até a qual a mensalidade está paga. Vazio: nenhum mês pago |
 
 Inativar o aluno grava `ativo = 0`. O usuário e os treinos permanecem.
+
+O rótulo da categoria na tela é **Academia**, ou o nome da assinatura vinculada. O aluno não escolhe nem altera categoria nem assinatura.
+
+Mensalidade, vencimento e pagamento valem só para `categoria = academia`. O aluno não vê esses dados. Trocar para Assinante esconde os campos e conserva o que já estava gravado.
+
+O mês atual está **Pago** quando `mensalidade_paga_ate` é o mês atual ou um mês posterior. Caso contrário, **Devendo**. Na virada do mês, quem pagou só o mês anterior volta a Devendo. Em mês mais curto que `dia_vencimento`, o vencimento cai no último dia daquele mês. O dia segue o fuso da aplicação.
+
+Cadastro novo e aluno já existente entram sem dia de vencimento e sem pagamento.
 
 ## Plano (`planos`)
 
@@ -34,6 +46,16 @@ Catálogo da academia. Não pertence a um professor. O plano é o nome vinculado
 | `padrao` | `1` no plano usado por aluno novo. Só um plano tem essa marca |
 
 A migração cria **Básico** (`padrao = 1`) e **Pro** (`padrao = 0`) e grava o Básico em todo aluno já existente, ativo ou inativo. O cadastro grava o plano padrão. O professor troca o plano na ficha do aluno.
+
+## Assinatura (`assinaturas`)
+
+Catálogo da academia. Não pertence a um professor. A assinatura é o nome da plataforma do aluno assinante (Wellhub, TotalPass e as que o professor incluir). Não altera treino, plano, preço nem cobrança.
+
+| Campo | Uso |
+|-------|-----|
+| `nome` | Único, até 50 caracteres |
+
+A migração cria **Wellhub** e **TotalPass** e grava `categoria = academia` e `assinatura_id` vazio em todo aluno já existente, ativo ou inativo. O cadastro grava `academia`, sem assinatura. O professor troca a categoria e a assinatura na ficha do aluno. `assinante` exige uma assinatura existente. `academia` grava `assinatura_id` vazio.
 
 ## Exercício (`exercicio`)
 
@@ -108,6 +130,8 @@ Opção da academia, uma linha por chave. Não pertence a um professor.
 | `valor` | Texto gravado |
 
 `alertas.troca.antecedencia_dias` é a antecedência do sininho de troca de treino. Inteiro de 0 a 90. Sem linha gravada, a tela e o sininho usam 7. A regra de quem entra no alerta está na spec de configurações.
+
+`mensalidade.valor` é o valor único da mensalidade de todos os alunos da academia. Número maior que zero, com até duas casas. Sem linha gravada, a tela mostra —. A regra de quem paga está na ficha do aluno.
 
 ## Alteração de treino (`treino_alteracao`)
 

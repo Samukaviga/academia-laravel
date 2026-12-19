@@ -1,5 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import { Pencil } from 'lucide-react';
+import { Banknote, CalendarClock, Pencil } from 'lucide-react';
 import { useCallback, useState, type FormEvent, type ReactNode } from 'react';
 import { FichaAluno, type AlunoFicha, type TreinoConcluido } from '@/components/aluno/FichaAluno';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -13,21 +13,39 @@ type PlanoOpcao = {
     nome: string;
 };
 
+type AssinaturaOpcao = {
+    id: number;
+    nome: string;
+};
+
 type AlunoPagina = AlunoFicha & {
     data_nascimento_input: string;
     data_inicio_input: string;
     data_troca_input: string;
     plano_id: number | null;
+    categoria_valor: string;
+    assinatura_id: number | null;
+    dia_vencimento: number | null;
+};
+
+type MensalidadeFicha = {
+    dia: string;
+    valor: string;
+    status: string;
+    pago_ate: string | null;
+    pago: boolean;
 };
 
 type Props = {
     aluno: AlunoPagina;
     planos: PlanoOpcao[];
+    assinaturas: AssinaturaOpcao[];
+    mensalidade: MensalidadeFicha | null;
     treinosConcluidos: TreinoConcluido[];
     alteracoes: AlteracaoTreino[];
 };
 
-export default function DadosAluno({ aluno, planos, treinosConcluidos, alteracoes }: Props) {
+export default function DadosAluno({ aluno, planos, assinaturas, mensalidade, treinosConcluidos, alteracoes }: Props) {
     const [editando, setEditando] = useState(false);
     const form = useForm({
         name: aluno.name,
@@ -37,6 +55,9 @@ export default function DadosAluno({ aluno, planos, treinosConcluidos, alteracoe
         data_inicio: aluno.data_inicio_input,
         data_troca: aluno.data_troca_input,
         plano_id: (aluno.plano_id ?? '') as number | '',
+        categoria: aluno.categoria_valor || 'academia',
+        assinatura_id: (aluno.assinatura_id ?? '') as number | '',
+        dia_vencimento: (aluno.dia_vencimento ?? '') as number | '',
     });
 
     const liberarTreinoD = () => {
@@ -53,6 +74,9 @@ export default function DadosAluno({ aluno, planos, treinosConcluidos, alteracoe
             data_inicio: aluno.data_inicio_input,
             data_troca: aluno.data_troca_input,
             plano_id: aluno.plano_id ?? '',
+            categoria: aluno.categoria_valor || 'academia',
+            assinatura_id: aluno.assinatura_id ?? '',
+            dia_vencimento: aluno.dia_vencimento ?? '',
         });
         setEditando(true);
     };
@@ -89,6 +113,68 @@ export default function DadosAluno({ aluno, planos, treinosConcluidos, alteracoe
                         </div>
                     }
                 />
+                {mensalidade ? (
+                    <section className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
+                            <div className="flex min-w-0 items-center gap-3">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                                    <Banknote className="h-5 w-5" />
+                                </div>
+                                <div className="min-w-0">
+                                    <h2 className="text-sm font-medium text-foreground">Mensalidade</h2>
+                                    <p className="text-xs text-muted-foreground">Vencimento e pagamento deste mês.</p>
+                                </div>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    disabled={mensalidade.pago}
+                                    onClick={() => router.post(`/professor/${aluno.id}/aluno/mensalidade/pagar`, {}, { preserveScroll: true })}
+                                >
+                                    Marcar pago
+                                </Button>
+                                {mensalidade.pago ? (
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() =>
+                                            router.post(`/professor/${aluno.id}/aluno/mensalidade/antecipar`, {}, { preserveScroll: true })
+                                        }
+                                    >
+                                        Antecipar próximo mês
+                                    </Button>
+                                ) : null}
+                            </div>
+                        </div>
+                        <dl className="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">
+                            <div className="flex items-start gap-3">
+                                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                                    <CalendarClock className="h-4 w-4" />
+                                </span>
+                                <div className="min-w-0">
+                                    <dt className="text-xs text-muted-foreground">Dia de vencimento</dt>
+                                    <dd className="text-sm font-medium text-foreground">{mensalidade.dia}</dd>
+                                </div>
+                            </div>
+                            <div>
+                                <dt className="text-xs text-muted-foreground">Valor</dt>
+                                <dd className="text-sm font-medium text-foreground">{mensalidade.valor}</dd>
+                            </div>
+                            <div>
+                                <dt className="text-xs text-muted-foreground">Status do mês</dt>
+                                <dd className="text-sm font-medium text-foreground">{mensalidade.status}</dd>
+                            </div>
+                            {mensalidade.pago_ate ? (
+                                <div>
+                                    <dt className="text-xs text-muted-foreground">Pago até</dt>
+                                    <dd className="text-sm font-medium text-foreground">{mensalidade.pago_ate}</dd>
+                                </div>
+                            ) : null}
+                        </dl>
+                    </section>
+                ) : null}
                 <FichaAluno
                     aluno={aluno}
                     treinosConcluidos={treinosConcluidos}
@@ -109,6 +195,10 @@ export default function DadosAluno({ aluno, planos, treinosConcluidos, alteracoe
                 dataTroca={form.data.data_troca}
                 planoId={form.data.plano_id}
                 planos={planos}
+                categoria={form.data.categoria}
+                assinaturaId={form.data.assinatura_id}
+                assinaturas={assinaturas}
+                diaVencimento={form.data.dia_vencimento}
                 erroNome={form.errors.name}
                 erroNascimento={form.errors.data_nascimento}
                 erroSaude={form.errors.saude_medicamento}
@@ -116,6 +206,9 @@ export default function DadosAluno({ aluno, planos, treinosConcluidos, alteracoe
                 erroInicio={form.errors.data_inicio}
                 erroTroca={form.errors.data_troca}
                 erroPlano={form.errors.plano_id}
+                erroCategoria={form.errors.categoria}
+                erroAssinatura={form.errors.assinatura_id}
+                erroDiaVencimento={form.errors.dia_vencimento}
                 processando={form.processing}
                 onNome={(valor) => form.setData('name', valor)}
                 onNascimento={(valor) => form.setData('data_nascimento', valor)}
@@ -124,6 +217,15 @@ export default function DadosAluno({ aluno, planos, treinosConcluidos, alteracoe
                 onInicio={(valor) => form.setData('data_inicio', valor)}
                 onTroca={(valor) => form.setData('data_troca', valor)}
                 onPlano={(valor) => form.setData('plano_id', valor)}
+                onCategoria={(valor) =>
+                    form.setData({
+                        ...form.data,
+                        categoria: valor,
+                        assinatura_id: valor === 'assinante' ? form.data.assinatura_id : '',
+                    })
+                }
+                onAssinatura={(valor) => form.setData('assinatura_id', valor)}
+                onDiaVencimento={(valor) => form.setData('dia_vencimento', valor)}
                 onSubmit={salvar}
                 onFechar={fecharEdicao}
             />

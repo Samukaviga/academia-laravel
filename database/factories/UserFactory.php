@@ -34,6 +34,12 @@ class UserFactory extends Factory
             'plano_id' => fn (array $attributes) => (int) ($attributes['tipo_usuario'] ?? 0) === 1
                 ? null
                 : Plano::padrao()->id,
+            'categoria' => fn (array $attributes) => (int) ($attributes['tipo_usuario'] ?? 0) === 1
+                ? null
+                : 'academia',
+            'assinatura_id' => null,
+            'dia_vencimento' => null,
+            'mensalidade_paga_ate' => null,
         ];
     }
 

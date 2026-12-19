@@ -1,7 +1,8 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { Bell, CreditCard, type LucideIcon } from 'lucide-react';
+import { Banknote, Bell, CreditCard, Ticket, type LucideIcon } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { AssinaturasConfiguracao, type AssinaturaItem } from '@/components/professor/AssinaturasConfiguracao';
 import { PlanosConfiguracao, type PlanoItem } from '@/components/professor/PlanosConfiguracao';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,37 +14,65 @@ import { cn } from '@/lib/utils';
 type Props = {
     antecedenciaDias: number;
     planos: PlanoItem[];
+    assinaturas: AssinaturaItem[];
+    mensalidadeValor: string;
 };
 
-type Secao = 'alertas' | 'planos';
+type Secao = 'alertas' | 'planos' | 'assinaturas' | 'mensalidade';
 
 const CHAVE_SECAO = 'professor.configuracoes.secao';
 
+function secaoSalva(): Secao | null {
+    if (typeof window === 'undefined') {
+        return null;
+    }
+
+    const salva = window.sessionStorage.getItem(CHAVE_SECAO);
+
+    return salva === 'planos' || salva === 'assinaturas' || salva === 'alertas' || salva === 'mensalidade' ? salva : null;
+}
+
 function secaoInicial(erros: Partial<Record<string, string>>): Secao {
-    if (erros.nome || erros.plano) {
+    if (erros.valor) {
+        return 'mensalidade';
+    }
+
+    if (erros.assinatura) {
+        return 'assinaturas';
+    }
+
+    if (erros.plano) {
         return 'planos';
+    }
+
+    if (erros.nome) {
+        const salva = secaoSalva();
+        return salva === 'assinaturas' ? 'assinaturas' : 'planos';
     }
 
     if (erros.antecedencia_dias) {
         return 'alertas';
     }
 
-    if (typeof window === 'undefined') {
-        return 'alertas';
-    }
-
-    return window.sessionStorage.getItem(CHAVE_SECAO) === 'planos' ? 'planos' : 'alertas';
+    return secaoSalva() ?? 'alertas';
 }
 
 function rotuloPlanos(quantidade: number): string {
     return quantidade === 1 ? '1 plano' : `${quantidade} planos`;
 }
 
-export default function Configuracoes({ antecedenciaDias, planos }: Props) {
+function rotuloAssinaturas(quantidade: number): string {
+    return quantidade === 1 ? '1 assinatura' : `${quantidade} assinaturas`;
+}
+
+export default function Configuracoes({ antecedenciaDias, planos, assinaturas, mensalidadeValor }: Props) {
     const errosPagina = usePage().props.errors as Partial<Record<string, string>>;
     const [secao, setSecao] = useState<Secao>(() => secaoInicial(errosPagina));
     const form = useForm<{ antecedencia_dias: number | '' }>({
         antecedencia_dias: antecedenciaDias,
+    });
+    const formMensalidade = useForm<{ valor: string }>({
+        valor: mensalidadeValor ?? '',
     });
 
     const escolher = (proxima: Secao) => {
@@ -60,6 +89,8 @@ export default function Configuracoes({ antecedenciaDias, planos }: Props) {
     const abas: { id: Secao; label: string; detalhe: string; icon: LucideIcon }[] = [
         { id: 'alertas', label: 'Alertas', detalhe: 'Sininho da troca', icon: Bell },
         { id: 'planos', label: 'Planos', detalhe: rotuloPlanos(planos.length), icon: CreditCard },
+        { id: 'assinaturas', label: 'Assinaturas', detalhe: rotuloAssinaturas(assinaturas.length), icon: Ticket },
+        { id: 'mensalidade', label: 'Mensalidade', detalhe: 'Valor da academia', icon: Banknote },
     ];
 
     return (
@@ -68,7 +99,7 @@ export default function Configuracoes({ antecedenciaDias, planos }: Props) {
             <div className="space-y-6">
                 <PageHeader
                     title="Configurações"
-                    description="Alertas da troca e planos da academia."
+                    description="Alertas da troca, planos, assinaturas e mensalidade da academia."
                     titleClassName="font-bold"
                 />
 
@@ -188,6 +219,59 @@ export default function Configuracoes({ antecedenciaDias, planos }: Props) {
                             hidden={secao !== 'planos'}
                         >
                             <PlanosConfiguracao planos={planos} />
+                        </section>
+
+                        <section
+                            role="tabpanel"
+                            id="painel-assinaturas"
+                            aria-labelledby="secao-assinaturas"
+                            hidden={secao !== 'assinaturas'}
+                        >
+                            <AssinaturasConfiguracao assinaturas={assinaturas} />
+                        </section>
+
+                        <section
+                            role="tabpanel"
+                            id="painel-mensalidade"
+                            aria-labelledby="secao-mensalidade"
+                            hidden={secao !== 'mensalidade'}
+                        >
+                            <header className="flex items-center gap-3 border-b border-border bg-muted/50 px-4 py-3 md:px-6">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                                    <Banknote className="h-5 w-5" />
+                                </div>
+                                <div className="min-w-0">
+                                    <h2 className="font-semibold text-foreground">Mensalidade</h2>
+                                    <p className="text-xs text-muted-foreground">Valor único para todos os alunos da academia.</p>
+                                </div>
+                            </header>
+
+                            <form
+                                onSubmit={(event) => {
+                                    event.preventDefault();
+                                    formMensalidade.put('/professor/configuracoes/mensalidade');
+                                }}
+                                className="space-y-4 p-4 md:p-6"
+                            >
+                                <div>
+                                    <Label htmlFor="valor">Valor da mensalidade</Label>
+                                    <Input
+                                        id="valor"
+                                        type="text"
+                                        inputMode="decimal"
+                                        className="mt-1.5 max-w-[10rem]"
+                                        value={formMensalidade.data.valor}
+                                        onChange={(event) => formMensalidade.setData('valor', event.target.value)}
+                                        required
+                                    />
+                                    <p className="mt-1 text-xs text-muted-foreground">Em reais, maior que zero, com até duas casas.</p>
+                                    <InputError message={formMensalidade.errors.valor} />
+                                </div>
+
+                                <Button type="submit" disabled={formMensalidade.processing}>
+                                    {formMensalidade.processing ? 'Salvando...' : 'Salvar'}
+                                </Button>
+                            </form>
                         </section>
                     </div>
                 </div>

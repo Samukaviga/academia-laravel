@@ -25,7 +25,7 @@ Na home (`GET /alunos`), o botão Editar abre esses campos num diálogo. A rota 
 | Saúde / medicamento | `saude_medicamento` |
 | Objetivo | `objetivo` |
 
-Início, troca e plano não entram neste formulário. O professor altera essas datas, o plano, e também nome, nascimento, saúde e objetivo, na ficha do aluno.
+Início, troca, plano, categoria, assinatura, dia de vencimento e pagamento não entram neste formulário. O professor altera essas datas, o plano, a categoria, a assinatura, o dia de vencimento, o pagamento, e também nome, nascimento, saúde e objetivo, na ficha do aluno.
 
 Sucesso permanece na tela que enviou o formulário: "Seus dados foram atualizados com sucesso!". Na home, o diálogo fecha.
 
@@ -38,3 +38,5 @@ Sucesso permanece na tela que enviou o formulário: "Seus dados foram atualizado
 - [ ] Salvar reflete os quatro campos na home do aluno
 - [ ] Nascimento vazio volta a aparecer como "—"
 - [ ] Data de início e data de troca não mudam por esta tela
+- [x] Categoria e assinatura não mudam por esta tela
+- [x] Dia de vencimento e pagamento não mudam por esta tela

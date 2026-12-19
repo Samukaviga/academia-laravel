@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Agrupamento;
+use App\Models\Assinatura;
 use App\Models\Exercicio;
 use App\Models\Plano;
 use App\Models\Treino;
 use App\Models\TreinoAlteracao;
 use App\Models\TreinoConcluido;
 use App\Models\User;
+use App\Support\Mensalidade;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -17,29 +19,34 @@ use Inertia\Inertia;
 
 class ProfessorController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, Mensalidade $mensalidade)
     {
         $nome = trim((string) $request->input('nome', ''));
         $situacao = $this->situacaoFiltro($request);
         $troca = $this->trocaFiltro($request);
         $plano = $this->planoFiltro($request);
+        $categoria = $this->categoriaFiltro($request);
+        $pagamento = $this->pagamentoFiltro($request);
 
-        $alunos = $this->consultaAlunos($nome, $situacao, $troca, $plano)->paginate(10)->withQueryString();
+        $alunos = $this->consultaAlunos($nome, $situacao, $troca, $plano, $categoria, $pagamento, $mensalidade)->paginate(10)->withQueryString();
 
         return Inertia::render('Professor/Index', [
-            'alunos' => $this->paginaAlunos($alunos),
+            'alunos' => $this->paginaAlunos($alunos, $mensalidade),
             'filtro' => $nome,
             'situacao' => $situacao,
             'troca' => $troca,
             'plano' => $plano,
             'planos' => Plano::opcoes(),
+            'categoria' => $categoria,
+            'assinaturas' => Assinatura::opcoes(),
+            'pagamento' => $pagamento,
             'contadores' => $this->contadoresAlunos(),
         ]);
     }
 
-    public function dadosAluno(int $id)
+    public function dadosAluno(int $id, Mensalidade $mensalidade)
     {
-        $aluno = User::findOrFail($id);
+        $aluno = User::query()->with('assinatura')->findOrFail($id);
 
         Carbon::setLocale('pt_BR');
 
@@ -65,8 +72,20 @@ class ProfessorController extends Controller
                 'treino_adicional' => (bool) $aluno->treino_adicional,
                 'plano' => $aluno->plano?->nome ?? '—',
                 'plano_id' => $aluno->plano_id,
+                'categoria' => $aluno->rotuloCategoria(),
+                'categoria_valor' => $aluno->categoria ?: 'academia',
+                'assinatura_id' => $aluno->assinatura_id,
+                'dia_vencimento' => $aluno->dia_vencimento,
             ],
             'planos' => Plano::opcoes(),
+            'assinaturas' => Assinatura::opcoes(),
+            'mensalidade' => $mensalidade->ehAlunoAcademia($aluno) ? [
+                'dia' => $mensalidade->diaExibicao($aluno),
+                'valor' => $mensalidade->valorExibicao(),
+                'status' => $mensalidade->status($aluno),
+                'pago_ate' => $mensalidade->pagoAteExibicao($aluno),
+                'pago' => $mensalidade->pago($aluno),
+            ] : null,
             'treinosConcluidos' => $treinosConcluidos,
             'alteracoes' => $this->alteracoesDoAluno($id),
         ]);
@@ -522,8 +541,12 @@ class ProfessorController extends Controller
                 'data_inicio' => $this->dataInput($aluno->data_inicio),
                 'data_troca' => $this->dataInput($aluno->data_troca),
                 'plano_id' => $aluno->plano_id,
+                'categoria' => $aluno->categoria ?: 'academia',
+                'assinatura_id' => $aluno->assinatura_id,
+                'dia_vencimento' => $aluno->dia_vencimento,
             ],
             'planos' => Plano::opcoes(),
+            'assinaturas' => Assinatura::opcoes(),
         ]);
     }
 
@@ -531,7 +554,7 @@ class ProfessorController extends Controller
     {
         $user = User::query()->where('tipo_usuario', 0)->findOrFail($id_aluno);
 
-        foreach (['saude_medicamento', 'objetivo', 'data_nascimento', 'data_inicio', 'data_troca'] as $campo) {
+        foreach (['saude_medicamento', 'objetivo', 'data_nascimento', 'data_inicio', 'data_troca', 'assinatura_id', 'dia_vencimento'] as $campo) {
             if ($request->input($campo) === '') {
                 $request->merge([$campo => null]);
             }
@@ -551,9 +574,30 @@ class ProfessorController extends Controller
             'data_inicio' => ['nullable', 'date'],
             'data_troca' => ['nullable', 'date'],
             'plano_id' => ['required', 'integer', Rule::exists('planos', 'id')],
+            'categoria' => ['required', 'string', Rule::in(['academia', 'assinante'])],
+            'assinatura_id' => [
+                Rule::requiredIf(fn () => $request->input('categoria') === 'assinante'),
+                'nullable',
+                'integer',
+                Rule::exists('assinaturas', 'id'),
+            ],
+            'dia_vencimento' => [
+                Rule::excludeIf(fn () => $request->input('categoria') !== 'academia'),
+                'nullable',
+                'integer',
+                'min:1',
+                'max:31',
+            ],
         ], [
             'plano_id.required' => 'Escolha um plano.',
             'plano_id.exists' => 'Escolha um plano.',
+            'categoria.required' => 'Escolha a categoria.',
+            'categoria.in' => 'Escolha a categoria.',
+            'assinatura_id.required' => 'Escolha uma assinatura.',
+            'assinatura_id.exists' => 'Escolha uma assinatura.',
+            'dia_vencimento.integer' => 'O dia de vencimento precisa ser um número de 1 a 31.',
+            'dia_vencimento.min' => 'O dia de vencimento precisa ser um número de 1 a 31.',
+            'dia_vencimento.max' => 'O dia de vencimento precisa ser um número de 1 a 31.',
         ]);
 
         $inicio = $dados['data_inicio'] ?? null;
@@ -568,6 +612,11 @@ class ProfessorController extends Controller
         $user->data_inicio = $inicio;
         $user->data_troca = $troca;
         $user->plano_id = (int) $dados['plano_id'];
+        $user->categoria = $dados['categoria'];
+        $user->assinatura_id = $dados['categoria'] === 'assinante' ? (int) $dados['assinatura_id'] : null;
+        if ($dados['categoria'] === 'academia' && $request->exists('dia_vencimento')) {
+            $user->dia_vencimento = $dados['dia_vencimento'] ?? null;
+        }
         $user->save();
 
         if ($descricao !== null) {
@@ -578,18 +627,47 @@ class ProfessorController extends Controller
             ->with('mensagem.sucesso', 'Dados do aluno atualizado com sucesso');
     }
 
+    public function pagarMensalidade(int $id, Mensalidade $mensalidade)
+    {
+        $aluno = User::query()->where('tipo_usuario', 0)->findOrFail($id);
+        abort_unless($mensalidade->ehAlunoAcademia($aluno), 404);
+
+        if (! $mensalidade->pago($aluno)) {
+            $mensalidade->marcarPago($aluno);
+        }
+
+        return redirect("/professor/{$aluno->id}/aluno")
+            ->with('mensagem.sucesso', 'Mensalidade marcada como paga.');
+    }
+
+    public function anteciparMensalidade(int $id, Mensalidade $mensalidade)
+    {
+        $aluno = User::query()->where('tipo_usuario', 0)->findOrFail($id);
+        abort_unless($mensalidade->ehAlunoAcademia($aluno), 404);
+        abort_unless($mensalidade->pago($aluno), 404);
+
+        $mensalidade->antecipar($aluno);
+
+        return redirect("/professor/{$aluno->id}/aluno")
+            ->with('mensagem.sucesso', 'Próximo mês marcado como pago.');
+    }
+
     public function pesquisar(Request $request)
     {
         $nome = trim((string) $request->input('nome', ''));
         $situacao = $this->situacaoFiltro($request);
         $troca = $this->trocaFiltro($request);
         $plano = $this->planoFiltro($request);
+        $categoria = $this->categoriaFiltro($request);
+        $pagamento = $this->pagamentoFiltro($request);
 
         return to_route('professor', array_filter([
             'nome' => $nome,
             'situacao' => $situacao,
             'troca' => $troca,
             'plano' => $plano,
+            'categoria' => $categoria,
+            'pagamento' => $pagamento,
         ], fn (string $valor) => $valor !== ''));
     }
 
@@ -761,9 +839,31 @@ class ProfessorController extends Controller
         return '';
     }
 
-    private function consultaAlunos(string $nome, string $situacao, string $troca = '', string $plano = '')
+    private function categoriaFiltro(Request $request): string
     {
-        $consulta = User::query()->with('plano')->where('tipo_usuario', 0)->orderByDesc('id');
+        $categoria = (string) $request->input('categoria', '');
+
+        if (in_array($categoria, ['academia', 'assinantes'], true)) {
+            return $categoria;
+        }
+
+        if ($categoria !== '' && ctype_digit($categoria) && Assinatura::query()->whereKey((int) $categoria)->exists()) {
+            return $categoria;
+        }
+
+        return '';
+    }
+
+    private function pagamentoFiltro(Request $request): string
+    {
+        $pagamento = (string) $request->input('pagamento', '');
+
+        return in_array($pagamento, ['pago', 'devendo'], true) ? $pagamento : '';
+    }
+
+    private function consultaAlunos(string $nome, string $situacao, string $troca = '', string $plano = '', string $categoria = '', string $pagamento = '', ?Mensalidade $mensalidade = null)
+    {
+        $consulta = User::query()->with(['plano', 'assinatura'])->where('tipo_usuario', 0)->orderByDesc('id');
 
         if ($nome !== '') {
             $termo = addcslashes($nome, '%_\\');
@@ -792,6 +892,28 @@ class ProfessorController extends Controller
             $consulta->where('plano_id', (int) $plano);
         }
 
+        if ($categoria === 'academia') {
+            $consulta->where('categoria', 'academia');
+        } elseif ($categoria === 'assinantes') {
+            $consulta->where('categoria', 'assinante');
+        } elseif ($categoria !== '') {
+            $consulta->where('assinatura_id', (int) $categoria);
+        }
+
+        if ($pagamento !== '' && $mensalidade !== null) {
+            $competencia = $mensalidade->competenciaAtual();
+            $consulta->where('categoria', 'academia');
+
+            if ($pagamento === 'pago') {
+                $consulta->where('mensalidade_paga_ate', '>=', $competencia);
+            } else {
+                $consulta->where(function ($filtro) use ($competencia) {
+                    $filtro->whereNull('mensalidade_paga_ate')
+                        ->orWhere('mensalidade_paga_ate', '<', $competencia);
+                });
+            }
+        }
+
         return $consulta;
     }
 
@@ -808,7 +930,7 @@ class ProfessorController extends Controller
         ];
     }
 
-    private function paginaAlunos($alunos): array
+    private function paginaAlunos($alunos, Mensalidade $mensalidade): array
     {
         $map = fn (User $aluno) => [
             'id' => $aluno->id,
@@ -817,6 +939,9 @@ class ProfessorController extends Controller
             'data_troca' => $this->dataExibicao($aluno->data_troca),
             'precisa_trocar' => $this->precisaTrocar($aluno->data_troca),
             'plano' => $aluno->plano?->nome ?? '—',
+            'categoria' => $aluno->rotuloCategoria(),
+            'vencimento' => $mensalidade->diaExibicao($aluno),
+            'pagamento' => $mensalidade->status($aluno),
         ];
 
         if ($alunos instanceof \Illuminate\Contracts\Pagination\Paginator) {

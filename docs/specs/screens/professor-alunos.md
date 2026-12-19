@@ -14,11 +14,11 @@ pagina: Professor/Index
 
 ## Propósito
 
-Ver os alunos da academia, filtrar por nome, situação, status da troca e plano, abrir a ficha ou inativar um aluno.
+Ver os alunos da academia, filtrar por nome, situação, status da troca, plano, categoria e pagamento, abrir a ficha ou inativar um aluno.
 
 ## Lista
 
-Só usuários com `tipo_usuario = 0`, ativos e inativos, do mais recente para o mais antigo, 10 por página. Cada linha tem o nome, o plano, a data de troca (`users.data_troca`, `d/m/Y` ou —), a situação (`ativo`), o status da troca, um link para a ficha e a ação da situação. O plano é o nome vinculado. Sem plano, a linha mostra —.
+Só usuários com `tipo_usuario = 0`, ativos e inativos, do mais recente para o mais antigo, 10 por página. Cada linha tem o nome, o plano, a categoria, o dia de vencimento, o pagamento do mês, a data de troca (`users.data_troca`, `d/m/Y` ou —), a situação (`ativo`), o status da troca, um link para a ficha e a ação da situação. O plano é o nome vinculado. Sem plano, a linha mostra —. A categoria é **Academia**, ou o nome da assinatura. Aluno da academia mostra o dia de vencimento, ou —, e **Pago** ou **Devendo**. Assinante mostra — no vencimento e no pagamento.
 
 **Precisa trocar** quando `data_troca` está vazia, é hoje ou é anterior. **Em dia** quando `data_troca` é posterior a hoje. O servidor calcula o status; a página só exibe.
 
@@ -26,7 +26,7 @@ Só usuários com `tipo_usuario = 0`, ativos e inativos, do mais recente para o 
 
 ## Filtro
 
-`GET /professor` aceita `nome`, `situacao`, `troca` e `plano`.
+`GET /professor` aceita `nome`, `situacao`, `troca`, `plano`, `categoria` e `pagamento`.
 
 | `situacao` | Lista |
 |------------|--------|
@@ -46,7 +46,20 @@ Só usuários com `tipo_usuario = 0`, ativos e inativos, do mais recente para o 
 | id de um plano | Só alunos com esse `plano_id` |
 | `sem` | Só alunos com `plano_id` vazio |
 
-As opções do select vêm de `planos`, em ordem de nome, mais **Sem plano**. `nome` casa com `LIKE`. A digitação dispara a busca sozinha. Trocar a situação, o status ou o plano também. A busca é parcial e assíncrona: só a lista é trocada, a página não recarrega. Não há botão Filtrar. **Limpar** volta para `GET /professor` sem query. A paginação conserva `nome`, `situacao`, `troca` e `plano` e também troca só a lista.
+| `categoria` | Lista |
+|-------------|--------|
+| vazio, `todos` ou valor inexistente | Qualquer categoria |
+| `academia` | Só alunos com `categoria = academia` |
+| `assinantes` | Só alunos com `categoria = assinante` |
+| id de uma assinatura | Só alunos com esse `assinatura_id` |
+
+| `pagamento` | Lista |
+|-------------|--------|
+| vazio, `todos` ou valor inexistente | Qualquer pagamento |
+| `pago` | Só alunos da academia com o mês atual pago |
+| `devendo` | Só alunos da academia com o mês atual em aberto |
+
+As opções do select de plano vêm de `planos`, em ordem de nome, mais **Sem plano**. As opções do select de categoria são **Academia**, **Assinantes** e cada assinatura, em ordem de nome. As opções do select de pagamento são **Pago** e **Devendo**. `nome` casa com `LIKE`. A digitação dispara a busca sozinha. Trocar a situação, o status, o plano, a categoria ou o pagamento também. A busca é parcial e assíncrona: só a lista é trocada, a página não recarrega. Não há botão Filtrar. **Limpar** volta para `GET /professor` sem query. A paginação conserva `nome`, `situacao`, `troca`, `plano`, `categoria` e `pagamento` e também troca só a lista.
 
 `POST /professor/pesquisar` redireciona para esse `GET`, com os mesmos parâmetros.
 
@@ -56,7 +69,7 @@ As opções do select vêm de `planos`, em ordem de nome, mais **Sem plano**. `n
 
 ## Contadores
 
-Acima do filtro, três números de todos os alunos, sem aplicar nome, situação, status nem plano:
+Acima do filtro, três números de todos os alunos, sem aplicar nome, situação, status, plano, categoria nem pagamento:
 
 | Cartão | Conta |
 |--------|--------|
@@ -66,7 +79,7 @@ Acima do filtro, três números de todos os alunos, sem aplicar nome, situação
 
 ## Layout
 
-Ordem: cabeçalho, contadores, filtro, lista. No celular os contadores ficam um por linha, o filtro empilha nome, situação, status e plano e a lista vira cartão. A partir da largura `md`, a lista é tabela. A partir de `xl`, os quatro filtros ficam na mesma linha. Na paginação do celular ficam a página atual, Anterior e Próxima.
+Ordem: cabeçalho, contadores, filtro, lista. No celular os contadores ficam um por linha, o filtro empilha nome, situação, status, plano, categoria e pagamento e a lista vira cartão. A partir da largura `md`, a lista é tabela. A partir de `xl`, os filtros ficam na mesma linha, com quebra se precisar. Na paginação do celular ficam a página atual, Anterior e Próxima.
 
 ## Aceite
 
@@ -79,3 +92,7 @@ Ordem: cabeçalho, contadores, filtro, lista. No celular os contadores ficam um 
 - [x] No celular a lista aparece em cartões e os três contadores empilham
 - [x] Cada linha mostra o plano do aluno
 - [x] O filtro `plano` restringe a lista ao plano escolhido, ou a quem está sem plano, e a paginação conserva a query
+- [x] Cada linha mostra a categoria do aluno
+- [x] O filtro `categoria` restringe a lista a Academia, a todos os assinantes ou a uma assinatura, e a paginação conserva a query
+- [x] Cada linha mostra vencimento e pagamento do aluno da academia, e — no assinante
+- [x] O filtro `pagamento` restringe a lista a Pago ou Devendo entre alunos da academia, e a paginação conserva a query

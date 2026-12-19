@@ -83,6 +83,10 @@ Route::middleware(['teste'])->group(function () {
         Route::get('/professor/{id}/aluno/editar', [ProfessorController::class, 'editarAluno']);
     
         Route::put('/professor/{id_aluno}/aluno/editar', [ProfessorController::class, 'editarAlunoPost'])->name('editarAluno');
+
+        Route::post('/professor/{id}/aluno/mensalidade/pagar', [ProfessorController::class, 'pagarMensalidade'])->whereNumber('id')->name('professor.aluno.mensalidade.pagar');
+
+        Route::post('/professor/{id}/aluno/mensalidade/antecipar', [ProfessorController::class, 'anteciparMensalidade'])->whereNumber('id')->name('professor.aluno.mensalidade.antecipar');
     
         Route::get('/professor/aluno/editarDadosExercicio/{id_treino}', [ProfessorController::class, 'editarDadosExercicio'])->name('editarDadosExercicio');
     
@@ -96,6 +100,8 @@ Route::middleware(['teste'])->group(function () {
 
         Route::put('/professor/configuracoes/alertas', [ConfiguracaoController::class, 'atualizarAlertas'])->name('professor.configuracoes.alertas');
 
+        Route::put('/professor/configuracoes/mensalidade', [ConfiguracaoController::class, 'atualizarMensalidade'])->name('professor.configuracoes.mensalidade');
+
         Route::post('/professor/configuracoes/planos', [ConfiguracaoController::class, 'incluirPlano'])->name('professor.configuracoes.planos.store');
 
         Route::put('/professor/configuracoes/planos/{plano}/padrao', [ConfiguracaoController::class, 'definirPlanoPadrao'])->whereNumber('plano')->name('professor.configuracoes.planos.padrao');
@@ -103,6 +109,12 @@ Route::middleware(['teste'])->group(function () {
         Route::put('/professor/configuracoes/planos/{plano}', [ConfiguracaoController::class, 'atualizarPlano'])->whereNumber('plano')->name('professor.configuracoes.planos.update');
 
         Route::delete('/professor/configuracoes/planos/{plano}', [ConfiguracaoController::class, 'excluirPlano'])->whereNumber('plano')->name('professor.configuracoes.planos.destroy');
+
+        Route::post('/professor/configuracoes/assinaturas', [ConfiguracaoController::class, 'incluirAssinatura'])->name('professor.configuracoes.assinaturas.store');
+
+        Route::put('/professor/configuracoes/assinaturas/{assinatura}', [ConfiguracaoController::class, 'atualizarAssinatura'])->whereNumber('assinatura')->name('professor.configuracoes.assinaturas.update');
+
+        Route::delete('/professor/configuracoes/assinaturas/{assinatura}', [ConfiguracaoController::class, 'excluirAssinatura'])->whereNumber('assinatura')->name('professor.configuracoes.assinaturas.destroy');
 
         Route::post('/professor/notificacoes/limpar', [ConfiguracaoController::class, 'limparAlertas'])->name('professor.notificacoes.limpar');
 

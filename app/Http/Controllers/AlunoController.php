@@ -20,6 +20,7 @@ class AlunoController extends Controller
         Carbon::setLocale('pt_BR');
 
         $user = Auth::user();
+        $user->load(['plano', 'assinatura']);
 
         $treinosConcluidos = TreinoConcluido::where('user_id', $user->id)->get()->map(fn (TreinoConcluido $item) => [
             'id' => $item->id,
@@ -40,6 +41,7 @@ class AlunoController extends Controller
                 'objetivo' => $user->objetivo,
                 'treino_adicional' => (bool) $user->treino_adicional,
                 'plano' => $user->plano?->nome ?? '—',
+                'categoria' => $user->rotuloCategoria(),
             ],
             'treinosConcluidos' => $treinosConcluidos,
         ]);

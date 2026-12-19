@@ -17,6 +17,10 @@ type Props = {
     dataTroca: string;
     planoId: number | '';
     planos: { id: number; nome: string }[];
+    categoria: string;
+    assinaturaId: number | '';
+    assinaturas: { id: number; nome: string }[];
+    diaVencimento: number | '';
     erroNome?: string;
     erroNascimento?: string;
     erroSaude?: string;
@@ -24,6 +28,9 @@ type Props = {
     erroInicio?: string;
     erroTroca?: string;
     erroPlano?: string;
+    erroCategoria?: string;
+    erroAssinatura?: string;
+    erroDiaVencimento?: string;
     processando: boolean;
     onNome: (valor: string) => void;
     onNascimento: (valor: string) => void;
@@ -32,6 +39,9 @@ type Props = {
     onInicio: (valor: string) => void;
     onTroca: (valor: string) => void;
     onPlano: (valor: number | '') => void;
+    onCategoria: (valor: string) => void;
+    onAssinatura: (valor: number | '') => void;
+    onDiaVencimento: (valor: number | '') => void;
     onSubmit: (event: FormEvent) => void;
     onFechar: () => void;
 };
@@ -46,6 +56,10 @@ export function EditarAlunoDialog({
     dataTroca,
     planoId,
     planos,
+    categoria,
+    assinaturaId,
+    assinaturas,
+    diaVencimento,
     erroNome,
     erroNascimento,
     erroSaude,
@@ -53,6 +67,9 @@ export function EditarAlunoDialog({
     erroInicio,
     erroTroca,
     erroPlano,
+    erroCategoria,
+    erroAssinatura,
+    erroDiaVencimento,
     processando,
     onNome,
     onNascimento,
@@ -61,6 +78,9 @@ export function EditarAlunoDialog({
     onInicio,
     onTroca,
     onPlano,
+    onCategoria,
+    onAssinatura,
+    onDiaVencimento,
     onSubmit,
     onFechar,
 }: Props) {
@@ -141,6 +161,57 @@ export function EditarAlunoDialog({
                         </Select>
                         <InputError message={erroPlano} />
                     </div>
+                    <div>
+                        <Label htmlFor="categoria">Categoria</Label>
+                        <Select
+                            id="categoria"
+                            className="mt-1.5"
+                            value={categoria}
+                            required
+                            onChange={(event) => onCategoria(event.target.value)}
+                        >
+                            <option value="academia">Academia</option>
+                            <option value="assinante">Assinante</option>
+                        </Select>
+                        <InputError message={erroCategoria} />
+                    </div>
+                    {categoria === 'assinante' ? (
+                        <div>
+                            <Label htmlFor="assinatura_id">Assinatura</Label>
+                            <Select
+                                id="assinatura_id"
+                                className="mt-1.5"
+                                value={assinaturaId === '' ? '' : String(assinaturaId)}
+                                required
+                                onChange={(event) => onAssinatura(event.target.value === '' ? '' : Number(event.target.value))}
+                            >
+                                {assinaturaId === '' ? <option value="">Assinatura</option> : null}
+                                {assinaturas.map((assinatura) => (
+                                    <option key={assinatura.id} value={assinatura.id}>
+                                        {assinatura.nome}
+                                    </option>
+                                ))}
+                            </Select>
+                            <InputError message={erroAssinatura} />
+                        </div>
+                    ) : (
+                        <div>
+                            <Label htmlFor="dia_vencimento">Dia de vencimento</Label>
+                            <Input
+                                id="dia_vencimento"
+                                type="number"
+                                min={1}
+                                max={31}
+                                step={1}
+                                className="mt-1.5"
+                                value={diaVencimento}
+                                onChange={(event) =>
+                                    onDiaVencimento(event.target.value === '' ? '' : Number(event.target.value))
+                                }
+                            />
+                            <InputError message={erroDiaVencimento} />
+                        </div>
+                    )}
                     <div>
                         <Label htmlFor="data_nascimento">Data de nascimento</Label>
                         <Input

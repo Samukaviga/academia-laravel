@@ -18,6 +18,9 @@ type AlunoItem = {
     data_troca: string;
     precisa_trocar: boolean;
     plano: string;
+    categoria: string;
+    vencimento: string;
+    pagamento: string;
 };
 
 type LinkPagina = {
@@ -37,6 +40,11 @@ type PlanoOpcao = {
     nome: string;
 };
 
+type AssinaturaOpcao = {
+    id: number;
+    nome: string;
+};
+
 type Props = {
     alunos: {
         data: AlunoItem[];
@@ -47,6 +55,9 @@ type Props = {
     troca: string;
     plano: string;
     planos: PlanoOpcao[];
+    categoria: string;
+    assinaturas: AssinaturaOpcao[];
+    pagamento: string;
     contadores: ContadoresAlunos;
 };
 
@@ -113,7 +124,7 @@ function Situacao({ ativo }: { ativo: boolean }) {
 }
 
 const BUSCA_MS = 400;
-const PROPS_LISTA = ['alunos', 'filtro', 'situacao', 'troca', 'plano', 'planos'] as const;
+const PROPS_LISTA = ['alunos', 'filtro', 'situacao', 'troca', 'plano', 'planos', 'categoria', 'assinaturas', 'pagamento'] as const;
 
 function planoAtualDe(plano: string, planos: PlanoOpcao[]): string {
     if (plano === 'sem') {
@@ -123,7 +134,22 @@ function planoAtualDe(plano: string, planos: PlanoOpcao[]): string {
     return planos.some((item) => String(item.id) === plano) ? plano : '';
 }
 
-function parametrosBusca(nome: string, situacao: string, troca: string, plano: string): Record<string, string> {
+function categoriaAtualDe(categoria: string, assinaturas: AssinaturaOpcao[]): string {
+    if (categoria === 'academia' || categoria === 'assinantes') {
+        return categoria;
+    }
+
+    return assinaturas.some((item) => String(item.id) === categoria) ? categoria : '';
+}
+
+function parametrosBusca(
+    nome: string,
+    situacao: string,
+    troca: string,
+    plano: string,
+    categoria: string,
+    pagamento: string,
+): Record<string, string> {
     const params: Record<string, string> = {};
     const nomeLimpo = nome.trim();
 
@@ -139,11 +165,17 @@ function parametrosBusca(nome: string, situacao: string, troca: string, plano: s
     if (plano !== '') {
         params.plano = plano;
     }
+    if (categoria !== '') {
+        params.categoria = categoria;
+    }
+    if (pagamento === 'pago' || pagamento === 'devendo') {
+        params.pagamento = pagamento;
+    }
 
     return params;
 }
 
-export default function Index({ alunos, filtro, situacao, troca, plano, planos, contadores }: Props) {
+export default function Index({ alunos, filtro, situacao, troca, plano, planos, categoria, assinaturas, pagamento, contadores }: Props) {
     const [nome, setNome] = useState(filtro ?? '');
     const [buscando, setBuscando] = useState(false);
     const [acao, setAcao] = useState<AcaoAluno | null>(null);
@@ -151,12 +183,28 @@ export default function Index({ alunos, filtro, situacao, troca, plano, planos, 
     const situacaoAtual = situacao === 'ativos' || situacao === 'inativos' ? situacao : '';
     const trocaAtual = troca === 'precisa' || troca === 'em_dia' ? troca : '';
     const planoAtual = planoAtualDe(plano ?? '', planos ?? []);
-    const filtrado = (filtro ?? '').trim() !== '' || situacaoAtual !== '' || trocaAtual !== '' || planoAtual !== '';
+    const categoriaAtual = categoriaAtualDe(categoria ?? '', assinaturas ?? []);
+    const pagamentoAtual = pagamento === 'pago' || pagamento === 'devendo' ? pagamento : '';
+    const filtrado =
+        (filtro ?? '').trim() !== '' ||
+        situacaoAtual !== '' ||
+        trocaAtual !== '' ||
+        planoAtual !== '' ||
+        categoriaAtual !== '' ||
+        pagamentoAtual !== '';
 
-    const consultar = useCallback((proximoNome: string, proximaSituacao: string, proximaTroca: string, proximoPlano: string) => {
+    const consultar = useCallback(
+        (
+            proximoNome: string,
+            proximaSituacao: string,
+            proximaTroca: string,
+            proximoPlano: string,
+            proximaCategoria: string,
+            proximoPagamento: string,
+        ) => {
         const id = ++buscaId.current;
         router.cancelAll({ async: true, sync: false, prefetch: false });
-        router.get('/professor', parametrosBusca(proximoNome, proximaSituacao, proximaTroca, proximoPlano), {
+        router.get('/professor', parametrosBusca(proximoNome, proximaSituacao, proximaTroca, proximoPlano, proximaCategoria, proximoPagamento), {
             only: [...PROPS_LISTA],
             preserveState: true,
             preserveScroll: true,
@@ -174,7 +222,9 @@ export default function Index({ alunos, filtro, situacao, troca, plano, planos, 
                 }
             },
         });
-    }, []);
+        },
+        [],
+    );
 
     useEffect(() => {
         setNome(filtro ?? '');
@@ -185,14 +235,17 @@ export default function Index({ alunos, filtro, situacao, troca, plano, planos, 
             return;
         }
 
-        const timer = window.setTimeout(() => consultar(nome, situacaoAtual, trocaAtual, planoAtual), BUSCA_MS);
+        const timer = window.setTimeout(
+            () => consultar(nome, situacaoAtual, trocaAtual, planoAtual, categoriaAtual, pagamentoAtual),
+            BUSCA_MS,
+        );
 
         return () => window.clearTimeout(timer);
-    }, [nome, filtro, situacaoAtual, trocaAtual, planoAtual, consultar]);
+    }, [nome, filtro, situacaoAtual, trocaAtual, planoAtual, categoriaAtual, pagamentoAtual, consultar]);
 
     const pesquisar = (event: FormEvent) => {
         event.preventDefault();
-        consultar(nome, situacaoAtual, trocaAtual, planoAtual);
+        consultar(nome, situacaoAtual, trocaAtual, planoAtual, categoriaAtual, pagamentoAtual);
     };
 
     const confirmarAcao = () => {
@@ -251,7 +304,7 @@ export default function Index({ alunos, filtro, situacao, troca, plano, planos, 
                             </Button>
                         ) : null}
                     </div>
-                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
                         <div className="min-w-0 sm:col-span-2 xl:col-span-1">
                             <Label htmlFor="nome" className="text-xs font-medium text-muted-foreground">
                                 Nome
@@ -275,7 +328,16 @@ export default function Index({ alunos, filtro, situacao, troca, plano, planos, 
                                 id="situacao"
                                 value={situacaoAtual || 'todos'}
                                 className="mt-1.5"
-                                onChange={(event) => consultar(nome, event.target.value === 'todos' ? '' : event.target.value, trocaAtual, planoAtual)}
+                                onChange={(event) =>
+                                    consultar(
+                                        nome,
+                                        event.target.value === 'todos' ? '' : event.target.value,
+                                        trocaAtual,
+                                        planoAtual,
+                                        categoriaAtual,
+                                        pagamentoAtual,
+                                    )
+                                }
                             >
                                 <option value="todos">Todos</option>
                                 <option value="ativos">Ativos</option>
@@ -290,7 +352,16 @@ export default function Index({ alunos, filtro, situacao, troca, plano, planos, 
                                 id="troca"
                                 value={trocaAtual || 'todos'}
                                 className="mt-1.5"
-                                onChange={(event) => consultar(nome, situacaoAtual, event.target.value === 'todos' ? '' : event.target.value, planoAtual)}
+                                onChange={(event) =>
+                                    consultar(
+                                        nome,
+                                        situacaoAtual,
+                                        event.target.value === 'todos' ? '' : event.target.value,
+                                        planoAtual,
+                                        categoriaAtual,
+                                        pagamentoAtual,
+                                    )
+                                }
                             >
                                 <option value="todos">Todos</option>
                                 <option value="precisa">Precisa trocar</option>
@@ -305,7 +376,16 @@ export default function Index({ alunos, filtro, situacao, troca, plano, planos, 
                                 id="plano"
                                 value={planoAtual || 'todos'}
                                 className="mt-1.5"
-                                onChange={(event) => consultar(nome, situacaoAtual, trocaAtual, event.target.value === 'todos' ? '' : event.target.value)}
+                                onChange={(event) =>
+                                    consultar(
+                                        nome,
+                                        situacaoAtual,
+                                        trocaAtual,
+                                        event.target.value === 'todos' ? '' : event.target.value,
+                                        categoriaAtual,
+                                        pagamentoAtual,
+                                    )
+                                }
                             >
                                 <option value="todos">Todos</option>
                                 {(planos ?? []).map((item) => (
@@ -314,6 +394,59 @@ export default function Index({ alunos, filtro, situacao, troca, plano, planos, 
                                     </option>
                                 ))}
                                 <option value="sem">Sem plano</option>
+                            </Select>
+                        </div>
+                        <div className="min-w-0">
+                            <Label htmlFor="categoria" className="text-xs font-medium text-muted-foreground">
+                                Categoria
+                            </Label>
+                            <Select
+                                id="categoria"
+                                value={categoriaAtual || 'todos'}
+                                className="mt-1.5"
+                                onChange={(event) =>
+                                    consultar(
+                                        nome,
+                                        situacaoAtual,
+                                        trocaAtual,
+                                        planoAtual,
+                                        event.target.value === 'todos' ? '' : event.target.value,
+                                        pagamentoAtual,
+                                    )
+                                }
+                            >
+                                <option value="todos">Todos</option>
+                                <option value="academia">Academia</option>
+                                <option value="assinantes">Assinantes</option>
+                                {(assinaturas ?? []).map((item) => (
+                                    <option key={item.id} value={String(item.id)}>
+                                        {item.nome}
+                                    </option>
+                                ))}
+                            </Select>
+                        </div>
+                        <div className="min-w-0">
+                            <Label htmlFor="pagamento" className="text-xs font-medium text-muted-foreground">
+                                Pagamento
+                            </Label>
+                            <Select
+                                id="pagamento"
+                                value={pagamentoAtual || 'todos'}
+                                className="mt-1.5"
+                                onChange={(event) =>
+                                    consultar(
+                                        nome,
+                                        situacaoAtual,
+                                        trocaAtual,
+                                        planoAtual,
+                                        categoriaAtual,
+                                        event.target.value === 'todos' ? '' : event.target.value,
+                                    )
+                                }
+                            >
+                                <option value="todos">Todos</option>
+                                <option value="pago">Pago</option>
+                                <option value="devendo">Devendo</option>
                             </Select>
                         </div>
                     </div>
@@ -341,6 +474,9 @@ export default function Index({ alunos, filtro, situacao, troca, plano, planos, 
                                                     <p className="truncate font-medium text-foreground">{aluno.name}</p>
                                                     <p className="text-xs text-muted-foreground">ID {aluno.id}</p>
                                                     <p className="text-xs text-muted-foreground">Plano {aluno.plano}</p>
+                                                    <p className="text-xs text-muted-foreground">Categoria {aluno.categoria}</p>
+                                                    <p className="text-xs text-muted-foreground">Vencimento {aluno.vencimento}</p>
+                                                    <p className="text-xs text-muted-foreground">Pagamento {aluno.pagamento}</p>
                                                     <p className="text-xs text-muted-foreground">Troca {aluno.data_troca}</p>
                                                 </div>
                                             </div>
@@ -373,6 +509,9 @@ export default function Index({ alunos, filtro, situacao, troca, plano, planos, 
                                         <tr>
                                             <th className="px-4 py-3 font-medium">Aluno</th>
                                             <th className="px-4 py-3 font-medium">Plano</th>
+                                            <th className="px-4 py-3 font-medium">Categoria</th>
+                                            <th className="px-4 py-3 font-medium">Vencimento</th>
+                                            <th className="px-4 py-3 font-medium">Pagamento</th>
                                             <th className="px-4 py-3 font-medium">Situação</th>
                                             <th className="px-4 py-3 font-medium">Data de troca</th>
                                             <th className="px-4 py-3 font-medium">Status</th>
@@ -399,6 +538,9 @@ export default function Index({ alunos, filtro, situacao, troca, plano, planos, 
                                                     </div>
                                                 </td>
                                                 <td className="px-4 py-3 text-foreground">{aluno.plano}</td>
+                                                <td className="px-4 py-3 text-foreground">{aluno.categoria}</td>
+                                                <td className="px-4 py-3 text-foreground">{aluno.vencimento}</td>
+                                                <td className="px-4 py-3 text-foreground">{aluno.pagamento}</td>
                                                 <td className="px-4 py-3">
                                                     <Situacao ativo={aluno.ativo} />
                                                 </td>

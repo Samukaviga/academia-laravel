@@ -194,6 +194,7 @@ class ConfiguracoesPlanosTest extends TestCase
                 'data_inicio' => '',
                 'data_troca' => '',
                 'plano_id' => $pro->id,
+                'categoria' => 'academia',
             ])
             ->assertSessionHasNoErrors()
             ->assertRedirect('/professor/'.$aluno->id.'/aluno')
@@ -214,6 +215,7 @@ class ConfiguracoesPlanosTest extends TestCase
             ->put('/professor/'.$aluno->id.'/aluno/editar', [
                 'name' => $aluno->name,
                 'plano_id' => 9999,
+                'categoria' => 'academia',
             ])
             ->assertSessionHasErrors('plano_id');
     }

@@ -27,6 +27,10 @@ class User extends Authenticatable
         'treino_adicional',
         'ativo',
         'plano_id',
+        'categoria',
+        'assinatura_id',
+        'dia_vencimento',
+        'mensalidade_paga_ate',
     ];
 
 
@@ -44,6 +48,20 @@ class User extends Authenticatable
         return $this->belongsTo(Plano::class, 'plano_id');
     }
 
+    public function assinatura()
+    {
+        return $this->belongsTo(Assinatura::class, 'assinatura_id');
+    }
+
+    public function rotuloCategoria(): string
+    {
+        if ($this->categoria === 'assinante') {
+            return $this->assinatura?->nome ?? '—';
+        }
+
+        return 'Academia';
+    }
+
 
     protected $hidden = [
         'password',
@@ -58,6 +76,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'nascimento' => 'date',
             'ativo' => 'boolean',
+            'dia_vencimento' => 'integer',
         ];
     }
 }

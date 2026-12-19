@@ -14,6 +14,7 @@ export type AlunoFicha = {
     objetivo: string | null;
     treino_adicional: boolean;
     plano: string;
+    categoria: string;
 };
 
 export type TreinoConcluido = {
@@ -137,6 +138,7 @@ export function FichaAluno({ aluno, treinosConcluidos, hrefTreino, hrefEditar, s
                         <Dado icon={User} rotulo="Nome" valor={aluno.name} />
                         <Dado icon={User} rotulo="Professor" valor="Taua" />
                         <Dado icon={Tag} rotulo="Plano" valor={aluno.plano} />
+                        <Dado icon={Tag} rotulo="Categoria" valor={aluno.categoria} />
                         <Dado icon={Calendar} rotulo="Data de nascimento" valor={aluno.data_nascimento} />
                         <Dado icon={Calendar} rotulo="Data de início" valor={aluno.data_inicio} />
                         <Dado icon={CalendarClock} rotulo="Data de troca" valor={aluno.data_troca} />

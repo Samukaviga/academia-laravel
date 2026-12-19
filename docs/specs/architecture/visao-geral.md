@@ -20,6 +20,8 @@ O professor cadastra exercícios, monta treinos prontos e atribui treinos aos al
 
 Rotas de professor ficam no grupo de middleware `teste`, que só deixa passar `tipo_usuario = 1`. Qualquer outro autenticado volta para `/alunos`.
 
+Configurações do professor incluem o catálogo de planos, o de assinaturas e o valor da mensalidade: `POST /professor/configuracoes/assinaturas`, `PUT /professor/configuracoes/assinaturas/{id}`, `DELETE /professor/configuracoes/assinaturas/{id}` e `PUT /professor/configuracoes/mensalidade`. O pagamento do aluno da academia fica em `POST /professor/{id}/aluno/mensalidade/pagar` e `POST /professor/{id}/aluno/mensalidade/antecipar`.
+
 ## Camadas
 
 | Camada | Onde |
