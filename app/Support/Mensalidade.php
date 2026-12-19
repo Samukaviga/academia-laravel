@@ -106,6 +106,75 @@ class Mensalidade
         return (int) $aluno->tipo_usuario === 0 && ($aluno->categoria ?: 'academia') === 'academia';
     }
 
+    public function vencimentoDoMes(User $aluno): ?Carbon
+    {
+        if (! $this->ehAlunoAcademia($aluno) || $aluno->dia_vencimento === null) {
+            return null;
+        }
+
+        $hoje = Carbon::today();
+        $dia = min((int) $aluno->dia_vencimento, $hoje->daysInMonth);
+
+        return $hoje->copy()->startOfMonth()->day($dia)->startOfDay();
+    }
+
+    public function atrasada(User $aluno): bool
+    {
+        if ($aluno->ativo === false || $this->pago($aluno)) {
+            return false;
+        }
+
+        $vencimento = $this->vencimentoDoMes($aluno);
+
+        return $vencimento !== null && Carbon::today()->gt($vencimento);
+    }
+
+    /**
+     * @return array{vencimento: string}|null
+     */
+    public function avisoAluno(?User $user): ?array
+    {
+        if (! $user || ! $this->atrasada($user)) {
+            return null;
+        }
+
+        return [
+            'vencimento' => $this->vencimentoDoMes($user)->format('d/m/Y'),
+        ];
+    }
+
+    /**
+     * @return array<int, array{id: int, nome: string, vencimento: string}>
+     */
+    public function listaAtrasadas(): array
+    {
+        $alunos = User::query()
+            ->where('tipo_usuario', 0)
+            ->where('ativo', true)
+            ->whereNotNull('dia_vencimento')
+            ->where(function ($consulta) {
+                $consulta->where('categoria', 'academia')
+                    ->orWhereNull('categoria')
+                    ->orWhere('categoria', '');
+            })
+            ->get(['id', 'name', 'tipo_usuario', 'ativo', 'categoria', 'dia_vencimento', 'mensalidade_paga_ate']);
+
+        return $alunos
+            ->filter(fn (User $aluno) => $this->atrasada($aluno))
+            ->sort(function (User $a, User $b) {
+                $cmp = $this->vencimentoDoMes($a) <=> $this->vencimentoDoMes($b);
+
+                return $cmp !== 0 ? $cmp : strcasecmp($a->name, $b->name);
+            })
+            ->values()
+            ->map(fn (User $aluno) => [
+                'id' => $aluno->id,
+                'nome' => $aluno->name,
+                'vencimento' => $this->vencimentoDoMes($aluno)->format('d/m/Y'),
+            ])
+            ->all();
+    }
+
     private function competenciaGravada(User $aluno): ?string
     {
         $valor = trim((string) $aluno->mensalidade_paga_ate);

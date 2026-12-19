@@ -30,9 +30,11 @@ Inativar o aluno grava `ativo = 0`. O usuário e os treinos permanecem.
 
 O rótulo da categoria na tela é **Academia**, ou o nome da assinatura vinculada. O aluno não escolhe nem altera categoria nem assinatura.
 
-Mensalidade, vencimento e pagamento valem só para `categoria = academia`. O aluno não vê esses dados. Trocar para Assinante esconde os campos e conserva o que já estava gravado.
+Mensalidade, vencimento e pagamento valem só para `categoria = academia`. O aluno não vê esses dados na home nem na ficha. O sino do aluno mostra só o aviso de mensalidade atrasada, conforme a spec da home. Trocar para Assinante esconde os campos e conserva o que já estava gravado.
 
 O mês atual está **Pago** quando `mensalidade_paga_ate` é o mês atual ou um mês posterior. Caso contrário, **Devendo**. Na virada do mês, quem pagou só o mês anterior volta a Devendo. Em mês mais curto que `dia_vencimento`, o vencimento cai no último dia daquele mês. O dia segue o fuso da aplicação.
+
+A mensalidade está **atrasada** quando o aluno está ativo (`ativo = 1`), é da academia, tem `dia_vencimento`, o mês atual está Devendo e hoje é posterior à data de vencimento daquele mês. No próprio dia do vencimento ainda não está atrasada. Sem dia de vencimento, inativo, assinante ou mês pago não fica atrasada. O aviso olha só o mês atual: mês anterior em aberto, com o vencimento deste mês ainda no futuro, não entra.
 
 Cadastro novo e aluno já existente entram sem dia de vencimento e sem pagamento.
 

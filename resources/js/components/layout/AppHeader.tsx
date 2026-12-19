@@ -51,14 +51,22 @@ function initials(name: string): string {
 
 export function AppHeader() {
     const { collapsed, isMobile, mobileOpen, setMobileOpen } = useSidebar();
-    const { auth, alertasTroca = [], agendamentoAvaliacao = null } = usePage<SharedProps>().props;
+    const {
+        auth,
+        alertasTroca = [],
+        agendamentoAvaliacao = null,
+        mensalidadeAtrasada = null,
+        alertasMensalidade = [],
+    } = usePage<SharedProps>().props;
     const { theme, setTheme } = useTheme();
     const user = auth.user;
     const ehAluno = user?.tipo_usuario === 0;
     const [loggingOut, setLoggingOut] = useState(false);
     const [ocultos, setOcultos] = useState<number[]>([]);
     const visiveis = alertasTroca.filter((alerta) => !ocultos.includes(alerta.id));
-    const totalAlertas = ehAluno ? (agendamentoAvaliacao ? 1 : 0) : visiveis.length;
+    const totalAlertas = ehAluno
+        ? (agendamentoAvaliacao ? 1 : 0) + (mensalidadeAtrasada ? 1 : 0)
+        : visiveis.length + alertasMensalidade.length;
 
     useEffect(() => {
         const ids = new Set(alertasTroca.map((alerta) => alerta.id));
@@ -122,9 +130,7 @@ export function AppHeader() {
                             aria-label={
                                 totalAlertas === 0
                                     ? 'Notificações'
-                                    : ehAluno
-                                      ? 'Notificações, 1 avaliação física'
-                                      : `Notificações, ${totalAlertas} ${totalAlertas === 1 ? 'alerta' : 'alertas'} de troca`
+                                    : `Notificações, ${totalAlertas} ${totalAlertas === 1 ? 'aviso' : 'avisos'}`
                             }
                         >
                             <Bell className="h-5 w-5" />
@@ -138,7 +144,7 @@ export function AppHeader() {
                     <DropdownMenuContent align="end" className="w-80">
                         <div className="flex items-center justify-between gap-2 px-2 py-1.5">
                             <span className="text-sm font-semibold">Notificações</span>
-                            {!ehAluno && totalAlertas > 0 ? (
+                            {!ehAluno && visiveis.length > 0 ? (
                                 <button
                                     type="button"
                                     className="text-xs font-medium text-muted-foreground hover:text-foreground"
@@ -153,43 +159,69 @@ export function AppHeader() {
                             <div className="px-2 py-4 text-center text-sm text-muted-foreground">
                                 Nenhuma notificação.
                             </div>
-                        ) : ehAluno && agendamentoAvaliacao ? (
-                            <Link
-                                href="/alunos/avaliacao-fisica"
-                                className="block cursor-pointer rounded-sm px-2 py-1.5 hover:bg-accent"
-                            >
-                                <span className="block truncate text-sm font-medium">Avaliação física</span>
-                                <span className="text-xs text-muted-foreground">
-                                    {agendamentoAvaliacao.data_exibicao} · {agendamentoAvaliacao.hora_inicio}–{agendamentoAvaliacao.hora_fim}
-                                </span>
-                            </Link>
                         ) : (
                             <div className="max-h-80 overflow-y-auto">
-                                {visiveis.map((alerta) => (
-                                    <div key={alerta.id} className="flex items-start gap-1 rounded-sm hover:bg-accent">
-                                        <Link
-                                            href={`/professor/${alerta.id}/aluno`}
-                                            className="min-w-0 flex-1 cursor-pointer px-2 py-1.5"
-                                        >
-                                            <span className="block truncate text-sm font-medium">{alerta.nome}</span>
-                                            <span className="text-xs text-muted-foreground">
-                                                Troca {alerta.data_troca} · {alerta.rotulo}
-                                            </span>
-                                        </Link>
-                                        <button
-                                            type="button"
-                                            className="mr-1 mt-1.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-background hover:text-foreground disabled:opacity-50"
-                                            aria-label={`Remover notificação de ${alerta.nome}`}
-                                            onClick={(event) => {
-                                                event.preventDefault();
-                                                event.stopPropagation();
-                                                limparUm(alerta.id);
-                                            }}
-                                        >
-                                            <X className="h-3.5 w-3.5" />
-                                        </button>
+                                {ehAluno && agendamentoAvaliacao ? (
+                                    <Link
+                                        href="/alunos/avaliacao-fisica"
+                                        className="block cursor-pointer rounded-sm px-2 py-1.5 hover:bg-accent"
+                                    >
+                                        <span className="block truncate text-sm font-medium">Avaliação física</span>
+                                        <span className="text-xs text-muted-foreground">
+                                            {agendamentoAvaliacao.data_exibicao} · {agendamentoAvaliacao.hora_inicio}–
+                                            {agendamentoAvaliacao.hora_fim}
+                                        </span>
+                                    </Link>
+                                ) : null}
+                                {ehAluno && mensalidadeAtrasada ? (
+                                    <div className="rounded-sm px-2 py-1.5">
+                                        <span className="block truncate text-sm font-medium">Mensalidade atrasada</span>
+                                        <span className="text-xs text-muted-foreground">
+                                            Vencimento {mensalidadeAtrasada.vencimento}
+                                        </span>
                                     </div>
-                                ))}
+                                ) : null}
+                                {!ehAluno
+                                    ? visiveis.map((alerta) => (
+                                          <div key={`troca-${alerta.id}`} className="flex items-start gap-1 rounded-sm hover:bg-accent">
+                                              <Link
+                                                  href={`/professor/${alerta.id}/aluno`}
+                                                  className="min-w-0 flex-1 cursor-pointer px-2 py-1.5"
+                                              >
+                                                  <span className="block truncate text-sm font-medium">{alerta.nome}</span>
+                                                  <span className="text-xs text-muted-foreground">
+                                                      Troca {alerta.data_troca} · {alerta.rotulo}
+                                                  </span>
+                                              </Link>
+                                              <button
+                                                  type="button"
+                                                  className="mr-1 mt-1.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-background hover:text-foreground disabled:opacity-50"
+                                                  aria-label={`Remover notificação de ${alerta.nome}`}
+                                                  onClick={(event) => {
+                                                      event.preventDefault();
+                                                      event.stopPropagation();
+                                                      limparUm(alerta.id);
+                                                  }}
+                                              >
+                                                  <X className="h-3.5 w-3.5" />
+                                              </button>
+                                          </div>
+                                      ))
+                                    : null}
+                                {!ehAluno
+                                    ? alertasMensalidade.map((alerta) => (
+                                          <Link
+                                              key={`mensalidade-${alerta.id}`}
+                                              href={`/professor/${alerta.id}/aluno`}
+                                              className="block cursor-pointer rounded-sm px-2 py-1.5 hover:bg-accent"
+                                          >
+                                              <span className="block truncate text-sm font-medium">{alerta.nome}</span>
+                                              <span className="text-xs text-muted-foreground">
+                                                  Mensalidade {alerta.vencimento} · Atrasada
+                                              </span>
+                                          </Link>
+                                      ))
+                                    : null}
                             </div>
                         )}
                     </DropdownMenuContent>

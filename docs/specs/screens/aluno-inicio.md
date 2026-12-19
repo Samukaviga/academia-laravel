@@ -31,7 +31,9 @@ Datas vazias aparecem como "—". Saúde vazia aparece como "Sem problemas de sa
 
 ## Sino
 
-O aluno com esse agendamento futuro vê um item no sino: **Avaliação física**, data e horário. O item abre `GET /alunos/avaliacao-fisica`. Sem esse agendamento, o sino do aluno fica vazio. O item não tem limpar: some quando o agendamento deixa de ser futuro. O sino aparece em qualquer tela do aluno.
+O aluno com esse agendamento futuro vê um item no sino: **Avaliação física**, data e horário. O item abre `GET /alunos/avaliacao-fisica`. O item não tem limpar: some quando o agendamento deixa de ser futuro.
+
+Com mensalidade atrasada, conforme o domínio, o sino mostra **Mensalidade atrasada** e a data de vencimento (`d/m/Y`). O item não abre pagamento e não tem limpar: some quando a regra deixa de valer. Sem agendamento e sem atraso, o sino do aluno fica vazio. O sino aparece em qualquer tela do aluno, inclusive a primeira depois do login.
 
 ## Aceite
 
@@ -45,3 +47,6 @@ O aluno com esse agendamento futuro vê um item no sino: **Avaliação física**
 - [x] Sem agendamento futuro, a home não mostra o bloco
 - [x] Com agendamento futuro, o sino do aluno mostra o item e abre a tela de avaliação
 - [x] Cancelar o agendamento tira o bloco da home e o item do sino
+- [x] Com mensalidade atrasada, o sino do aluno mostra o aviso e a data de vencimento
+- [x] No dia do vencimento, mês pago, assinante, inativo e sem dia o sino do aluno não mostra o aviso
+- [x] Marcar pago tira o aviso do sino do aluno

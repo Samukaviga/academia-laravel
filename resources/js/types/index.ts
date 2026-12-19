@@ -22,6 +22,16 @@ export type AgendamentoAvaliacaoAviso = {
     hora_fim: string;
 };
 
+export type MensalidadeAtrasadaAviso = {
+    vencimento: string;
+};
+
+export type AlertaMensalidade = {
+    id: number;
+    nome: string;
+    vencimento: string;
+};
+
 export type SharedProps = {
     auth: {
         user: AuthUser | null;
@@ -32,4 +42,6 @@ export type SharedProps = {
     };
     alertasTroca: AlertaTroca[];
     agendamentoAvaliacao: AgendamentoAvaliacaoAviso | null;
+    mensalidadeAtrasada: MensalidadeAtrasadaAviso | null;
+    alertasMensalidade: AlertaMensalidade[];
 };

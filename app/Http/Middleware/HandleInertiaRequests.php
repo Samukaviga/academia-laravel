@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Support\AlertasTroca;
 use App\Support\AvaliacaoFisicaAgenda;
+use App\Support\Mensalidade;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -61,6 +62,12 @@ class HandleInertiaRequests extends Middleware
                 )
                 : [],
             'agendamentoAvaliacao' => fn () => app(AvaliacaoFisicaAgenda::class)->avisoAluno($user),
+            'mensalidadeAtrasada' => fn () => ($user && (int) $user->tipo_usuario === 0)
+                ? app(Mensalidade::class)->avisoAluno($user)
+                : null,
+            'alertasMensalidade' => fn () => ($user && (int) $user->tipo_usuario === 1)
+                ? app(Mensalidade::class)->listaAtrasadas()
+                : [],
         ];
     }
 }
