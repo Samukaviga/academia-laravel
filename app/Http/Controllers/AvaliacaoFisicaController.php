@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AvaliacaoFisicaAgendamento;
 use App\Models\AvaliacaoFisicaBloqueio;
+use App\Models\AvaliacaoFisicaBloqueioSemana;
 use App\Models\AvaliacaoFisicaFaixa;
 use App\Models\User;
 use App\Support\AvaliacaoFisicaAgenda;
@@ -33,6 +34,7 @@ class AvaliacaoFisicaController extends Controller
             ])->values()->all(),
             'slots' => fn () => $agenda->slotsDoDia($data),
             'bloqueios' => fn () => $agenda->bloqueios(),
+            'bloqueiosSemana' => fn () => $agenda->bloqueiosSemana(),
             'alunos' => fn () => $agenda->alunosAtivos(),
             'livresHorizonte' => Inertia::optional(fn () => $agenda->livresHorizonte()),
             'datasComAgendamento' => fn () => $agenda->datasComAgendamento(),
@@ -75,6 +77,54 @@ class AvaliacaoFisicaController extends Controller
         $faixa->delete();
 
         return $this->voltarProfessor($request, 'Faixa removida.');
+    }
+
+    public function incluirBloqueioSemana(Request $request, AvaliacaoFisicaAgenda $agenda): RedirectResponse
+    {
+        $dados = $request->validate([
+            'dia_semana' => ['required', 'integer', 'min:1', 'max:7'],
+            'hora_inicio' => ['required', 'date_format:H:i'],
+            'hora_fim' => ['required', 'date_format:H:i'],
+            'motivo' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $inicio = $agenda->hora($dados['hora_inicio']);
+        $fim = $agenda->hora($dados['hora_fim']);
+        $diaSemana = (int) $dados['dia_semana'];
+
+        if ($agenda->minutos($fim) <= $agenda->minutos($inicio)) {
+            throw ValidationException::withMessages([
+                'hora_fim' => 'O fim do bloqueio precisa ser depois do início.',
+            ]);
+        }
+
+        if (! $agenda->faixaSobrepoe($diaSemana, $inicio, $fim)) {
+            throw ValidationException::withMessages([
+                'hora_inicio' => 'Este trecho não se sobrepõe a nenhuma faixa deste dia.',
+            ]);
+        }
+
+        if ($agenda->bloqueioSemanaCobreAgendamento($diaSemana, $inicio, $fim)) {
+            throw ValidationException::withMessages([
+                'hora_inicio' => 'Há avaliação agendada neste período. Cancele ou reagende antes de bloquear.',
+            ]);
+        }
+
+        AvaliacaoFisicaBloqueioSemana::query()->create([
+            'dia_semana' => $diaSemana,
+            'hora_inicio' => $agenda->horaBanco($inicio),
+            'hora_fim' => $agenda->horaBanco($fim),
+            'motivo' => trim((string) ($dados['motivo'] ?? '')) ?: null,
+        ]);
+
+        return $this->voltarProfessor($request, 'Bloqueio semanal incluído.');
+    }
+
+    public function excluirBloqueioSemana(Request $request, AvaliacaoFisicaBloqueioSemana $bloqueioSemana): RedirectResponse
+    {
+        $bloqueioSemana->delete();
+
+        return $this->voltarProfessor($request, 'Bloqueio semanal removido.');
     }
 
     public function incluirBloqueio(Request $request, AvaliacaoFisicaAgenda $agenda): RedirectResponse

@@ -5,7 +5,7 @@ import { AvaliacaoAgenda } from '@/components/avaliacao/AvaliacaoAgenda';
 import { AvaliacaoBloqueios } from '@/components/avaliacao/AvaliacaoBloqueios';
 import { AvaliacaoDialogos } from '@/components/avaliacao/AvaliacaoDialogos';
 import { AvaliacaoDisponibilidade } from '@/components/avaliacao/AvaliacaoDisponibilidade';
-import type { Agendamento, Bloqueio, DiaSemana, Faixa, Livre, Slot } from '@/components/avaliacao/tipos';
+import type { Agendamento, Bloqueio, BloqueioSemana, DiaSemana, Faixa, Livre, Slot } from '@/components/avaliacao/tipos';
 import { PageHeader } from '@/components/layout/PageHeader';
 import AppLayout from '@/Layouts/AppLayout';
 import { cn } from '@/lib/utils';
@@ -20,6 +20,7 @@ type Props = {
     dias: DiaSemana[];
     slots: Slot[];
     bloqueios: Bloqueio[];
+    bloqueiosSemana: BloqueioSemana[];
     alunos: { id: number; nome: string }[];
     livresHorizonte?: Livre[];
     datasComAgendamento: string[];
@@ -37,6 +38,7 @@ const VISITA = {
 
 const PROPS_AGENDA = ['data', 'slots', 'datasComAgendamento', 'flash'] as const;
 const PROPS_FAIXA = ['faixas', 'slots', 'flash'] as const;
+const PROPS_BLOQUEIO_SEMANA = ['bloqueiosSemana', 'slots', 'flash'] as const;
 const PROPS_BLOQUEIO = ['bloqueios', 'slots', 'flash'] as const;
 const PROPS_CONFIG = ['duracao', 'intervalo', 'slots', 'flash'] as const;
 
@@ -55,11 +57,11 @@ function secaoInicial(erros: Partial<Record<string, string>>): Secao {
         return 'agenda';
     }
 
-    if (erros.motivo || erros.dia_inteiro) {
+    if (erros.dia_inteiro || (erros.motivo && erros.data)) {
         return 'bloqueios';
     }
 
-    if (erros.duracao_minutos || erros.intervalo_minutos || erros.dia_semana) {
+    if (erros.duracao_minutos || erros.intervalo_minutos || erros.dia_semana || erros.motivo) {
         return 'disponibilidade';
     }
 
@@ -84,6 +86,7 @@ export default function AvaliacaoFisica({
     dias,
     slots,
     bloqueios,
+    bloqueiosSemana,
     alunos,
     livresHorizonte = [],
     datasComAgendamento,
@@ -97,6 +100,7 @@ export default function AvaliacaoFisica({
     const [cancelando, setCancelando] = useState<Agendamento | null>(null);
     const [excluindoFaixa, setExcluindoFaixa] = useState<Faixa | null>(null);
     const [excluindoBloqueio, setExcluindoBloqueio] = useState<Bloqueio | null>(null);
+    const [excluindoBloqueioSemana, setExcluindoBloqueioSemana] = useState<BloqueioSemana | null>(null);
     const [dia, setDia] = useState(data);
     const [atualizando, setAtualizando] = useState(false);
     const [carregandoLivres, setCarregandoLivres] = useState(false);
@@ -122,6 +126,13 @@ export default function AvaliacaoFisica({
         dia_inteiro: true as boolean,
         hora_inicio: '08:00',
         hora_fim: '12:00',
+        motivo: '',
+        data_agenda: data,
+    });
+    const formBloqueioSemana = useForm({
+        dia_semana: 1,
+        hora_inicio: '08:00',
+        hora_fim: '09:00',
         motivo: '',
         data_agenda: data,
     });
@@ -177,6 +188,14 @@ export default function AvaliacaoFisica({
             hora_fim: faixa.hora_fim,
             data_agenda: data,
         });
+        formBloqueioSemana.clearErrors();
+        formBloqueioSemana.setData({
+            dia_semana: faixa.dia_semana,
+            hora_inicio: faixa.hora_inicio,
+            hora_fim: faixa.hora_fim,
+            motivo: '',
+            data_agenda: data,
+        });
         setFaixaDialogo(faixa);
     };
 
@@ -192,6 +211,7 @@ export default function AvaliacaoFisica({
         setCancelando(null);
         setExcluindoFaixa(null);
         setExcluindoBloqueio(null);
+        setExcluindoBloqueioSemana(null);
     }, [confirmando]);
 
     const salvarFaixa = (event: FormEvent) => {
@@ -266,9 +286,26 @@ export default function AvaliacaoFisica({
         });
     };
 
+    const confirmarRemoverBloqueioSemana = () => {
+        if (!excluindoBloqueioSemana || confirmando) {
+            return;
+        }
+
+        setConfirmando(true);
+        router.delete(`/professor/avaliacao-fisica/bloqueios-semana/${excluindoBloqueioSemana.id}`, {
+            data: { data_agenda: data },
+            ...VISITA,
+            only: [...PROPS_BLOQUEIO_SEMANA],
+            onFinish: () => {
+                setConfirmando(false);
+                setExcluindoBloqueioSemana(null);
+            },
+        });
+    };
+
     const abas: { id: Secao; label: string; detalhe: string; icon: LucideIcon }[] = [
         { id: 'agenda', label: 'Agenda', detalhe: 'Horários do dia', icon: CalendarDays },
-        { id: 'disponibilidade', label: 'Disponibilidade', detalhe: 'Dias, faixas e duração', icon: Clock },
+        { id: 'disponibilidade', label: 'Disponibilidade', detalhe: 'Dias, faixas e bloqueios', icon: Clock },
         { id: 'bloqueios', label: 'Bloqueios', detalhe: `${bloqueios.length} ativos`, icon: Ban },
     ];
 
@@ -387,6 +424,7 @@ export default function AvaliacaoFisica({
                             hidden={secao !== 'disponibilidade'}
                             duracao={duracao}
                             faixas={faixas}
+                            bloqueiosSemana={bloqueiosSemana}
                             dias={dias}
                             data={data}
                             formConfig={formConfig}
@@ -395,6 +433,7 @@ export default function AvaliacaoFisica({
                             onNovaFaixa={abrirFaixaNova}
                             onEditarFaixa={abrirFaixaEditar}
                             onRemoverFaixa={setExcluindoFaixa}
+                            onRemoverBloqueioSemana={setExcluindoBloqueioSemana}
                         />
 
                         <AvaliacaoBloqueios
@@ -424,11 +463,13 @@ export default function AvaliacaoFisica({
                 dataMax={dataMax}
                 duracao={duracao}
                 dias={dias}
+                bloqueiosSemana={bloqueiosSemana}
                 alunos={alunos}
                 livresDaData={livresDaData}
                 carregandoLivres={carregandoLivres}
                 visita={VISITA}
                 propsBloqueio={PROPS_BLOQUEIO}
+                propsBloqueioSemana={PROPS_BLOQUEIO_SEMANA}
                 propsAgenda={PROPS_AGENDA}
                 faixaDialogo={faixaDialogo}
                 bloqueioAberto={bloqueioAberto}
@@ -437,19 +478,23 @@ export default function AvaliacaoFisica({
                 cancelando={cancelando}
                 excluindoFaixa={excluindoFaixa}
                 excluindoBloqueio={excluindoBloqueio}
+                excluindoBloqueioSemana={excluindoBloqueioSemana}
                 confirmando={confirmando}
                 formFaixa={formFaixa}
                 formBloqueio={formBloqueio}
+                formBloqueioSemana={formBloqueioSemana}
                 formMarcar={formMarcar}
                 formReagendar={formReagendar}
                 onSalvarFaixa={salvarFaixa}
                 onFecharFaixa={fecharFaixa}
                 onFecharBloqueio={fecharBloqueio}
+                onRemoverBloqueioSemana={setExcluindoBloqueioSemana}
                 onFecharMarcar={fecharMarcar}
                 onFecharReagendar={fecharReagendar}
                 onConfirmarCancelamento={confirmarCancelamento}
                 onConfirmarRemoverFaixa={confirmarRemoverFaixa}
                 onConfirmarRemoverBloqueio={confirmarRemoverBloqueio}
+                onConfirmarRemoverBloqueioSemana={confirmarRemoverBloqueioSemana}
                 onFecharConfirmacao={fecharConfirmacao}
             />
         </>

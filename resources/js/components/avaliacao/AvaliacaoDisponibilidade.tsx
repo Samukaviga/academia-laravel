@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { AVISO_FAIXA_CURTA, faixaMenorQueDuracao, type DiaSemana, type Faixa } from '@/components/avaliacao/tipos';
+import { AVISO_FAIXA_CURTA, faixaMenorQueDuracao, type BloqueioSemana, type DiaSemana, type Faixa } from '@/components/avaliacao/tipos';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { InputError } from '@/components/ui/input-error';
@@ -19,6 +19,7 @@ type Props = {
     hidden: boolean;
     duracao: number;
     faixas: Faixa[];
+    bloqueiosSemana: BloqueioSemana[];
     dias: DiaSemana[];
     data: string;
     formConfig: FormConfig;
@@ -27,12 +28,14 @@ type Props = {
     onNovaFaixa: () => void;
     onEditarFaixa: (faixa: Faixa) => void;
     onRemoverFaixa: (faixa: Faixa) => void;
+    onRemoverBloqueioSemana: (bloqueio: BloqueioSemana) => void;
 };
 
 export function AvaliacaoDisponibilidade({
     hidden,
     duracao,
     faixas,
+    bloqueiosSemana,
     dias,
     data,
     formConfig,
@@ -41,6 +44,7 @@ export function AvaliacaoDisponibilidade({
     onNovaFaixa,
     onEditarFaixa,
     onRemoverFaixa,
+    onRemoverBloqueioSemana,
 }: Props) {
     const salvar = (event: FormEvent) => {
         event.preventDefault();
@@ -56,7 +60,7 @@ export function AvaliacaoDisponibilidade({
             <header className="flex flex-col gap-3 border-b border-border bg-muted/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between md:px-6">
                 <div>
                     <h2 className="font-semibold text-foreground">Disponibilidade</h2>
-                    <p className="text-xs text-muted-foreground">Duração, intervalo e faixas da semana.</p>
+                    <p className="text-xs text-muted-foreground">Duração, intervalo, faixas e bloqueios da semana.</p>
                 </div>
                 <Button type="button" onClick={onNovaFaixa}>
                     <Plus className="h-4 w-4" />
@@ -105,6 +109,7 @@ export function AvaliacaoDisponibilidade({
 
                 {dias.map((diaSemana) => {
                     const doDia = faixas.filter((faixa) => faixa.dia_semana === diaSemana.id);
+                    const bloqueiosDoDia = bloqueiosSemana.filter((bloqueio) => bloqueio.dia_semana === diaSemana.id);
 
                     return (
                         <div key={diaSemana.id}>
@@ -138,6 +143,31 @@ export function AvaliacaoDisponibilidade({
                                     ))}
                                 </ul>
                             )}
+                            {bloqueiosDoDia.length > 0 ? (
+                                <ul className="mt-2 divide-y divide-border rounded-lg border border-border">
+                                    {bloqueiosDoDia.map((bloqueio) => (
+                                        <li
+                                            key={bloqueio.id}
+                                            className="flex flex-col gap-2 px-3 py-3 sm:flex-row sm:items-center sm:justify-between"
+                                        >
+                                            <div>
+                                                <p className="text-sm text-foreground">
+                                                    Bloqueado {bloqueio.hora_inicio}–{bloqueio.hora_fim}
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">{bloqueio.motivo}</p>
+                                            </div>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="destructive"
+                                                onClick={() => onRemoverBloqueioSemana(bloqueio)}
+                                            >
+                                                Remover
+                                            </Button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : null}
                         </div>
                     );
                 })}

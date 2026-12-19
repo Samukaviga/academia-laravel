@@ -100,6 +100,11 @@ class AvaliacaoFisicaAgenda
         return $this->tela->bloqueios();
     }
 
+    public function bloqueiosSemana(): array
+    {
+        return $this->tela->bloqueiosSemana();
+    }
+
     public function slotsDoDia(Carbon $data): array
     {
         return $this->tela->slotsDoDia($data);
@@ -148,6 +153,11 @@ class AvaliacaoFisicaAgenda
     public function bloqueioCobreAgendamento(string $data, ?string $horaInicio, ?string $horaFim): bool
     {
         return $this->grade->bloqueioCobreAgendamento($data, $horaInicio, $horaFim);
+    }
+
+    public function bloqueioSemanaCobreAgendamento(int $diaSemana, string $horaInicio, string $horaFim): bool
+    {
+        return $this->grade->bloqueioSemanaCobreAgendamento($diaSemana, $horaInicio, $horaFim);
     }
 
     public function futuro(AvaliacaoFisicaAgendamento $agendamento): bool

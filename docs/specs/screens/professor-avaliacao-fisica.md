@@ -10,6 +10,8 @@ rotas:
   - POST /professor/avaliacao-fisica/faixas
   - PUT /professor/avaliacao-fisica/faixas/{id}
   - DELETE /professor/avaliacao-fisica/faixas/{id}
+  - POST /professor/avaliacao-fisica/bloqueios-semana
+  - DELETE /professor/avaliacao-fisica/bloqueios-semana/{id}
   - POST /professor/avaliacao-fisica/bloqueios
   - DELETE /professor/avaliacao-fisica/bloqueios/{id}
   - POST /professor/avaliacao-fisica/agendamentos
@@ -32,7 +34,7 @@ Professor (`tipo_usuario = 1`), no middleware `teste`. Aluno autenticado recebe 
 
 As seções são **Agenda**, **Disponibilidade** e **Bloqueios**, em abas na mesma página. A aba escolhida permanece nesta sessão do navegador. Um erro de validação abre a seção do campo. As setas do teclado trocam a aba.
 
-Trocar o dia, salvar duração, incluir ou remover faixa, bloquear, marcar, cancelar e reagendar atualizam a mesma tela. A página não recarrega por inteiro: só a lista e os dados que mudaram são trocados, e a aba e a rolagem permanecem. A mensagem de sucesso aparece nessa mesma tela.
+Trocar o dia, salvar duração, incluir ou remover faixa, incluir ou remover bloqueio semanal, bloquear, marcar, cancelar e reagendar atualizam a mesma tela. A página não recarrega por inteiro: só a lista e os dados que mudaram são trocados, e a aba e a rolagem permanecem. A mensagem de sucesso aparece nessa mesma tela.
 
 A agenda é da academia. Não há uma grade por professor.
 
@@ -40,7 +42,7 @@ A aba Agenda mostra um calendário mensal e a lista de horários do dia escolhid
 
 ## Disponibilidade
 
-Mostra duração, intervalo e as faixas de cada dia da semana, de segunda a domingo.
+Mostra duração, intervalo, as faixas e os bloqueios semanais de cada dia da semana, de segunda a domingo.
 
 | Campo | Regra |
 |-------|--------|
@@ -53,11 +55,21 @@ Mostra duração, intervalo e as faixas de cada dia da semana, de segunda a domi
 
 Incluir e editar faixa abrem um diálogo. `POST /professor/avaliacao-fisica/faixas` e `PUT /professor/avaliacao-fisica/faixas/{id}` recusam faixa que se sobrepõe a outra do mesmo dia. Enquanto a gravação está em andamento, o diálogo mostra o andamento e o botão de confirmação fica indisponível. Sucesso: "Faixa incluída." ou "Faixa atualizada."
 
+O diálogo de editar faixa também inclui o bloqueio semanal daquela faixa. Não há botão **Bloquear horário** na lista do dia. O diálogo de nova faixa não oferece esse bloqueio.
+
 Faixa cujo intervalo é menor que a duração da avaliação grava, mas a tela avisa que ela não gera horário. O aviso aparece na lista do dia e no diálogo de incluir ou editar.
 
 `DELETE /professor/avaliacao-fisica/faixas/{id}` pede confirmação e apaga a faixa. Enquanto a remoção está em andamento, o botão de confirmação fica indisponível. Agendamento já feito permanece. Sucesso: "Faixa removida."
 
 Mudar duração, intervalo ou faixa não cancela agendamento. A grade nova vale para horário ainda livre. Horário da grade que se sobrepõe a um agendamento `agendado` não aparece como disponível. Agendamento cujo horário não está mais na grade continua na agenda daquele dia, como ocupado, com o início e o fim gravados nesse agendamento.
+
+Cada dia lista os bloqueios semanais daquele dia, com início, fim e motivo. Motivo vazio aparece como —. Sem bloqueio semanal naquele dia, a lista não mostra trecho.
+
+No diálogo de editar faixa, o professor informa início, fim e motivo opcional até 120 caracteres do trecho a bloquear. O dia é o da faixa. `POST /professor/avaliacao-fisica/bloqueios-semana` recusa fim não posterior ao início, trecho que não se sobrepõe a nenhuma faixa daquele dia, e trecho que cubra agendamento futuro `agendado` em alguma ocorrência daquele dia da semana. Enquanto a gravação está em andamento, o diálogo mostra o andamento e o botão de incluir bloqueio fica indisponível. Sucesso: "Bloqueio semanal incluído." O diálogo de editar permanece aberto.
+
+`DELETE /professor/avaliacao-fisica/bloqueios-semana/{id}` pede confirmação e apaga o bloqueio. Enquanto a remoção está em andamento, o botão de confirmação fica indisponível. As próximas ocorrências daquele dia voltam a oferecer o trecho, se ele ainda estiver na grade e livre. Sucesso: "Bloqueio semanal removido."
+
+Mudar ou remover faixa não apaga o bloqueio semanal.
 
 ## Agenda
 
@@ -67,7 +79,7 @@ O calendário escolhe o dia. A lista ao lado mostra o dia escolhido por extenso 
 |--------|--------|
 | Disponível | Está na grade, ainda não começou, não está bloqueado e não se sobrepõe a agendamento `agendado` |
 | Ocupado | Há agendamento `agendado`. Mostra o nome do aluno e o início e o fim gravados nesse agendamento |
-| Bloqueado | O dia ou o trecho está bloqueado, e não há agendamento |
+| Bloqueado | O dia ou o trecho está bloqueado por data ou por bloqueio semanal, e não há agendamento |
 | Encerrado | O horário já começou e não há agendamento |
 
 Dia sem faixa e sem agendamento: "Nenhum horário neste dia."
@@ -107,3 +119,7 @@ Incluir abre um diálogo: data, opção de dia inteiro ou trecho, e motivo opcio
 - [x] As setas do teclado trocam a aba
 - [x] O diálogo de marcar mostra a data em `d/m/Y`
 - [x] Faixa menor que a duração avisa que não gera horário
+- [x] Incluir bloqueio semanal fecha o trecho em toda ocorrência daquele dia da semana
+- [x] Bloqueio semanal com fim não posterior ao início, fora de qualquer faixa, ou sobre agendamento futuro não grava
+- [x] Remover bloqueio semanal devolve o horário livre
+- [x] Aluno autenticado não inclui nem remove bloqueio semanal

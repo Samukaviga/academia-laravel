@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\AvaliacaoFisicaAgendamento;
 use App\Models\AvaliacaoFisicaBloqueio;
+use App\Models\AvaliacaoFisicaBloqueioSemana;
 use App\Models\AvaliacaoFisicaFaixa;
 use App\Models\User;
 use Carbon\Carbon;
@@ -28,6 +29,23 @@ class AvaliacaoFisicaTela
                 'dia' => AvaliacaoFisicaHorario::DIAS[(int) $faixa->dia_semana] ?? '',
                 'hora_inicio' => $this->horario->hora($faixa->hora_inicio),
                 'hora_fim' => $this->horario->hora($faixa->hora_fim),
+            ])
+            ->all();
+    }
+
+    public function bloqueiosSemana(): array
+    {
+        return AvaliacaoFisicaBloqueioSemana::query()
+            ->orderBy('dia_semana')
+            ->orderBy('hora_inicio')
+            ->get()
+            ->map(fn (AvaliacaoFisicaBloqueioSemana $bloqueio) => [
+                'id' => $bloqueio->id,
+                'dia_semana' => (int) $bloqueio->dia_semana,
+                'dia' => AvaliacaoFisicaHorario::DIAS[(int) $bloqueio->dia_semana] ?? '',
+                'hora_inicio' => $this->horario->hora($bloqueio->hora_inicio),
+                'hora_fim' => $this->horario->hora($bloqueio->hora_fim),
+                'motivo' => $bloqueio->motivo ?: '—',
             ])
             ->all();
     }

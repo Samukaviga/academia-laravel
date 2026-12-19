@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\AvaliacaoFisicaAgendamento;
 use App\Models\AvaliacaoFisicaBloqueio;
+use App\Models\AvaliacaoFisicaBloqueioSemana;
 use App\Models\AvaliacaoFisicaConfig;
 use App\Models\AvaliacaoFisicaFaixa;
 use Carbon\Carbon;
@@ -34,6 +35,8 @@ class AvaliacaoFisicaGrade
     private ?Collection $faixasCache = null;
 
     private ?Collection $bloqueiosCache = null;
+
+    private ?Collection $bloqueiosSemanaCache = null;
 
     private ?Collection $agendamentosCache = null;
 
@@ -173,6 +176,33 @@ class AvaliacaoFisicaGrade
         });
     }
 
+    public function bloqueioSemanaCobreAgendamento(int $diaSemana, string $horaInicio, string $horaFim): bool
+    {
+        return AvaliacaoFisicaAgendamento::query()
+            ->where('status', self::STATUS_AGENDADO)
+            ->where('data', '>=', $this->horario->hoje()->toDateString())
+            ->get()
+            ->contains(function (AvaliacaoFisicaAgendamento $agendamento) use ($diaSemana, $horaInicio, $horaFim) {
+                if ($agendamento->data->isoWeekday() !== $diaSemana) {
+                    return false;
+                }
+
+                if ($this->horario->jaComecou(
+                    $agendamento->data->toDateString(),
+                    $this->horario->hora($agendamento->hora_inicio),
+                )) {
+                    return false;
+                }
+
+                return $this->horario->intervalosSobrepoem(
+                    $horaInicio,
+                    $horaFim,
+                    $this->horario->hora($agendamento->hora_inicio),
+                    $this->horario->hora($agendamento->hora_fim),
+                );
+            });
+    }
+
     public function horariosGerados(Carbon $data): array
     {
         $duracao = $this->duracao();
@@ -204,20 +234,28 @@ class AvaliacaoFisicaGrade
 
     public function bloqueiosDoDia(Carbon $data): Collection
     {
-        if ($this->bloqueiosCache) {
-            return $this->bloqueiosCache
+        $bloqueios = $this->bloqueiosCache
+            ? $this->bloqueiosCache
                 ->filter(fn (AvaliacaoFisicaBloqueio $bloqueio) => $bloqueio->data->toDateString() === $data->toDateString())
-                ->values();
-        }
+                ->values()
+            : AvaliacaoFisicaBloqueio::query()
+                ->where('data', $data->toDateString())
+                ->get();
 
-        return AvaliacaoFisicaBloqueio::query()
-            ->where('data', $data->toDateString())
-            ->get();
+        $semana = $this->bloqueiosSemanaCache
+            ? $this->bloqueiosSemanaCache
+                ->filter(fn (AvaliacaoFisicaBloqueioSemana $bloqueio) => (int) $bloqueio->dia_semana === $data->isoWeekday())
+                ->values()
+            : AvaliacaoFisicaBloqueioSemana::query()
+                ->where('dia_semana', $data->isoWeekday())
+                ->get();
+
+        return $bloqueios->concat($semana)->values();
     }
 
     public function horarioBloqueado(string $horaInicio, string $horaFim, Collection $bloqueios): bool
     {
-        return $bloqueios->contains(function (AvaliacaoFisicaBloqueio $bloqueio) use ($horaInicio, $horaFim) {
+        return $bloqueios->contains(function (AvaliacaoFisicaBloqueio|AvaliacaoFisicaBloqueioSemana $bloqueio) use ($horaInicio, $horaFim) {
             if ($bloqueio->diaInteiro()) {
                 return true;
             }
@@ -278,6 +316,7 @@ class AvaliacaoFisicaGrade
             ->where('data', '>=', $this->horario->hoje()->toDateString())
             ->where('data', '<=', $this->horario->fimHorizonte()->toDateString())
             ->get();
+        $this->bloqueiosSemanaCache = AvaliacaoFisicaBloqueioSemana::query()->get();
         $this->agendamentosCache = AvaliacaoFisicaAgendamento::query()
             ->with('aluno')
             ->where('status', self::STATUS_AGENDADO)

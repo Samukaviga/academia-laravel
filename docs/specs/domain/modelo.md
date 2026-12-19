@@ -167,6 +167,19 @@ Exceção numa data. `hora_inicio` e `hora_fim` vazios bloqueiam o dia inteiro. 
 
 Bloquear data ou horário que já tem agendamento `agendado` é recusado até cancelar ou reagendar.
 
+## Avaliação física — bloqueio semanal (`avaliacao_fisica_bloqueios_semana`)
+
+Trecho que se repete toda semana no mesmo dia. Não é bloqueio de uma data. Horário da grade que se sobrepõe a esse trecho, em qualquer ocorrência daquele dia da semana, fica bloqueado.
+
+| Campo | Uso |
+|-------|-----|
+| `dia_semana` | `1` segunda … `7` domingo |
+| `hora_inicio` | Início do trecho, `H:i` |
+| `hora_fim` | Fim do trecho, `H:i`. Posterior ao início |
+| `motivo` | Texto opcional, até 120 caracteres |
+
+O trecho precisa se sobrepor a pelo menos uma faixa daquele dia. Incluir o bloqueio é recusado se alguma ocorrência futura ainda `agendado` se sobrepuser ao trecho. Agendamento já feito não é cancelado. Mudar ou remover faixa depois não apaga o bloqueio semanal; o trecho continua valendo onde ainda houver grade.
+
 ## Avaliação física — agendamento (`avaliacao_fisica_agendamentos`)
 
 Horário marcado para um aluno. Não guarda o resultado da avaliação.

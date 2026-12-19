@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\AvaliacaoFisicaAgendamento;
 use App\Models\AvaliacaoFisicaBloqueio;
+use App\Models\AvaliacaoFisicaBloqueioSemana;
 use App\Models\AvaliacaoFisicaConfig;
 use App\Models\AvaliacaoFisicaFaixa;
 use App\Models\User;
@@ -360,6 +361,160 @@ class AvaliacaoFisicaTest extends TestCase
             'id' => $agendamento->id,
             'status' => AvaliacaoFisicaAgenda::STATUS_CANCELADO,
         ]);
+    }
+
+    public function test_bloqueio_semanal_fecha_horario_em_toda_ocorrencia_do_dia(): void
+    {
+        Carbon::setTestNow('2026-12-21 07:00:00');
+        $professor = User::factory()->create(['tipo_usuario' => 1]);
+        $aluno = User::factory()->create(['tipo_usuario' => 0, 'ativo' => 1]);
+        $this->criarFaixaSegunda();
+
+        $this->actingAs($professor)
+            ->post('/professor/avaliacao-fisica/bloqueios-semana', [
+                'dia_semana' => 1,
+                'hora_inicio' => '09:00',
+                'hora_fim' => '10:00',
+                'motivo' => 'Reunião',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('mensagem.sucesso', 'Bloqueio semanal incluído.');
+
+        $this->assertDatabaseHas('avaliacao_fisica_bloqueios_semana', [
+            'dia_semana' => 1,
+            'motivo' => 'Reunião',
+        ]);
+
+        $this->actingAs($professor)
+            ->get('/professor/avaliacao-fisica?data=2026-12-21')
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('bloqueiosSemana', 1)
+                ->where('bloqueiosSemana.0.hora_inicio', '09:00')
+                ->where('bloqueiosSemana.0.hora_fim', '10:00')
+                ->where('slots.1.hora_inicio', '09:00')
+                ->where('slots.1.estado', 'bloqueado')
+                ->where('slots.0.estado', 'disponivel'));
+
+        $this->actingAs($professor)
+            ->get('/professor/avaliacao-fisica?data=2026-12-28')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('slots.1.hora_inicio', '09:00')
+                ->where('slots.1.estado', 'bloqueado'));
+
+        $this->actingAs($aluno)
+            ->get('/alunos/avaliacao-fisica?data=2026-12-21')
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('slots', 3)
+                ->where('slots.0.hora_inicio', '08:00')
+                ->where('slots.1.hora_inicio', '10:00'));
+
+        $this->actingAs($aluno)
+            ->from('/alunos/avaliacao-fisica')
+            ->post('/alunos/avaliacao-fisica/agendamentos', [
+                'data' => '2026-12-28',
+                'hora_inicio' => '09:00',
+            ])
+            ->assertSessionHasErrors('hora_inicio');
+    }
+
+    public function test_bloqueio_semanal_recusa_fim_invalido_fora_da_faixa_e_horario_ocupado(): void
+    {
+        Carbon::setTestNow('2026-12-21 07:00:00');
+        $professor = User::factory()->create(['tipo_usuario' => 1]);
+        $aluno = User::factory()->create(['tipo_usuario' => 0, 'ativo' => 1]);
+        $this->criarFaixaSegunda();
+
+        $this->actingAs($professor)
+            ->from('/professor/avaliacao-fisica')
+            ->post('/professor/avaliacao-fisica/bloqueios-semana', [
+                'dia_semana' => 1,
+                'hora_inicio' => '10:00',
+                'hora_fim' => '10:00',
+            ])
+            ->assertSessionHasErrors('hora_fim');
+
+        $this->actingAs($professor)
+            ->from('/professor/avaliacao-fisica')
+            ->post('/professor/avaliacao-fisica/bloqueios-semana', [
+                'dia_semana' => 1,
+                'hora_inicio' => '13:00',
+                'hora_fim' => '14:00',
+            ])
+            ->assertSessionHasErrors('hora_inicio');
+
+        $this->actingAs($aluno)
+            ->post('/alunos/avaliacao-fisica/agendamentos', [
+                'data' => '2026-12-21',
+                'hora_inicio' => '08:00',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($professor)
+            ->from('/professor/avaliacao-fisica')
+            ->post('/professor/avaliacao-fisica/bloqueios-semana', [
+                'dia_semana' => 1,
+                'hora_inicio' => '08:00',
+                'hora_fim' => '09:00',
+            ])
+            ->assertSessionHasErrors('hora_inicio');
+
+        $this->assertDatabaseCount('avaliacao_fisica_bloqueios_semana', 0);
+    }
+
+    public function test_remover_bloqueio_semanal_libera_horario(): void
+    {
+        Carbon::setTestNow('2026-12-21 07:00:00');
+        $professor = User::factory()->create(['tipo_usuario' => 1]);
+        $this->criarFaixaSegunda();
+
+        $this->actingAs($professor)
+            ->post('/professor/avaliacao-fisica/bloqueios-semana', [
+                'dia_semana' => 1,
+                'hora_inicio' => '09:00',
+                'hora_fim' => '10:00',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $bloqueio = AvaliacaoFisicaBloqueioSemana::query()->firstOrFail();
+
+        $this->actingAs($professor)
+            ->delete('/professor/avaliacao-fisica/bloqueios-semana/'.$bloqueio->id)
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('mensagem.sucesso', 'Bloqueio semanal removido.');
+
+        $this->assertDatabaseMissing('avaliacao_fisica_bloqueios_semana', ['id' => $bloqueio->id]);
+
+        $this->actingAs($professor)
+            ->get('/professor/avaliacao-fisica?data=2026-12-21')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('slots.1.hora_inicio', '09:00')
+                ->where('slots.1.estado', 'disponivel'));
+    }
+
+    public function test_aluno_nao_inclui_nem_remove_bloqueio_semanal(): void
+    {
+        $aluno = User::factory()->create(['tipo_usuario' => 0, 'ativo' => 1]);
+        $bloqueio = AvaliacaoFisicaBloqueioSemana::query()->create([
+            'dia_semana' => 1,
+            'hora_inicio' => '09:00:00',
+            'hora_fim' => '10:00:00',
+        ]);
+
+        $this->actingAs($aluno)
+            ->post('/professor/avaliacao-fisica/bloqueios-semana', [
+                'dia_semana' => 1,
+                'hora_inicio' => '10:00',
+                'hora_fim' => '11:00',
+            ])
+            ->assertRedirect('/alunos')
+            ->assertSessionHas('error', 'Acesso negado.');
+
+        $this->actingAs($aluno)
+            ->delete('/professor/avaliacao-fisica/bloqueios-semana/'.$bloqueio->id)
+            ->assertRedirect('/alunos')
+            ->assertSessionHas('error', 'Acesso negado.');
+
+        $this->assertDatabaseCount('avaliacao_fisica_bloqueios_semana', 1);
     }
 
     public function test_aluno_nao_abre_rota_de_professor_e_professor_volta_da_rota_do_aluno(): void

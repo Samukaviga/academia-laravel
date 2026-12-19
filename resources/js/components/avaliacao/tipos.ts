@@ -34,6 +34,15 @@ export type Bloqueio = {
     motivo: string;
 };
 
+export type BloqueioSemana = {
+    id: number;
+    dia_semana: number;
+    dia: string;
+    hora_inicio: string;
+    hora_fim: string;
+    motivo: string;
+};
+
 export type Livre = {
     data: string;
     hora_inicio: string;

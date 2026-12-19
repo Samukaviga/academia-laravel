@@ -7,7 +7,7 @@ status: accepted
 
 ## Produto
 
-O professor cadastra exercícios, monta treinos prontos e atribui treinos aos alunos. O aluno abre o treino do dia, marca exercícios e conclui a sessão. A agenda de avaliação física é da academia: o professor define faixas, duração, intervalo e bloqueios; aluno e professor marcam horário. A marca na interface é Academia FocusFit.
+O professor cadastra exercícios, monta treinos prontos e atribui treinos aos alunos. O aluno abre o treino do dia, marca exercícios e conclui a sessão. A agenda de avaliação física é da academia: o professor define faixas, duração, intervalo, bloqueios semanais e bloqueios por data; aluno e professor marcam horário. A marca na interface é Academia FocusFit.
 
 ## Papéis
 
@@ -22,7 +22,7 @@ Rotas de professor ficam no grupo de middleware `teste`, que só deixa passar `t
 
 Configurações do professor incluem o catálogo de planos, o de assinaturas e o valor da mensalidade: `POST /professor/configuracoes/assinaturas`, `PUT /professor/configuracoes/assinaturas/{id}`, `DELETE /professor/configuracoes/assinaturas/{id}` e `PUT /professor/configuracoes/mensalidade`. O pagamento do aluno da academia fica em `POST /professor/{id}/aluno/mensalidade/pagar` e `POST /professor/{id}/aluno/mensalidade/antecipar`.
 
-A agenda de avaliação física do professor fica em `GET /professor/avaliacao-fisica`, com gravação de duração e intervalo, faixas, bloqueios, marcação, cancelamento e reagendamento. O aluno abre `GET /alunos/avaliacao-fisica`, marca o próprio horário e cancela o próprio agendamento.
+A agenda de avaliação física do professor fica em `GET /professor/avaliacao-fisica`, com gravação de duração e intervalo, faixas, bloqueios semanais, bloqueios por data, marcação, cancelamento e reagendamento. O aluno abre `GET /alunos/avaliacao-fisica`, marca o próprio horário e cancela o próprio agendamento.
 
 ## Camadas
 

@@ -113,6 +113,10 @@ Route::middleware(['teste'])->group(function () {
 
         Route::delete('/professor/avaliacao-fisica/faixas/{faixa}', [AvaliacaoFisicaController::class, 'excluirFaixa'])->whereNumber('faixa')->name('professor.avaliacao-fisica.faixas.destroy');
 
+        Route::post('/professor/avaliacao-fisica/bloqueios-semana', [AvaliacaoFisicaController::class, 'incluirBloqueioSemana'])->name('professor.avaliacao-fisica.bloqueios-semana.store');
+
+        Route::delete('/professor/avaliacao-fisica/bloqueios-semana/{bloqueioSemana}', [AvaliacaoFisicaController::class, 'excluirBloqueioSemana'])->whereNumber('bloqueioSemana')->name('professor.avaliacao-fisica.bloqueios-semana.destroy');
+
         Route::post('/professor/avaliacao-fisica/bloqueios', [AvaliacaoFisicaController::class, 'incluirBloqueio'])->name('professor.avaliacao-fisica.bloqueios.store');
 
         Route::delete('/professor/avaliacao-fisica/bloqueios/{bloqueio}', [AvaliacaoFisicaController::class, 'excluirBloqueio'])->whereNumber('bloqueio')->name('professor.avaliacao-fisica.bloqueios.destroy');

@@ -25,7 +25,7 @@ Aluno autenticado (`tipo_usuario = 0`). A tela usa o usuário da sessão. Profes
 
 Se o aluno tem agendamento `agendado` cujo início ainda não passou, a tela mostra data (`d/m/Y`) e horário (`H:i`–`H:i`) e a ação **Cancelar**. Sem esse agendamento: "Nenhuma avaliação agendada."
 
-A lista do dia mostra só horários **Disponível**: na grade, ainda não começaram, sem bloqueio e sem sobrepor agendamento `agendado`. Dia sem horário livre: "Nenhum horário livre neste dia."
+A lista do dia mostra só horários **Disponível**: na grade, ainda não começaram, sem bloqueio por data nem bloqueio semanal, e sem sobrepor agendamento `agendado`. Dia sem horário livre: "Nenhum horário livre neste dia."
 
 Aluno inativo vê a tela, mas não marca. A página informa que a avaliação só pode ser agendada com cadastro ativo.
 
