@@ -54,7 +54,7 @@ class HandleInertiaRequests extends Middleware
                     ?: $request->session()->get('mensagemSucesso'),
                 'status' => fn () => $request->session()->get('status'),
             ],
-            'alertasTroca' => ($user && (int) $user->tipo_usuario === 1)
+            'alertasTroca' => fn () => ($user && (int) $user->tipo_usuario === 1)
                 ? app(AlertasTroca::class)->listaVisivel(
                     (array) $request->session()->get(AlertasTroca::SESSAO_OCULTOS, []),
                 )

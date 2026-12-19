@@ -7,7 +7,7 @@ status: accepted
 
 ## Produto
 
-O professor cadastra exercícios, monta treinos prontos e atribui treinos aos alunos. O aluno abre o treino do dia, marca exercícios e conclui a sessão. A marca na interface é Academia FocusFit.
+O professor cadastra exercícios, monta treinos prontos e atribui treinos aos alunos. O aluno abre o treino do dia, marca exercícios e conclui a sessão. A agenda de avaliação física é da academia: o professor define faixas, duração, intervalo e bloqueios; aluno e professor marcam horário. A marca na interface é Academia FocusFit.
 
 ## Papéis
 
@@ -22,12 +22,14 @@ Rotas de professor ficam no grupo de middleware `teste`, que só deixa passar `t
 
 Configurações do professor incluem o catálogo de planos, o de assinaturas e o valor da mensalidade: `POST /professor/configuracoes/assinaturas`, `PUT /professor/configuracoes/assinaturas/{id}`, `DELETE /professor/configuracoes/assinaturas/{id}` e `PUT /professor/configuracoes/mensalidade`. O pagamento do aluno da academia fica em `POST /professor/{id}/aluno/mensalidade/pagar` e `POST /professor/{id}/aluno/mensalidade/antecipar`.
 
+A agenda de avaliação física do professor fica em `GET /professor/avaliacao-fisica`, com gravação de duração e intervalo, faixas, bloqueios, marcação, cancelamento e reagendamento. O aluno abre `GET /alunos/avaliacao-fisica`, marca o próprio horário e cancela o próprio agendamento.
+
 ## Camadas
 
 | Camada | Onde |
 |--------|------|
 | Rotas | `routes/web.php`, `routes/auth.php` |
-| Regra e dados da tela | `app/Http/Controllers/ProfessorController.php`, `AlunoController.php`, `ConfiguracaoController.php` |
+| Regra e dados da tela | `app/Http/Controllers/ProfessorController.php`, `AlunoController.php`, `ConfiguracaoController.php`, `AvaliacaoFisicaController.php` |
 | Modelos | `app/Models` |
 | Páginas | `resources/js/pages` via Inertia |
 | Menu | `resources/js/components/layout/AppSidebar.tsx` |
@@ -36,9 +38,9 @@ A página não chama a API por conta própria. O formulário Inertia posta na ro
 
 ## Menu
 
-Professor: Alunos, Exercícios, Agrupamentos (A, B e C na mesma tela) e Configurações.
+Professor: Alunos, Exercícios, Agrupamentos (A, B e C na mesma tela), Avaliação física e Configurações.
 
-Aluno: Início e Treinos A, B e C. O treino D aparece no menu e na home só quando `treino_adicional` está ligado.
+Aluno: Início, Avaliação física e Treinos A, B e C. O treino D aparece no menu e na home só quando `treino_adicional` está ligado.
 
 ## Arquivos
 

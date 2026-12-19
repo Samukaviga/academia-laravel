@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AlunoController;
+use App\Http\Controllers\AvaliacaoFisicaController;
 use App\Http\Controllers\ConfiguracaoController;
 use App\Http\Controllers\ProfessorController;
 use App\Http\Controllers\ProfileController;
@@ -40,6 +41,12 @@ Route::middleware('auth')->group(function () {
     // Aluno
 
     Route::get('/alunos', [AlunoController::class, 'index'])->middleware(['auth', 'verified'])->name('aluno');
+
+    Route::get('/alunos/avaliacao-fisica', [AvaliacaoFisicaController::class, 'aluno'])->name('aluno.avaliacao-fisica');
+
+    Route::post('/alunos/avaliacao-fisica/agendamentos', [AvaliacaoFisicaController::class, 'marcarAluno'])->name('aluno.avaliacao-fisica.marcar');
+
+    Route::post('/alunos/avaliacao-fisica/agendamentos/{agendamento}/cancelar', [AvaliacaoFisicaController::class, 'cancelarAluno'])->whereNumber('agendamento')->name('aluno.avaliacao-fisica.cancelar');
 
     Route::get('/aluno/{id}/treino/{tipo}', [AlunoController::class, 'treino'])->name('aluno.treino');
 
@@ -95,6 +102,26 @@ Route::middleware(['teste'])->group(function () {
         Route::delete('/professor/aluno/excluir/{id}', [ProfessorController::class, 'excluirAluno']);
 
         Route::post('/professor/aluno/reativar/{id}', [ProfessorController::class, 'reativarAluno']);
+
+        Route::get('/professor/avaliacao-fisica', [AvaliacaoFisicaController::class, 'professor'])->name('professor.avaliacao-fisica');
+
+        Route::put('/professor/avaliacao-fisica/config', [AvaliacaoFisicaController::class, 'atualizarConfig'])->name('professor.avaliacao-fisica.config');
+
+        Route::post('/professor/avaliacao-fisica/faixas', [AvaliacaoFisicaController::class, 'incluirFaixa'])->name('professor.avaliacao-fisica.faixas.store');
+
+        Route::put('/professor/avaliacao-fisica/faixas/{faixa}', [AvaliacaoFisicaController::class, 'atualizarFaixa'])->whereNumber('faixa')->name('professor.avaliacao-fisica.faixas.update');
+
+        Route::delete('/professor/avaliacao-fisica/faixas/{faixa}', [AvaliacaoFisicaController::class, 'excluirFaixa'])->whereNumber('faixa')->name('professor.avaliacao-fisica.faixas.destroy');
+
+        Route::post('/professor/avaliacao-fisica/bloqueios', [AvaliacaoFisicaController::class, 'incluirBloqueio'])->name('professor.avaliacao-fisica.bloqueios.store');
+
+        Route::delete('/professor/avaliacao-fisica/bloqueios/{bloqueio}', [AvaliacaoFisicaController::class, 'excluirBloqueio'])->whereNumber('bloqueio')->name('professor.avaliacao-fisica.bloqueios.destroy');
+
+        Route::post('/professor/avaliacao-fisica/agendamentos', [AvaliacaoFisicaController::class, 'marcarProfessor'])->name('professor.avaliacao-fisica.agendamentos.store');
+
+        Route::post('/professor/avaliacao-fisica/agendamentos/{agendamento}/cancelar', [AvaliacaoFisicaController::class, 'cancelarProfessor'])->whereNumber('agendamento')->name('professor.avaliacao-fisica.agendamentos.cancelar');
+
+        Route::put('/professor/avaliacao-fisica/agendamentos/{agendamento}/reagendar', [AvaliacaoFisicaController::class, 'reagendarProfessor'])->whereNumber('agendamento')->name('professor.avaliacao-fisica.agendamentos.reagendar');
 
         Route::get('/professor/configuracoes', [ConfiguracaoController::class, 'index'])->name('professor.configuracoes');
 

@@ -133,6 +133,55 @@ Opção da academia, uma linha por chave. Não pertence a um professor.
 
 `mensalidade.valor` é o valor único da mensalidade de todos os alunos da academia. Número maior que zero, com até duas casas. Sem linha gravada, a tela mostra —. A regra de quem paga está na ficha do aluno.
 
+## Avaliação física — configuração (`avaliacao_fisica_config`)
+
+Uma linha da academia. Não pertence a um professor. Sem linha gravada, a duração é 60 minutos e o intervalo é 0.
+
+| Campo | Uso |
+|-------|-----|
+| `duracao_minutos` | Duração de cada avaliação. Inteiro de 15 a 180 |
+| `intervalo_minutos` | Folga entre o fim de um atendimento e o início do próximo. Inteiro de 0 a 60 |
+
+## Avaliação física — faixa (`avaliacao_fisica_faixas`)
+
+Horário recorrente de um dia da semana. Várias faixas no mesmo dia são permitidas, desde que não se sobreponham.
+
+| Campo | Uso |
+|-------|-----|
+| `dia_semana` | `1` segunda … `7` domingo |
+| `hora_inicio` | Início da faixa, `H:i` |
+| `hora_fim` | Fim da faixa, `H:i`. Posterior ao início |
+
+Os horários marcáveis nascem da faixa: o primeiro começa em `hora_inicio`, o seguinte avança duração mais intervalo, e o horário só entra se terminar até `hora_fim`. Sem faixa no dia, não há horário.
+
+## Avaliação física — bloqueio (`avaliacao_fisica_bloqueios`)
+
+Exceção numa data. `hora_inicio` e `hora_fim` vazios bloqueiam o dia inteiro. Preenchidos, bloqueiam só o trecho que se sobrepõe a um horário daquele dia.
+
+| Campo | Uso |
+|-------|-----|
+| `data` | Dia civil |
+| `hora_inicio` | Início do trecho, ou vazio |
+| `hora_fim` | Fim do trecho, ou vazio |
+| `motivo` | Texto opcional, até 120 caracteres |
+
+Bloquear data ou horário que já tem agendamento `agendado` é recusado até cancelar ou reagendar.
+
+## Avaliação física — agendamento (`avaliacao_fisica_agendamentos`)
+
+Horário marcado para um aluno. Não guarda o resultado da avaliação.
+
+| Campo | Uso |
+|-------|-----|
+| `aluno_id` | Aluno |
+| `data` | Dia civil |
+| `hora_inicio` | Início |
+| `hora_fim` | Fim, gravado na hora da marcação |
+| `status` | `agendado` ou `cancelado` |
+| `marcado_por` | `aluno` ou `professor` |
+
+Um aluno ativo tem no máximo um agendamento `agendado` cujo início ainda não passou. Inativo não agenda. O mesmo `data` e `hora_inicio` não aceita dois `agendado`. Cancelar grava `cancelado` e libera o horário. Reagendar troca data e hora do mesmo registro. Mudar duração, intervalo ou faixa não cancela agendamento já feito. O dia e a hora seguem o fuso da aplicação.
+
 ## Alteração de treino (`treino_alteracao`)
 
 O que o professor fez no treino de um aluno. Não é a lista atual nem o histórico de conclusão.

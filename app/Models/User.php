@@ -53,6 +53,11 @@ class User extends Authenticatable
         return $this->belongsTo(Assinatura::class, 'assinatura_id');
     }
 
+    public function avaliacoesFisicas()
+    {
+        return $this->hasMany(AvaliacaoFisicaAgendamento::class, 'aluno_id');
+    }
+
     public function rotuloCategoria(): string
     {
         if ($this->categoria === 'assinante') {
