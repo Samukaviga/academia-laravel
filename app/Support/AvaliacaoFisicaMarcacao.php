@@ -32,7 +32,7 @@ class AvaliacaoFisicaMarcacao
             $slot = $this->garantirSlotLivre($data, $horaInicio);
 
             try {
-                return AvaliacaoFisicaAgendamento::query()->create([
+                $agendamento = AvaliacaoFisicaAgendamento::query()->create([
                     'aluno_id' => $aluno->id,
                     'data' => $data,
                     'hora_inicio' => $this->horario->horaBanco($slot['hora_inicio']),
@@ -45,6 +45,10 @@ class AvaliacaoFisicaMarcacao
                     'hora_inicio' => 'Este horário já está ocupado.',
                 ]);
             }
+
+            app(PushAvisos::class)->avaliacaoMarcada($agendamento, $marcadoPor);
+
+            return $agendamento;
         });
     }
 
@@ -61,6 +65,12 @@ class AvaliacaoFisicaMarcacao
 
             $atual->status = self::STATUS_CANCELADO;
             $atual->save();
+
+            $ator = auth()->user();
+
+            if ($ator) {
+                app(PushAvisos::class)->avaliacaoCancelada($atual, $ator);
+            }
         });
     }
 
@@ -88,6 +98,8 @@ class AvaliacaoFisicaMarcacao
                     'hora_inicio' => 'Este horário já está ocupado.',
                 ]);
             }
+
+            app(PushAvisos::class)->avaliacaoReagendada($atual);
         });
     }
 

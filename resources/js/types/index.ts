@@ -55,4 +55,5 @@ export type SharedProps = {
     mensalidadeAtrasada: MensalidadeAtrasadaAviso | null;
     alertasMensalidade: AlertaMensalidade[];
     alertasAvaliacao: AlertaAvaliacao[];
+    vapidPublicKey: string | null;
 };

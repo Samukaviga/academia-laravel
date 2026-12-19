@@ -10,7 +10,9 @@ use App\Models\Treino;
 use App\Models\TreinoAlteracao;
 use App\Models\TreinoConcluido;
 use App\Models\User;
+use App\Support\AlertasTroca;
 use App\Support\Mensalidade;
+use App\Support\PushAvisos;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -602,6 +604,7 @@ class ProfessorController extends Controller
 
         $inicio = $dados['data_inicio'] ?? null;
         $troca = $dados['data_troca'] ?? null;
+        $estavaNaJanela = app(AlertasTroca::class)->alunoNaJanela($user);
         $saude = trim((string) ($dados['saude_medicamento'] ?? ''));
         $objetivo = trim((string) ($dados['objetivo'] ?? ''));
         $descricao = $this->descreverDatas($user, $inicio, $troca);
@@ -623,6 +626,8 @@ class ProfessorController extends Controller
             $this->registrarAlteracaoTreino((int) $user->id, 'datas', null, $descricao);
         }
 
+        app(PushAvisos::class)->trocaGravada($user, $estavaNaJanela);
+
         return redirect("/professor/{$user->id}/aluno")
             ->with('mensagem.sucesso', 'Dados do aluno atualizado com sucesso');
     }
@@ -632,9 +637,13 @@ class ProfessorController extends Controller
         $aluno = User::query()->where('tipo_usuario', 0)->findOrFail($id);
         abort_unless($mensalidade->ehAlunoAcademia($aluno), 404);
 
+        $estavaAtrasada = $mensalidade->atrasada($aluno);
+
         if (! $mensalidade->pago($aluno)) {
             $mensalidade->marcarPago($aluno);
         }
+
+        app(PushAvisos::class)->mensalidadeQuitada($aluno, $estavaAtrasada);
 
         return redirect("/professor/{$aluno->id}/aluno")
             ->with('mensagem.sucesso', 'Mensalidade marcada como paga.');
@@ -646,7 +655,11 @@ class ProfessorController extends Controller
         abort_unless($mensalidade->ehAlunoAcademia($aluno), 404);
         abort_unless($mensalidade->pago($aluno), 404);
 
+        $estavaAtrasada = $mensalidade->atrasada($aluno);
+
         $mensalidade->antecipar($aluno);
+
+        app(PushAvisos::class)->mensalidadeQuitada($aluno, $estavaAtrasada);
 
         return redirect("/professor/{$aluno->id}/aluno")
             ->with('mensagem.sucesso', 'Próximo mês marcado como pago.');

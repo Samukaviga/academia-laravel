@@ -20,3 +20,5 @@ Uma spec por fluxo. Status `accepted` descreve o contrato. Desvio do código est
 | [professor-avaliacao-fisica](./professor-avaliacao-fisica.md) | professor | `GET /professor/avaliacao-fisica` |
 | [professor-canais](./professor-canais.md) | professor | `GET /professor/canais` |
 | [professor-configuracoes](./professor-configuracoes.md) | professor | `GET /professor/configuracoes` |
+
+Instalação no celular, cache e tela sem conexão: [pwa](../pwa.md). Avisos do sino no celular: [push](../push.md).

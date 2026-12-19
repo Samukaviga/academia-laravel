@@ -26,6 +26,8 @@ A agenda de avaliação física do professor fica em `GET /professor/avaliacao-f
 
 Os canais da academia ficam em `GET /professor/canais` e `PUT /professor/canais`. O aluno abre `GET /alunos/canais` e consulta os canais preenchidos.
 
+A aplicação instala no celular como PWA. Manifesto, service worker, cache e o que exige rede estão em [pwa](../pwa.md). Os avisos do sino no celular estão em [push](../push.md): `POST /push/inscricao` e `DELETE /push/inscricao`.
+
 ## Camadas
 
 | Camada | Onde |
@@ -38,6 +40,8 @@ Os canais da academia ficam em `GET /professor/canais` e `PUT /professor/canais`
 | Modelos | `app/Models` |
 | Páginas | `resources/js/pages` via Inertia |
 | Menu | `resources/js/components/layout/AppSidebar.tsx` |
+| PWA | `public/manifest.webmanifest`, `public/sw.js`, `public/offline.html`, `public/icons` |
+| Push | `app/Support/PushInscricao.php`, `PushEnvio.php`, `PushAvisos.php` |
 
 A página não chama a API por conta própria. O formulário Inertia posta na rota já definida na spec da tela.
 

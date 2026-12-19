@@ -274,7 +274,7 @@ export function AppSidebar() {
             inert={isMobile && !mobileOpen ? true : undefined}
             aria-hidden={isMobile && !mobileOpen}
             className={cn(
-                'fixed left-0 top-0 z-50 flex h-screen w-[260px] flex-col bg-sidebar transition-transform duration-300',
+                'fixed left-0 top-0 z-50 flex h-dvh w-[260px] flex-col bg-sidebar pt-[env(safe-area-inset-top)] transition-transform duration-300',
                 !isMobile && 'z-40 transition-all',
                 compact && 'w-[72px]',
                 drawerOpen ? 'translate-x-0' : '-translate-x-full',

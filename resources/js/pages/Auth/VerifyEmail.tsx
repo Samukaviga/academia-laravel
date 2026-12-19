@@ -2,6 +2,7 @@ import { Head, router, useForm, usePage } from '@inertiajs/react';
 import type { FormEvent, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import GuestLayout from '@/Layouts/GuestLayout';
+import { apagarInscricaoPush } from '@/lib/push';
 import type { SharedProps } from '@/types';
 
 export default function VerifyEmail() {
@@ -15,7 +16,9 @@ export default function VerifyEmail() {
 
     const sair = (event: FormEvent) => {
         event.preventDefault();
-        router.post('/logout');
+        void apagarInscricaoPush().finally(() => {
+            router.post('/logout');
+        });
     };
 
     return (

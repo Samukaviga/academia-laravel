@@ -45,6 +45,17 @@ class AlertasTroca
         );
     }
 
+    public function alunoNaJanela(User $aluno): bool
+    {
+        if ((int) $aluno->tipo_usuario !== 0 || ! $aluno->ativo || $aluno->data_troca === null) {
+            return false;
+        }
+
+        $limite = Carbon::today()->addDays($this->antecedencia())->toDateString();
+
+        return Carbon::parse($aluno->data_troca)->toDateString() <= $limite;
+    }
+
     public function lista(): array
     {
         $limite = Carbon::today()->addDays($this->antecedencia())->toDateString();

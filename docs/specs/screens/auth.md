@@ -20,6 +20,8 @@ Entrar, criar conta, recuperar senha e sair. O cadastro cria aluno (`tipo_usuari
 
 `GET /` manda o professor para `/professor` e o aluno para `/alunos`.
 
+O login mostra o aviso de instalação do PWA enquanto o app não está em standalone, conforme [pwa](../pwa.md).
+
 ## Aceite
 
 - [ ] Convidado em `/` cai em `/login`

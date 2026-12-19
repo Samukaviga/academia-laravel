@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Support\AlertasTroca;
 use App\Support\AvaliacaoFisicaAgenda;
 use App\Support\Mensalidade;
+use App\Support\PushInscricao;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -69,6 +70,7 @@ class HandleInertiaRequests extends Middleware
                 ? app(Mensalidade::class)->listaAtrasadas()
                 : [],
             'alertasAvaliacao' => fn () => app(AvaliacaoFisicaAgenda::class)->avisosProfessor($user),
+            'vapidPublicKey' => fn () => $user ? app(PushInscricao::class)->chavePublica() : null,
         ];
     }
 }

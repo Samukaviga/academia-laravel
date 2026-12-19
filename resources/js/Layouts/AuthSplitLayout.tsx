@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
+import { PwaAvisos } from '@/components/pwa/PwaAvisos';
 
 const FOTO_LOGIN = '/img/fundo-login.jpg';
 
@@ -89,6 +90,10 @@ export default function AuthSplitLayout({
                                         ) : null}
                                     </div>
                                 </div>
+                            </div>
+
+                            <div className="mb-5 empty:mb-0">
+                                <PwaAvisos />
                             </div>
 
                             {children}

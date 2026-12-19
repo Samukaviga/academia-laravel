@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#0b60ea">
+        <title>Sem conexão — Academia FocusFit</title>
+        <style>
+            :root {
+                color-scheme: light;
+                --background: #f7f9fb;
+                --foreground: #171c26;
+                --muted: #6b7280;
+                --card: #ffffff;
+                --border: #e5e7eb;
+                --primary: #0b60ea;
+                --primary-foreground: #ffffff;
+            }
+            * { box-sizing: border-box; }
+            body {
+                margin: 0;
+                min-height: 100dvh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+                font-family: Inter, system-ui, sans-serif;
+                background: var(--background);
+                color: var(--foreground);
+            }
+            main {
+                width: 100%;
+                max-width: 24rem;
+                padding: 1.5rem;
+                border: 1px solid var(--border);
+                border-radius: 0.75rem;
+                background: var(--card);
+                text-align: center;
+            }
+            img { height: 3.5rem; width: auto; }
+            h1 { margin: 1rem 0 0.5rem; font-size: 1.25rem; }
+            p { margin: 0; color: var(--muted); line-height: 1.5; font-size: 0.95rem; }
+            button {
+                margin-top: 1.25rem;
+                width: 100%;
+                height: 2.75rem;
+                border: 0;
+                border-radius: 0.5rem;
+                background: var(--primary);
+                color: var(--primary-foreground);
+                font-size: 1rem;
+                font-weight: 600;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <img src="/logo/logo-academia.png" alt="Academia FocusFit">
+            <h1>Sem conexão</h1>
+            <p>É preciso internet para entrar, ver o treino atualizado, marcar exercício e concluir.</p>
+            <button type="button" onclick="location.reload()">Tentar de novo</button>
+        </main>
+    </body>
+</html>

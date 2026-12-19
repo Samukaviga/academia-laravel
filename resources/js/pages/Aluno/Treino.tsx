@@ -165,7 +165,7 @@ export default function Treino({ tipo, treinos }: Props) {
                 </section>
             </div>
 
-            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-4 backdrop-blur sm:hidden">
+            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden">
                 <Button asChild className="h-12 w-full text-base">
                     <Link href={`/alunos/${auth.user?.id}/concluir/${tipo}`}>
                         Concluir treino

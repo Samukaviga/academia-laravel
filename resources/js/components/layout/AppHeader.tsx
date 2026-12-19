@@ -13,6 +13,7 @@ import {
 import { useSidebar } from '@/contexts/SidebarContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
+import { apagarInscricaoPush } from '@/lib/push';
 import type { SharedProps } from '@/types';
 
 function tokenCsrf(): string {
@@ -119,13 +120,15 @@ export function AppHeader() {
 
     const logout = () => {
         setLoggingOut(true);
-        router.post('/logout', {}, { onFinish: () => setLoggingOut(false) });
+        void apagarInscricaoPush().finally(() => {
+            router.post('/logout', {}, { onFinish: () => setLoggingOut(false) });
+        });
     };
 
     return (
         <header
             className={cn(
-                'fixed right-0 top-0 z-30 flex h-16 items-center border-b border-border bg-background/95 backdrop-blur transition-all duration-300',
+                'fixed right-0 top-0 z-30 flex h-[calc(4rem+env(safe-area-inset-top))] items-center border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur transition-all duration-300',
                 isMobile ? 'left-0 justify-between px-3' : 'justify-end px-6',
                 !isMobile && (collapsed ? 'left-[72px]' : 'left-[260px]'),
             )}

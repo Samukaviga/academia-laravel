@@ -28,5 +28,8 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="VAPID_PUBLIC_KEY" value="BE0vrRWYea_WeuHMdXlA91_OOCyu0PSEZOLD3P64y1Z5r18WJiqGfRlRFHHHPuuRR63W5rFf6whQqg7c_PiZcKc"/>
+        <env name="VAPID_PRIVATE_KEY" value="F_XKdU5wUAkfBIfiawB3efZOgFfZCZ69HVT8GvDuvr4"/>
+        <env name="VAPID_SUBJECT" value="mailto:focusfit@localhost"/>
     </php>
 </phpunit>
