@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Agrupamento;
 use App\Models\AvaliacaoFisicaAgendamento;
 use App\Models\Exercicio;
+use App\Models\MensalidadePagamento;
 use App\Models\User;
 use Carbon\Carbon;
 
@@ -21,13 +22,13 @@ class DashboardProfessor
     /**
      * @return array<string, mixed>
      */
-    public function dados(): array
+    public function dados(?string $mes = null): array
     {
         $avaliacoes = $this->avaliacoes();
 
         return [
             'modulos' => $this->modulos($avaliacoes['futuras']),
-            'financeiro' => $this->financeiro(),
+            'financeiro' => $this->financeiro($this->mensalidade->competenciaConsulta($mes)),
             'trocas' => $this->trocas(),
             'avaliacoes' => $avaliacoes,
         ];
@@ -71,27 +72,35 @@ class DashboardProfessor
     /**
      * @return array<string, mixed>
      */
-    private function financeiro(): array
+    private function financeiro(string $competencia): array
     {
+        $meses = $this->mensalidade->competenciasDashboard();
+        $rotulo = collect($meses)->firstWhere('valor', $competencia)['rotulo'] ?? $competencia;
+        $mesAtual = $competencia === $this->mensalidade->competenciaAtual();
+
+        if (! $mesAtual) {
+            return $this->financeiroHistorico($competencia, $rotulo, $meses);
+        }
+
         $alunos = $this->alunosAcademiaAtivos();
         $pagos = 0;
         $devendo = 0;
         $atrasados = [];
 
         foreach ($alunos as $aluno) {
-            if ($this->mensalidade->pago($aluno)) {
+            if ($this->mensalidade->pagoNaCompetencia($aluno, $competencia)) {
                 $pagos++;
             } else {
                 $devendo++;
             }
 
-            if ($this->mensalidade->atrasada($aluno)) {
+            if ($this->mensalidade->atrasadaNaCompetencia($aluno, $competencia)) {
                 $atrasados[] = $aluno;
             }
         }
 
-        usort($atrasados, function (User $a, User $b) {
-            $cmp = $this->mensalidade->vencimentoDoMes($a) <=> $this->mensalidade->vencimentoDoMes($b);
+        usort($atrasados, function (User $a, User $b) use ($competencia) {
+            $cmp = $this->mensalidade->vencimentoDaCompetencia($a, $competencia) <=> $this->mensalidade->vencimentoDaCompetencia($b, $competencia);
 
             return $cmp !== 0 ? $cmp : strcasecmp($a->name, $b->name);
         });
@@ -99,6 +108,11 @@ class DashboardProfessor
         $quantidade = count($alunos);
 
         return [
+            'competencia' => $competencia,
+            'rotulo' => $rotulo,
+            'mes_atual' => true,
+            'sem_registro' => false,
+            'meses' => $meses,
             'valor' => $this->mensalidade->valorExibicao(),
             'pagos' => $pagos,
             'devendo' => $devendo,
@@ -111,11 +125,75 @@ class DashboardProfessor
                 ->map(fn (User $aluno) => [
                     'id' => $aluno->id,
                     'nome' => $aluno->name,
-                    'vencimento' => $this->mensalidade->vencimentoDoMes($aluno)->format('d/m/Y'),
+                    'vencimento' => $this->mensalidade->vencimentoDaCompetencia($aluno, $competencia)->format('d/m/Y'),
                 ])
                 ->values()
                 ->all(),
             'lista_total' => count($atrasados),
+        ];
+    }
+
+    /**
+     * @param  list<array{valor: string, rotulo: string}>  $meses
+     * @return array<string, mixed>
+     */
+    private function financeiroHistorico(string $competencia, string $rotulo, array $meses): array
+    {
+        $pagamentos = MensalidadePagamento::query()
+            ->with('aluno:id,name')
+            ->where('competencia', $competencia)
+            ->get();
+
+        $base = [
+            'competencia' => $competencia,
+            'rotulo' => $rotulo,
+            'mes_atual' => false,
+            'meses' => $meses,
+            'valor' => $this->mensalidade->valorExibicao(),
+        ];
+
+        if ($pagamentos->isEmpty()) {
+            return $base + [
+                'sem_registro' => true,
+                'pagos' => 0,
+                'devendo' => 0,
+                'atrasados' => 0,
+                'previsto' => '—',
+                'recebido' => '—',
+                'em_aberto' => '—',
+                'lista' => [],
+                'lista_total' => 0,
+            ];
+        }
+
+        $semValor = $pagamentos->contains(fn (MensalidadePagamento $pagamento) => $pagamento->valor === null);
+        $recebido = $semValor
+            ? '—'
+            : 'R$ '.number_format($pagamentos->sum(fn (MensalidadePagamento $pagamento) => (float) $pagamento->valor), 2, ',', '.');
+
+        $lista = $pagamentos
+            ->sort(function (MensalidadePagamento $a, MensalidadePagamento $b) {
+                return strcasecmp((string) $a->aluno?->name, (string) $b->aluno?->name);
+            })
+            ->take(self::LIMITE_LISTA)
+            ->map(fn (MensalidadePagamento $pagamento) => [
+                'id' => $pagamento->user_id,
+                'nome' => $pagamento->aluno?->name ?? '—',
+                'vencimento' => '',
+            ])
+            ->values()
+            ->all();
+
+        return $base + [
+            'sem_registro' => false,
+            'pagos' => $pagamentos->count(),
+            'devendo' => null,
+            'atrasados' => null,
+            'previsto' => '—',
+            'recebido' => $recebido,
+            'em_aberto' => '—',
+            'lista' => $lista,
+            'lista_total' => $pagamentos->count(),
         ];
     }
 

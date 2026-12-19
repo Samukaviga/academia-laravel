@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Configuracao;
+use App\Models\MensalidadePagamento;
 use App\Models\User;
 use Carbon\Carbon;
 
@@ -46,6 +47,43 @@ class Mensalidade
         return Carbon::today()->format('Y-m');
     }
 
+    public function competenciaConsulta(?string $mes): string
+    {
+        $atual = $this->competenciaAtual();
+
+        if (! is_string($mes) || preg_match('/^\d{4}-\d{2}$/', $mes) !== 1) {
+            return $atual;
+        }
+
+        $minimo = Carbon::today()->startOfMonth()->subMonths(11)->format('Y-m');
+
+        if ($mes > $atual || $mes < $minimo) {
+            return $atual;
+        }
+
+        return $mes;
+    }
+
+    /**
+     * @return list<array{valor: string, rotulo: string}>
+     */
+    public function competenciasDashboard(): array
+    {
+        Carbon::setLocale('pt_BR');
+        $inicio = Carbon::today()->startOfMonth();
+        $meses = [];
+
+        for ($i = 0; $i < 12; $i++) {
+            $data = $inicio->copy()->subMonths($i);
+            $meses[] = [
+                'valor' => $data->format('Y-m'),
+                'rotulo' => $data->translatedFormat('F Y'),
+            ];
+        }
+
+        return $meses;
+    }
+
     public function proximaCompetencia(): string
     {
         return Carbon::today()->startOfMonth()->addMonth()->format('Y-m');
@@ -53,9 +91,14 @@ class Mensalidade
 
     public function pago(User $aluno): bool
     {
+        return $this->pagoNaCompetencia($aluno, $this->competenciaAtual());
+    }
+
+    public function pagoNaCompetencia(User $aluno, string $competencia): bool
+    {
         $pagoAte = $this->competenciaGravada($aluno);
 
-        return $pagoAte !== null && $pagoAte >= $this->competenciaAtual();
+        return $pagoAte !== null && $pagoAte >= $competencia;
     }
 
     public function status(User $aluno): string
@@ -91,14 +134,31 @@ class Mensalidade
 
     public function marcarPago(User $aluno): void
     {
-        $aluno->mensalidade_paga_ate = $this->competenciaAtual();
+        $competencia = $this->competenciaAtual();
+        $aluno->mensalidade_paga_ate = $competencia;
         $aluno->save();
+        $this->registrarPagamento($aluno, $competencia);
     }
 
     public function antecipar(User $aluno): void
     {
-        $aluno->mensalidade_paga_ate = $this->proximaCompetencia();
+        $competencia = $this->proximaCompetencia();
+        $aluno->mensalidade_paga_ate = $competencia;
         $aluno->save();
+        $this->registrarPagamento($aluno, $competencia);
+    }
+
+    public function registrarPagamento(User $aluno, string $competencia): void
+    {
+        MensalidadePagamento::query()->firstOrCreate(
+            [
+                'user_id' => $aluno->id,
+                'competencia' => $competencia,
+            ],
+            [
+                'valor' => $this->valor(),
+            ],
+        );
     }
 
     public function ehAlunoAcademia(User $aluno): bool
@@ -108,25 +168,43 @@ class Mensalidade
 
     public function vencimentoDoMes(User $aluno): ?Carbon
     {
+        return $this->vencimentoDaCompetencia($aluno, $this->competenciaAtual());
+    }
+
+    public function vencimentoDaCompetencia(User $aluno, string $competencia): ?Carbon
+    {
         if (! $this->ehAlunoAcademia($aluno) || $aluno->dia_vencimento === null) {
             return null;
         }
 
-        $hoje = Carbon::today();
-        $dia = min((int) $aluno->dia_vencimento, $hoje->daysInMonth);
+        $inicio = Carbon::createFromFormat('Y-m-d', $competencia.'-01')->startOfMonth();
+        $dia = min((int) $aluno->dia_vencimento, $inicio->daysInMonth);
 
-        return $hoje->copy()->startOfMonth()->day($dia)->startOfDay();
+        return $inicio->copy()->day($dia)->startOfDay();
     }
 
     public function atrasada(User $aluno): bool
     {
-        if ($aluno->ativo === false || $this->pago($aluno)) {
+        return $this->atrasadaNaCompetencia($aluno, $this->competenciaAtual());
+    }
+
+    public function atrasadaNaCompetencia(User $aluno, string $competencia): bool
+    {
+        if ($aluno->ativo === false || $this->pagoNaCompetencia($aluno, $competencia)) {
             return false;
         }
 
-        $vencimento = $this->vencimentoDoMes($aluno);
+        $vencimento = $this->vencimentoDaCompetencia($aluno, $competencia);
 
-        return $vencimento !== null && Carbon::today()->gt($vencimento);
+        if ($vencimento === null) {
+            return false;
+        }
+
+        if ($competencia < $this->competenciaAtual()) {
+            return true;
+        }
+
+        return Carbon::today()->gt($vencimento);
     }
 
     /**

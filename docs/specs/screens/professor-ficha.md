@@ -26,7 +26,7 @@ Mesmos dados da home do aluno, mais o histórico de conclusões desse `id`. Cart
 
 **Liberar treino D** grava `treino_adicional = 1` e permanece na ficha. Com a flag ligada, o botão fica desabilitado com o texto "Treino D liberado". Não há ação para desligar.
 
-Quando a categoria é Academia, a ficha mostra o dia de vencimento, o valor da mensalidade, o status do mês (**Pago** ou **Devendo**) e, se `mensalidade_paga_ate` for posterior ao mês atual, **Pago até** `mm/YYYY`. Sem dia ou sem valor, mostra —. **Marcar pago** grava o mês atual em `mensalidade_paga_ate`. Com o mês atual já pago, o botão fica desabilitado. **Antecipar próximo mês** só aparece com o mês atual pago e grava o mês seguinte. Assinante não mostra esses dados nem essas ações. Assinante em `POST /professor/{id}/aluno/mensalidade/pagar` ou `POST /professor/{id}/aluno/mensalidade/antecipar` responde 404.
+Quando a categoria é Academia, a ficha mostra o dia de vencimento, o valor da mensalidade, o status do mês (**Pago** ou **Devendo**) e, se `mensalidade_paga_ate` for posterior ao mês atual, **Pago até** `mm/YYYY`. Sem dia ou sem valor, mostra —. **Marcar pago** grava o mês atual em `mensalidade_paga_ate` e uma linha em `mensalidade_pagamentos` com o valor da mensalidade naquele momento. Com o mês atual já pago, o botão fica desabilitado. **Antecipar próximo mês** só aparece com o mês atual pago, grava o mês seguinte em `mensalidade_paga_ate` e a linha desse mês no histórico. Sem valor cadastrado, a linha do histórico entra com valor vazio. Assinante não mostra esses dados nem essas ações. Assinante em `POST /professor/{id}/aluno/mensalidade/pagar` ou `POST /professor/{id}/aluno/mensalidade/antecipar` responde 404.
 
 ## Dados
 
@@ -80,6 +80,7 @@ A home do aluno não mostra essa lista.
 - [x] Trocar a categoria ou a assinatura não gera linha no histórico de alterações
 - [x] A ficha da academia mostra vencimento, valor, Pago ou Devendo, e as ações de pagamento
 - [x] Marcar pago e antecipar gravam a competência e não geram linha no histórico
+- [x] Marcar pago e antecipar gravam a linha em `mensalidade_pagamentos`
 - [x] Assinante não mostra mensalidade e as rotas de pagamento respondem 404
 - [ ] O histórico de conclusões é o do aluno aberto, não o do professor
 - [x] Incluir, remover, alterar série ou observação e aplicar treino pronto aparecem nesta ficha

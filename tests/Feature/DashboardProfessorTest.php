@@ -6,6 +6,7 @@ use App\Models\Agrupamento;
 use App\Models\Assinatura;
 use App\Models\AvaliacaoFisicaAgendamento;
 use App\Models\Exercicio;
+use App\Models\MensalidadePagamento;
 use App\Models\User;
 use App\Support\Mensalidade;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -173,7 +174,152 @@ class DashboardProfessorTest extends TestCase
                 ->where('financeiro.lista.0.id', $atrasado->id)
                 ->where('financeiro.lista.0.nome', 'Atrasado')
                 ->where('financeiro.lista.0.vencimento', '10/03/2026')
-                ->where('financeiro.lista_total', 1));
+                ->where('financeiro.lista_total', 1)
+                ->where('financeiro.competencia', '2026-03')
+                ->where('financeiro.mes_atual', true)
+                ->where('financeiro.sem_registro', false)
+                ->has('financeiro.meses', 12));
+    }
+
+    public function test_financeiro_mes_anterior_sem_historico_fica_vazio(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-03-15', 'America/Sao_Paulo'));
+
+        $professor = User::factory()->create(['tipo_usuario' => 1]);
+        app(Mensalidade::class)->definirValor('100.00');
+
+        User::factory()->create([
+            'tipo_usuario' => 0,
+            'name' => 'Pago ate marco',
+            'ativo' => true,
+            'categoria' => 'academia',
+            'dia_vencimento' => 10,
+            'mensalidade_paga_ate' => '2026-03',
+        ]);
+        User::factory()->create([
+            'tipo_usuario' => 0,
+            'name' => 'Devendo fevereiro',
+            'ativo' => true,
+            'categoria' => 'academia',
+            'dia_vencimento' => 20,
+        ]);
+
+        $this->actingAs($professor)
+            ->get('/professor?mes=2026-02')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('financeiro.competencia', '2026-02')
+                ->where('financeiro.mes_atual', false)
+                ->where('financeiro.sem_registro', true)
+                ->where('financeiro.pagos', 0)
+                ->where('financeiro.recebido', '—')
+                ->has('financeiro.lista', 0)
+                ->where('financeiro.lista_total', 0));
+
+        $this->actingAs($professor)
+            ->get('/professor?mes=2026-04')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('financeiro.competencia', '2026-03')
+                ->where('financeiro.mes_atual', true));
+
+        $this->actingAs($professor)
+            ->get('/professor?mes=2025-03')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('financeiro.competencia', '2026-03'));
+
+        $this->actingAs($professor)
+            ->get('/professor?mes=invalido')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('financeiro.competencia', '2026-03'));
+    }
+
+    public function test_financeiro_mes_anterior_mostra_pagamentos_gravados(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-03-15', 'America/Sao_Paulo'));
+
+        $professor = User::factory()->create(['tipo_usuario' => 1]);
+        app(Mensalidade::class)->definirValor('100.00');
+
+        $bruno = User::factory()->create([
+            'tipo_usuario' => 0,
+            'name' => 'Bruno',
+            'ativo' => true,
+            'categoria' => 'academia',
+        ]);
+        $ana = User::factory()->create([
+            'tipo_usuario' => 0,
+            'name' => 'Ana',
+            'ativo' => false,
+            'categoria' => 'academia',
+        ]);
+        User::factory()->create([
+            'tipo_usuario' => 0,
+            'name' => 'Sem historico',
+            'ativo' => true,
+            'categoria' => 'academia',
+            'mensalidade_paga_ate' => '2026-03',
+        ]);
+
+        MensalidadePagamento::query()->create([
+            'user_id' => $bruno->id,
+            'competencia' => '2026-02',
+            'valor' => '90.00',
+        ]);
+        MensalidadePagamento::query()->create([
+            'user_id' => $ana->id,
+            'competencia' => '2026-02',
+            'valor' => '90.00',
+        ]);
+
+        $this->actingAs($professor)
+            ->get('/professor?mes=2026-02')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('financeiro.competencia', '2026-02')
+                ->where('financeiro.mes_atual', false)
+                ->where('financeiro.sem_registro', false)
+                ->where('financeiro.pagos', 2)
+                ->where('financeiro.devendo', null)
+                ->where('financeiro.atrasados', null)
+                ->where('financeiro.previsto', '—')
+                ->where('financeiro.recebido', 'R$ 180,00')
+                ->where('financeiro.em_aberto', '—')
+                ->has('financeiro.lista', 2)
+                ->where('financeiro.lista.0.id', $ana->id)
+                ->where('financeiro.lista.0.nome', 'Ana')
+                ->where('financeiro.lista.1.id', $bruno->id)
+                ->where('financeiro.lista_total', 2));
+    }
+
+    public function test_pagamento_do_mes_aparece_no_dashboard_quando_o_mes_fecha(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-03-15', 'America/Sao_Paulo'));
+
+        $professor = User::factory()->create(['tipo_usuario' => 1]);
+        $aluno = User::factory()->create([
+            'tipo_usuario' => 0,
+            'name' => 'Pago em marco',
+            'ativo' => true,
+            'categoria' => 'academia',
+        ]);
+        app(Mensalidade::class)->definirValor('100.00');
+
+        $this->actingAs($professor)
+            ->post('/professor/'.$aluno->id.'/aluno/mensalidade/pagar')
+            ->assertRedirect('/professor/'.$aluno->id.'/aluno');
+
+        Carbon::setTestNow(Carbon::parse('2026-04-01', 'America/Sao_Paulo'));
+
+        $this->actingAs($professor)
+            ->get('/professor?mes=2026-03')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('financeiro.competencia', '2026-03')
+                ->where('financeiro.mes_atual', false)
+                ->where('financeiro.sem_registro', false)
+                ->where('financeiro.pagos', 1)
+                ->where('financeiro.recebido', 'R$ 100,00')
+                ->where('financeiro.lista.0.id', $aluno->id));
     }
 
     public function test_sem_valor_de_mensalidade_os_reais_aparecem_como_traco(): void

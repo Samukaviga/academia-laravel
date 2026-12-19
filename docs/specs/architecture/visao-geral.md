@@ -20,7 +20,7 @@ O professor cadastra exercícios, monta treinos prontos e atribui treinos aos al
 
 Rotas de professor ficam no grupo de middleware `teste`, que só deixa passar `tipo_usuario = 1`. Qualquer outro autenticado volta para `/alunos`.
 
-Configurações do professor incluem o catálogo de planos, o de assinaturas e o valor da mensalidade: `POST /professor/configuracoes/assinaturas`, `PUT /professor/configuracoes/assinaturas/{id}`, `DELETE /professor/configuracoes/assinaturas/{id}` e `PUT /professor/configuracoes/mensalidade`. O pagamento do aluno da academia fica em `POST /professor/{id}/aluno/mensalidade/pagar` e `POST /professor/{id}/aluno/mensalidade/antecipar`.
+Configurações do professor incluem o catálogo de planos, o de assinaturas e o valor da mensalidade: `POST /professor/configuracoes/assinaturas`, `PUT /professor/configuracoes/assinaturas/{id}`, `DELETE /professor/configuracoes/assinaturas/{id}` e `PUT /professor/configuracoes/mensalidade`. O pagamento do aluno da academia fica em `POST /professor/{id}/aluno/mensalidade/pagar` e `POST /professor/{id}/aluno/mensalidade/antecipar`. Cada uma dessas ações grava `mensalidade_paga_ate` e uma linha em `mensalidade_pagamentos`.
 
 A agenda de avaliação física do professor fica em `GET /professor/avaliacao-fisica`, com gravação de duração e intervalo, faixas, bloqueios semanais, bloqueios por data, marcação, cancelamento e reagendamento. O aluno abre `GET /alunos/avaliacao-fisica`, marca o próprio horário e cancela o próprio agendamento.
 

@@ -38,6 +38,19 @@ A mensalidade está **atrasada** quando o aluno está ativo (`ativo = 1`), é da
 
 Cadastro novo e aluno já existente entram sem dia de vencimento e sem pagamento.
 
+## Pagamento da mensalidade (`mensalidade_pagamentos`)
+
+Cada pagamento gravado daqui para frente. Não substitui `mensalidade_paga_ate`: esse campo continua dizendo se o mês atual está pago.
+
+| Campo | Uso |
+|-------|-----|
+| `user_id` | Aluno |
+| `competencia` | Mês pago, `YYYY-MM` |
+| `valor` | Mensalidade da academia na hora do pagamento. Vazio se não havia valor cadastrado |
+| `created_at` | Data e hora da gravação |
+
+Uma linha por aluno e competência. **Marcar pago** grava o mês atual. **Antecipar próximo mês** grava o mês seguinte. Assinante não gera linha. A migração preenche só o mês atual, e o seguinte se já estiver antecipado, para aluno com `mensalidade_paga_ate` cobrindo essa competência. Meses anteriores não são reconstruídos.
+
 ## Plano (`planos`)
 
 Catálogo da academia. Não pertence a um professor. O plano é o nome vinculado ao aluno. Não altera treino, preço nem cobrança.

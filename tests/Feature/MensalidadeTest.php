@@ -126,6 +126,11 @@ class MensalidadeTest extends TestCase
             ->assertRedirect('/professor/'.$aluno->id.'/aluno');
 
         $this->assertSame('2026-03', $aluno->fresh()->mensalidade_paga_ate);
+        $this->assertDatabaseHas('mensalidade_pagamentos', [
+            'user_id' => $aluno->id,
+            'competencia' => '2026-03',
+            'valor' => null,
+        ]);
         $this->assertDatabaseCount('treino_alteracao', 0);
 
         $this->actingAs($professor)
@@ -135,6 +140,25 @@ class MensalidadeTest extends TestCase
                 ->where('mensalidade.status', 'Pago')
                 ->where('mensalidade.pago', true)
                 ->where('mensalidade.pago_ate', null));
+    }
+
+    public function test_marcar_pago_grava_o_valor_da_mensalidade_no_historico(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-03-15', 'America/Sao_Paulo'));
+
+        $professor = User::factory()->create(['tipo_usuario' => 1]);
+        $aluno = User::factory()->create(['tipo_usuario' => 0]);
+        app(Mensalidade::class)->definirValor('95.00');
+
+        $this->actingAs($professor)
+            ->post('/professor/'.$aluno->id.'/aluno/mensalidade/pagar')
+            ->assertRedirect('/professor/'.$aluno->id.'/aluno');
+
+        $this->assertDatabaseHas('mensalidade_pagamentos', [
+            'user_id' => $aluno->id,
+            'competencia' => '2026-03',
+            'valor' => '95.00',
+        ]);
     }
 
     public function test_na_virada_do_mes_quem_pagou_so_o_mes_anterior_volta_a_devendo(): void
@@ -172,6 +196,14 @@ class MensalidadeTest extends TestCase
             ->assertRedirect('/professor/'.$aluno->id.'/aluno');
 
         $this->assertSame('2026-04', $aluno->fresh()->mensalidade_paga_ate);
+        $this->assertDatabaseHas('mensalidade_pagamentos', [
+            'user_id' => $aluno->id,
+            'competencia' => '2026-04',
+        ]);
+        $this->assertDatabaseMissing('mensalidade_pagamentos', [
+            'user_id' => $aluno->id,
+            'competencia' => '2026-03',
+        ]);
         $this->assertDatabaseCount('treino_alteracao', 0);
 
         $this->actingAs($professor)

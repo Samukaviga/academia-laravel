@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     CalendarClock,
     ClipboardList,
@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import AppLayout from '@/Layouts/AppLayout';
 import { cn } from '@/lib/utils';
 
@@ -53,10 +55,15 @@ type Props = {
         mensalidade: { valor: string };
     };
     financeiro: {
+        competencia: string;
+        rotulo: string;
+        mes_atual: boolean;
+        sem_registro: boolean;
+        meses: { valor: string; rotulo: string }[];
         valor: string;
         pagos: number;
-        devendo: number;
-        atrasados: number;
+        devendo: number | null;
+        atrasados: number | null;
         previsto: string;
         recebido: string;
         em_aberto: string;
@@ -77,8 +84,8 @@ type Props = {
     };
 };
 
-function numero(valor: number): string {
-    return valor.toLocaleString('pt-BR');
+function numero(valor: number | null): string {
+    return valor === null ? '—' : valor.toLocaleString('pt-BR');
 }
 
 function contagem(valor: number, singular: string, plural: string): string {
@@ -179,59 +186,109 @@ export default function Dashboard({ modulos, financeiro, trocas, avaliacoes }: P
                 <Secao
                     titulo="Financeiro do mês"
                     acao={
-                        <div className="flex flex-wrap gap-3 text-sm">
-                            <Link
-                                href="/professor/alunos?situacao=ativos&categoria=academia&pagamento=pago"
-                                className="text-primary underline-offset-4 hover:underline"
-                            >
-                                Ver pagos
-                            </Link>
-                            <Link
-                                href="/professor/alunos?situacao=ativos&categoria=academia&pagamento=devendo"
-                                className="text-primary underline-offset-4 hover:underline"
-                            >
-                                Ver devendo
-                            </Link>
+                        <div className="flex flex-wrap items-end gap-3">
+                            <div className="min-w-[11rem]">
+                                <Label htmlFor="mes-financeiro" className="text-xs font-medium text-muted-foreground">
+                                    Mês
+                                </Label>
+                                <Select
+                                    id="mes-financeiro"
+                                    value={financeiro.competencia}
+                                    className="mt-1.5"
+                                    onChange={(event) => {
+                                        const mes = event.target.value;
+                                        router.get(
+                                            '/professor',
+                                            mes === financeiro.meses[0]?.valor ? {} : { mes },
+                                            {
+                                                only: ['financeiro'],
+                                                preserveState: true,
+                                                preserveScroll: true,
+                                                replace: true,
+                                            },
+                                        );
+                                    }}
+                                >
+                                    {financeiro.meses.map((mes) => (
+                                        <option key={mes.valor} value={mes.valor}>
+                                            {mes.rotulo}
+                                        </option>
+                                    ))}
+                                </Select>
+                            </div>
+                            {financeiro.mes_atual ? (
+                                <div className="flex flex-wrap gap-3 pb-2 text-sm">
+                                    <Link
+                                        href="/professor/alunos?situacao=ativos&categoria=academia&pagamento=pago"
+                                        className="text-primary underline-offset-4 hover:underline"
+                                    >
+                                        Ver pagos
+                                    </Link>
+                                    <Link
+                                        href="/professor/alunos?situacao=ativos&categoria=academia&pagamento=devendo"
+                                        className="text-primary underline-offset-4 hover:underline"
+                                    >
+                                        Ver devendo
+                                    </Link>
+                                </div>
+                            ) : null}
                         </div>
                     }
                 >
-                    <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
-                        <Wallet className="h-4 w-4" />
-                        Valor da mensalidade: <span className="font-medium text-foreground">{financeiro.valor}</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-                        <Numero rotulo="Pagos" valor={numero(financeiro.pagos)} tom="text-success" />
-                        <Numero rotulo="Devendo" valor={numero(financeiro.devendo)} tom="text-amber-600 dark:text-amber-400" />
-                        <Numero rotulo="Atrasados" valor={numero(financeiro.atrasados)} tom="text-destructive" />
-                        <Numero rotulo="Previsto" valor={financeiro.previsto} />
-                        <Numero rotulo="Recebido" valor={financeiro.recebido} />
-                        <Numero rotulo="Em aberto" valor={financeiro.em_aberto} />
-                    </div>
-                    <div className="mt-4">
-                        <p className="mb-2 text-sm font-medium text-foreground">Mensalidades atrasadas</p>
-                        {financeiro.lista.length === 0 ? (
-                            <ListaVazia texto="Nenhuma mensalidade atrasada." />
-                        ) : (
-                            <ul className="divide-y divide-border rounded-lg border border-border">
-                                {financeiro.lista.map((item) => (
-                                    <li key={item.id}>
-                                        <Link
-                                            href={`/professor/${item.id}/aluno`}
-                                            className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm hover:bg-accent/40"
-                                        >
-                                            <span className="truncate font-medium text-foreground">{item.nome}</span>
-                                            <span className="shrink-0 text-muted-foreground">{item.vencimento}</span>
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                        {financeiro.lista_total > financeiro.lista.length ? (
-                            <p className="mt-2 text-xs text-muted-foreground">
-                                Mostrando {financeiro.lista.length} de {financeiro.lista_total}. Abra a ficha pelo sino ou pela lista de alunos.
+                    {financeiro.sem_registro ? (
+                        <ListaVazia texto="Nenhum registro de mensalidade neste mês." />
+                    ) : (
+                        <>
+                            <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
+                                <Wallet className="h-4 w-4" />
+                                Valor da mensalidade: <span className="font-medium text-foreground">{financeiro.valor}</span>
+                            </div>
+                            <p className="mb-4 text-xs text-muted-foreground">
+                                {financeiro.mes_atual
+                                    ? `${financeiro.rotulo}. Os números usam o pagamento gravado hoje e os alunos ativos da academia.`
+                                    : `${financeiro.rotulo}. Pagamentos gravados neste mês.`}
                             </p>
-                        ) : null}
-                    </div>
+                            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+                                <Numero rotulo="Pagos" valor={numero(financeiro.pagos)} tom="text-success" />
+                                <Numero rotulo="Devendo" valor={numero(financeiro.devendo)} tom="text-amber-600 dark:text-amber-400" />
+                                <Numero rotulo="Atrasados" valor={numero(financeiro.atrasados)} tom="text-destructive" />
+                                <Numero rotulo="Previsto" valor={financeiro.previsto} />
+                                <Numero rotulo="Recebido" valor={financeiro.recebido} />
+                                <Numero rotulo="Em aberto" valor={financeiro.em_aberto} />
+                            </div>
+                            <div className="mt-4">
+                                <p className="mb-2 text-sm font-medium text-foreground">
+                                    {financeiro.mes_atual ? 'Mensalidades atrasadas' : 'Mensalidades pagas'}
+                                </p>
+                                {financeiro.lista.length === 0 ? (
+                                    <ListaVazia texto={financeiro.mes_atual ? 'Nenhuma mensalidade atrasada.' : 'Nenhum pagamento neste mês.'} />
+                                ) : (
+                                    <ul className="divide-y divide-border rounded-lg border border-border">
+                                        {financeiro.lista.map((item) => (
+                                            <li key={item.id}>
+                                                <Link
+                                                    href={`/professor/${item.id}/aluno`}
+                                                    className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm hover:bg-accent/40"
+                                                >
+                                                    <span className="truncate font-medium text-foreground">{item.nome}</span>
+                                                    {item.vencimento ? (
+                                                        <span className="shrink-0 text-muted-foreground">{item.vencimento}</span>
+                                                    ) : null}
+                                                </Link>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                                {financeiro.lista_total > financeiro.lista.length ? (
+                                    <p className="mt-2 text-xs text-muted-foreground">
+                                        {financeiro.mes_atual
+                                            ? `Mostrando ${financeiro.lista.length} de ${financeiro.lista_total}. Abra a ficha pelo sino ou pela lista de alunos.`
+                                            : `Mostrando ${financeiro.lista.length} de ${financeiro.lista_total}.`}
+                                    </p>
+                                ) : null}
+                            </div>
+                        </>
+                    )}
                 </Secao>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

@@ -3,13 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Support\DashboardProfessor;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function index(DashboardProfessor $dashboard): Response
+    public function index(Request $request, DashboardProfessor $dashboard): Response
     {
-        return Inertia::render('Professor/Dashboard', $dashboard->dados());
+        $mes = $request->query('mes');
+
+        return Inertia::render('Professor/Dashboard', $dashboard->dados(is_string($mes) ? $mes : null));
     }
 }
