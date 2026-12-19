@@ -35,6 +35,7 @@ class AvaliacaoFisicaController extends Controller
             'bloqueios' => fn () => $agenda->bloqueios(),
             'alunos' => fn () => $agenda->alunosAtivos(),
             'livresHorizonte' => fn () => $agenda->livresHorizonte(),
+            'datasComAgendamento' => fn () => $agenda->datasComAgendamento(),
         ]);
     }
 

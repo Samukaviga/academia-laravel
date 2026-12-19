@@ -34,7 +34,8 @@ class AvaliacaoFisicaTest extends TestCase
                 ->component('Professor/AvaliacaoFisica')
                 ->where('duracao', 60)
                 ->where('intervalo', 0)
-                ->where('data', '2026-12-21'));
+                ->where('data', '2026-12-21')
+                ->where('datasComAgendamento', []));
     }
 
     public function test_config_grava_e_recusa_fora_da_faixa(): void
@@ -271,7 +272,45 @@ class AvaliacaoFisicaTest extends TestCase
         $this->actingAs($professor)
             ->get('/professor/avaliacao-fisica?data=2026-12-21')
             ->assertInertia(fn (Assert $page) => $page
-                ->where('slots.2.estado', 'disponivel'));
+                ->where('slots.2.estado', 'disponivel')
+                ->where('datasComAgendamento', []));
+    }
+
+    public function test_calendario_marca_dia_com_agendamento_e_ignora_cancelado(): void
+    {
+        Carbon::setTestNow('2026-12-21 07:00:00');
+        $professor = User::factory()->create(['tipo_usuario' => 1]);
+        $aluno = User::factory()->create(['tipo_usuario' => 0, 'ativo' => 1]);
+        $this->criarFaixaSegunda();
+
+        $this->actingAs($professor)
+            ->get('/professor/avaliacao-fisica')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('datasComAgendamento', []));
+
+        $this->actingAs($professor)
+            ->post('/professor/avaliacao-fisica/agendamentos', [
+                'aluno_id' => $aluno->id,
+                'data' => '2026-12-21',
+                'hora_inicio' => '08:00',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($professor)
+            ->get('/professor/avaliacao-fisica?data=2026-12-21')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('datasComAgendamento', ['2026-12-21']));
+
+        $agendamento = AvaliacaoFisicaAgendamento::query()->firstOrFail();
+
+        $this->actingAs($professor)
+            ->post('/professor/avaliacao-fisica/agendamentos/'.$agendamento->id.'/cancelar')
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($professor)
+            ->get('/professor/avaliacao-fisica?data=2026-12-21')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('datasComAgendamento', []));
     }
 
     public function test_aluno_cancela_o_proprio_e_nao_o_de_outro(): void

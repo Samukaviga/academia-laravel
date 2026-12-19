@@ -231,6 +231,23 @@ class AvaliacaoFisicaAgenda
         ));
     }
 
+    /**
+     * @return list<string>
+     */
+    public function datasComAgendamento(): array
+    {
+        return AvaliacaoFisicaAgendamento::query()
+            ->where('status', self::STATUS_AGENDADO)
+            ->whereDate('data', '>=', $this->hoje()->toDateString())
+            ->whereDate('data', '<=', $this->fimHorizonte()->toDateString())
+            ->orderBy('data')
+            ->get(['data'])
+            ->map(fn (AvaliacaoFisicaAgendamento $agendamento) => $agendamento->data->toDateString())
+            ->unique()
+            ->values()
+            ->all();
+    }
+
     public function livresHorizonte(): array
     {
         $this->carregarHorizonte();

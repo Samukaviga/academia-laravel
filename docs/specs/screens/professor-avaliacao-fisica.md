@@ -36,6 +36,8 @@ Trocar o dia, salvar duração, incluir ou remover faixa, bloquear, marcar, canc
 
 A agenda é da academia. Não há uma grade por professor.
 
+A aba Agenda mostra um calendário mensal e a lista de horários do dia escolhido. Em tela larga o calendário fica à esquerda e a lista à direita. Quando a largura não comporta as duas colunas, o calendário fica acima da lista. O calendário cobre o horizonte de hoje até hoje mais 60 dias. Dias fora desse intervalo ficam desabilitados. Um dia com pelo menos um agendamento `agendado` aparece marcado. Escolher o dia no calendário troca a lista sem recarregar a página inteira. A aba e a rolagem permanecem.
+
 ## Disponibilidade
 
 Mostra duração, intervalo e as faixas de cada dia da semana, de segunda a domingo.
@@ -57,7 +59,7 @@ Mudar duração, intervalo ou faixa não cancela agendamento. A grade nova vale 
 
 ## Agenda
 
-Lista os horários do dia escolhido, do mais cedo para o mais tarde. Cada linha mostra início e fim, e um destes estados:
+O calendário escolhe o dia. A lista ao lado mostra o dia escolhido por extenso e os horários desse dia, do mais cedo para o mais tarde. Cada linha mostra início e fim, e um destes estados:
 
 | Estado | Quando |
 |--------|--------|
@@ -94,3 +96,5 @@ Incluir abre um diálogo: data, opção de dia inteiro ou trecho, e motivo opcio
 - [x] Cancelar libera o horário; reagendar troca data e hora
 - [x] Aluno autenticado recebe "Acesso negado." e vai para `/alunos`
 - [x] Trocar o dia e salvar duração atualizam a mesma tela, com a aba e a rolagem no lugar
+- [x] O calendário marca o dia com agendamento
+- [x] Escolher o dia no calendário atualiza a lista da agenda

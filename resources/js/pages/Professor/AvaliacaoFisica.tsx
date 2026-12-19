@@ -1,6 +1,7 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { Ban, CalendarDays, Clock, Plus, type LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { AvaliacaoCalendario } from '@/components/avaliacao/AvaliacaoCalendario';
 import { AvaliacaoDialog } from '@/components/avaliacao/AvaliacaoDialog';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -66,6 +67,7 @@ type Props = {
     bloqueios: Bloqueio[];
     alunos: { id: number; nome: string }[];
     livresHorizonte: Livre[];
+    datasComAgendamento: string[];
 };
 
 type Secao = 'agenda' | 'disponibilidade' | 'bloqueios';
@@ -78,7 +80,7 @@ const VISITA = {
     async: true,
 } as const;
 
-const PROPS_AGENDA = ['data', 'slots', 'livresHorizonte', 'flash'] as const;
+const PROPS_AGENDA = ['data', 'slots', 'livresHorizonte', 'datasComAgendamento', 'flash'] as const;
 const PROPS_FAIXA = ['faixas', 'slots', 'livresHorizonte', 'flash'] as const;
 const PROPS_BLOQUEIO = ['bloqueios', 'slots', 'livresHorizonte', 'flash'] as const;
 const PROPS_CONFIG = ['duracao', 'intervalo', 'slots', 'livresHorizonte', 'flash'] as const;
@@ -140,6 +142,18 @@ function classeEstado(estado: Slot['estado']): string {
     return 'border-border bg-muted text-muted-foreground';
 }
 
+function diaPorExtenso(valor: string): string {
+    const [ano, mes, dia] = valor.split('-').map(Number);
+    const texto = new Intl.DateTimeFormat('pt-BR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    }).format(new Date(ano, mes - 1, dia));
+
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
 export default function AvaliacaoFisica({
     data,
     dataMin,
@@ -152,6 +166,7 @@ export default function AvaliacaoFisica({
     bloqueios,
     alunos,
     livresHorizonte,
+    datasComAgendamento,
 }: Props) {
     const errosPagina = usePage().props.errors as Partial<Record<string, string>>;
     const [secao, setSecao] = useState<Secao>(() => secaoInicial(errosPagina));
@@ -207,6 +222,10 @@ export default function AvaliacaoFisica({
     };
 
     const trocarData = (proxima: string) => {
+        if (!proxima || proxima === dia) {
+            return;
+        }
+
         setDia(proxima);
         setAtualizando(true);
         router.get('/professor/avaliacao-fisica', { data: proxima }, {
@@ -325,112 +344,115 @@ export default function AvaliacaoFisica({
 
                     <div>
                         <section role="tabpanel" id="painel-agenda" aria-labelledby="secao-agenda" hidden={secao !== 'agenda'}>
-                            <header className="flex flex-col gap-3 border-b border-border bg-muted/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between md:px-6">
-                                <div>
-                                    <h2 className="font-semibold text-foreground">Agenda</h2>
-                                    <p className="text-xs text-muted-foreground">Horários livres, ocupados e bloqueados do dia.</p>
-                                </div>
-                                <div>
-                                    <Label htmlFor="data-agenda">Dia</Label>
-                                    <Input
-                                        id="data-agenda"
-                                        type="date"
-                                        min={dataMin}
-                                        max={dataMax}
-                                        className="mt-1.5"
-                                        value={dia}
-                                        onChange={(event) => trocarData(event.target.value)}
-                                    />
-                                </div>
+                            <header className="border-b border-border bg-muted/50 px-4 py-3 md:px-6">
+                                <h2 className="font-semibold text-foreground">Agenda</h2>
+                                <p className="text-xs text-muted-foreground">Horários livres, ocupados e bloqueados do dia.</p>
                             </header>
 
-                            <div className={cn('space-y-3 p-4 transition-opacity md:p-6', atualizando && 'opacity-60')}>
-                                <InputError message={errosPagina.agendamento} />
-                                {atualizando ? (
-                                    <p className="text-sm text-muted-foreground">Atualizando horários...</p>
-                                ) : null}
-                                {slots.length === 0 ? (
-                                    <p className="text-sm text-muted-foreground">Nenhum horário neste dia.</p>
-                                ) : (
-                                    <ul className="divide-y divide-border">
-                                        {slots.map((slot) => (
-                                            <li
-                                                key={`${slot.hora_inicio}-${slot.hora_fim}`}
-                                                className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
-                                            >
-                                                <div className="min-w-0">
-                                                    <p className="font-medium text-foreground">
-                                                        {slot.hora_inicio}–{slot.hora_fim}
-                                                    </p>
-                                                    {slot.agendamento ? (
-                                                        <p className="text-sm text-muted-foreground">{slot.agendamento.aluno}</p>
-                                                    ) : null}
-                                                </div>
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <span
-                                                        className={cn(
-                                                            'inline-flex rounded-full border px-2 py-0.5 text-xs font-medium',
-                                                            classeEstado(slot.estado),
-                                                        )}
-                                                    >
-                                                        {ROTULO_ESTADO[slot.estado]}
-                                                    </span>
-                                                    {slot.estado === 'disponivel' ? (
-                                                        <Button
-                                                            type="button"
-                                                            size="sm"
-                                                            disabled={atualizando}
-                                                            onClick={() => {
-                                                                formMarcar.clearErrors();
-                                                                formMarcar.setData({
-                                                                    aluno_id: '',
-                                                                    data,
-                                                                    hora_inicio: slot.hora_inicio,
-                                                                    data_agenda: data,
-                                                                });
-                                                                setMarcando(slot);
-                                                            }}
+                            <div className="grid gap-6 p-4 xl:grid-cols-[320px_minmax(0,1fr)] md:p-6">
+                                <div className="max-w-sm xl:sticky xl:top-20 xl:max-w-none xl:self-start">
+                                    <AvaliacaoCalendario
+                                        selecionada={dia}
+                                        dataMin={dataMin}
+                                        dataMax={dataMax}
+                                        datasComAgendamento={datasComAgendamento}
+                                        desabilitado={atualizando}
+                                        onSelecionar={trocarData}
+                                    />
+                                </div>
+
+                                <div className={cn('min-w-0 space-y-3 transition-opacity', atualizando && 'opacity-60')}>
+                                    <div>
+                                        <h3 className="font-semibold text-foreground">{diaPorExtenso(dia)}</h3>
+                                        <p className="text-xs text-muted-foreground">Horários do dia escolhido.</p>
+                                    </div>
+                                    <InputError message={errosPagina.agendamento} />
+                                    {atualizando ? (
+                                        <p className="text-sm text-muted-foreground">Atualizando horários...</p>
+                                    ) : null}
+                                    {slots.length === 0 ? (
+                                        <p className="text-sm text-muted-foreground">Nenhum horário neste dia.</p>
+                                    ) : (
+                                        <ul className="divide-y divide-border">
+                                            {slots.map((slot) => (
+                                                <li
+                                                    key={`${slot.hora_inicio}-${slot.hora_fim}`}
+                                                    className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+                                                >
+                                                    <div className="min-w-0">
+                                                        <p className="whitespace-nowrap font-medium text-foreground">
+                                                            {slot.hora_inicio}–{slot.hora_fim}
+                                                        </p>
+                                                        {slot.agendamento ? (
+                                                            <p className="text-sm text-muted-foreground">{slot.agendamento.aluno}</p>
+                                                        ) : null}
+                                                    </div>
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span
+                                                            className={cn(
+                                                                'inline-flex rounded-full border px-2 py-0.5 text-xs font-medium',
+                                                                classeEstado(slot.estado),
+                                                            )}
                                                         >
-                                                            Marcar
-                                                        </Button>
-                                                    ) : null}
-                                                    {slot.agendamento ? (
-                                                        <>
+                                                            {ROTULO_ESTADO[slot.estado]}
+                                                        </span>
+                                                        {slot.estado === 'disponivel' ? (
                                                             <Button
                                                                 type="button"
                                                                 size="sm"
-                                                                variant="outline"
+                                                                disabled={atualizando}
                                                                 onClick={() => {
-                                                                    const atual = slot.agendamento;
-                                                                    if (!atual) {
-                                                                        return;
-                                                                    }
-                                                                    formReagendar.clearErrors();
-                                                                    formReagendar.setData({
-                                                                        data: atual.data,
-                                                                        hora_inicio: '',
+                                                                    formMarcar.clearErrors();
+                                                                    formMarcar.setData({
+                                                                        aluno_id: '',
+                                                                        data,
+                                                                        hora_inicio: slot.hora_inicio,
                                                                         data_agenda: data,
                                                                     });
-                                                                    setReagendando(atual);
+                                                                    setMarcando(slot);
                                                                 }}
                                                             >
-                                                                Reagendar
+                                                                Marcar
                                                             </Button>
-                                                            <Button
-                                                                type="button"
-                                                                size="sm"
-                                                                variant="destructive"
-                                                                onClick={() => setCancelando(slot.agendamento)}
-                                                            >
-                                                                Cancelar
-                                                            </Button>
-                                                        </>
-                                                    ) : null}
-                                                </div>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
+                                                        ) : null}
+                                                        {slot.agendamento ? (
+                                                            <>
+                                                                <Button
+                                                                    type="button"
+                                                                    size="sm"
+                                                                    variant="outline"
+                                                                    onClick={() => {
+                                                                        const atual = slot.agendamento;
+                                                                        if (!atual) {
+                                                                            return;
+                                                                        }
+                                                                        formReagendar.clearErrors();
+                                                                        formReagendar.setData({
+                                                                            data: atual.data,
+                                                                            hora_inicio: '',
+                                                                            data_agenda: data,
+                                                                        });
+                                                                        setReagendando(atual);
+                                                                    }}
+                                                                >
+                                                                    Reagendar
+                                                                </Button>
+                                                                <Button
+                                                                    type="button"
+                                                                    size="sm"
+                                                                    variant="destructive"
+                                                                    onClick={() => setCancelando(slot.agendamento)}
+                                                                >
+                                                                    Cancelar
+                                                                </Button>
+                                                            </>
+                                                        ) : null}
+                                                    </div>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                </div>
                             </div>
                         </section>
 
