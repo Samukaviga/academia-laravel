@@ -34,7 +34,7 @@ class AvaliacaoFisicaController extends Controller
             'slots' => fn () => $agenda->slotsDoDia($data),
             'bloqueios' => fn () => $agenda->bloqueios(),
             'alunos' => fn () => $agenda->alunosAtivos(),
-            'livresHorizonte' => fn () => $agenda->livresHorizonte(),
+            'livresHorizonte' => Inertia::optional(fn () => $agenda->livresHorizonte()),
             'datasComAgendamento' => fn () => $agenda->datasComAgendamento(),
         ]);
     }
@@ -169,14 +169,15 @@ class AvaliacaoFisicaController extends Controller
         }
 
         $data = $agenda->dataConsulta($request->query('data'));
+        $agendamento = $agenda->agendamentoFuturo($usuario);
 
         return Inertia::render('Aluno/AvaliacaoFisica', [
             'data' => $data->toDateString(),
             'dataMin' => $agenda->hoje()->toDateString(),
             'dataMax' => $agenda->fimHorizonte()->toDateString(),
             'ativo' => (bool) $usuario->ativo,
-            'agendamento' => fn () => $agenda->agendamentoFuturo($usuario),
-            'slots' => fn () => $agenda->agendamentoFuturo($usuario) || ! $usuario->ativo ? [] : $agenda->livresDoDia($data),
+            'agendamento' => $agendamento,
+            'slots' => $agendamento || ! $usuario->ativo ? [] : $agenda->livresDoDia($data),
         ]);
     }
 

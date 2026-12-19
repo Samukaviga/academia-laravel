@@ -11,7 +11,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(\App\Support\AvaliacaoFisicaHorario::class);
+        $this->app->scoped(\App\Support\AvaliacaoFisicaGrade::class);
+        $this->app->scoped(\App\Support\AvaliacaoFisicaMarcacao::class);
+        $this->app->scoped(\App\Support\AvaliacaoFisicaTela::class);
     }
 
     /**

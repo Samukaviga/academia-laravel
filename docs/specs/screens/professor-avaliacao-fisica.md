@@ -30,7 +30,7 @@ Professor (`tipo_usuario = 1`), no middleware `teste`. Aluno autenticado recebe 
 
 `GET /professor/avaliacao-fisica` aceita `data` no formato `Y-m-d`. Data vazia, inválida ou fora do horizonte abre o dia de hoje. O horizonte vai de hoje até hoje mais 60 dias, no fuso da aplicação.
 
-As seções são **Agenda**, **Disponibilidade** e **Bloqueios**, em abas na mesma página. A aba escolhida permanece nesta sessão do navegador. Um erro de validação abre a seção do campo.
+As seções são **Agenda**, **Disponibilidade** e **Bloqueios**, em abas na mesma página. A aba escolhida permanece nesta sessão do navegador. Um erro de validação abre a seção do campo. As setas do teclado trocam a aba.
 
 Trocar o dia, salvar duração, incluir ou remover faixa, bloquear, marcar, cancelar e reagendar atualizam a mesma tela. A página não recarrega por inteiro: só a lista e os dados que mudaram são trocados, e a aba e a rolagem permanecem. A mensagem de sucesso aparece nessa mesma tela.
 
@@ -53,9 +53,11 @@ Mostra duração, intervalo e as faixas de cada dia da semana, de segunda a domi
 
 Incluir e editar faixa abrem um diálogo. `POST /professor/avaliacao-fisica/faixas` e `PUT /professor/avaliacao-fisica/faixas/{id}` recusam faixa que se sobrepõe a outra do mesmo dia. Enquanto a gravação está em andamento, o diálogo mostra o andamento e o botão de confirmação fica indisponível. Sucesso: "Faixa incluída." ou "Faixa atualizada."
 
-`DELETE /professor/avaliacao-fisica/faixas/{id}` pede confirmação e apaga a faixa. Agendamento já feito permanece. Sucesso: "Faixa removida."
+Faixa cujo intervalo é menor que a duração da avaliação grava, mas a tela avisa que ela não gera horário. O aviso aparece na lista do dia e no diálogo de incluir ou editar.
 
-Mudar duração, intervalo ou faixa não cancela agendamento. A grade nova vale para horário ainda livre. Agendamento cujo horário não está mais na grade continua na agenda daquele dia, como ocupado.
+`DELETE /professor/avaliacao-fisica/faixas/{id}` pede confirmação e apaga a faixa. Enquanto a remoção está em andamento, o botão de confirmação fica indisponível. Agendamento já feito permanece. Sucesso: "Faixa removida."
+
+Mudar duração, intervalo ou faixa não cancela agendamento. A grade nova vale para horário ainda livre. Horário da grade que se sobrepõe a um agendamento `agendado` não aparece como disponível. Agendamento cujo horário não está mais na grade continua na agenda daquele dia, como ocupado, com o início e o fim gravados nesse agendamento.
 
 ## Agenda
 
@@ -63,18 +65,18 @@ O calendário escolhe o dia. A lista ao lado mostra o dia escolhido por extenso 
 
 | Estado | Quando |
 |--------|--------|
-| Disponível | Está na grade, ainda não começou, não está bloqueado e não tem agendamento `agendado` |
-| Ocupado | Há agendamento `agendado`. Mostra o nome do aluno |
+| Disponível | Está na grade, ainda não começou, não está bloqueado e não se sobrepõe a agendamento `agendado` |
+| Ocupado | Há agendamento `agendado`. Mostra o nome do aluno e o início e o fim gravados nesse agendamento |
 | Bloqueado | O dia ou o trecho está bloqueado, e não há agendamento |
 | Encerrado | O horário já começou e não há agendamento |
 
 Dia sem faixa e sem agendamento: "Nenhum horário neste dia."
 
-**Marcar** aparece no horário disponível. O diálogo pede um aluno ativo. `POST /professor/avaliacao-fisica/agendamentos` grava `agendado` e `marcado_por = professor`. Recusa aluno inativo, aluno que já tem agendamento futuro, horário ocupado, bloqueado, fora da grade, fora do horizonte ou que já começou. Sucesso: "Avaliação agendada."
+**Marcar** aparece no horário disponível. O diálogo pede um aluno ativo e mostra a data em `d/m/Y`. `POST /professor/avaliacao-fisica/agendamentos` grava `agendado` e `marcado_por = professor`. Recusa aluno inativo, aluno que já tem agendamento futuro, horário ocupado, horário que se sobrepõe a agendamento `agendado`, bloqueado, fora da grade, fora do horizonte ou que já começou. Sucesso: "Avaliação agendada."
 
-**Cancelar** pede confirmação. `POST /professor/avaliacao-fisica/agendamentos/{id}/cancelar` grava `cancelado` e libera o horário. Agendamento que já começou, ou que não está `agendado`, responde com erro e não grava. Sucesso: "Avaliação cancelada."
+**Cancelar** pede confirmação. Aparece só enquanto o agendamento ainda não começou. Enquanto o cancelamento está em andamento, o botão de confirmação fica indisponível. `POST /professor/avaliacao-fisica/agendamentos/{id}/cancelar` grava `cancelado` e libera o horário. Agendamento que já começou, ou que não está `agendado`, responde com erro e não grava. Sucesso: "Avaliação cancelada."
 
-**Reagendar** abre um diálogo com data e horário livre. `PUT /professor/avaliacao-fisica/agendamentos/{id}/reagendar` troca data, início e fim do mesmo registro. O destino segue as mesmas recusas da marcação. Sucesso: "Avaliação reagendada."
+**Reagendar** abre um diálogo com data e horário livre. Aparece só enquanto o agendamento ainda não começou. Os horários livres do horizonte entram na tela quando o diálogo abre. `PUT /professor/avaliacao-fisica/agendamentos/{id}/reagendar` troca data, início e fim do mesmo registro. O destino segue as mesmas recusas da marcação. Sucesso: "Avaliação reagendada."
 
 ## Bloqueios
 
@@ -82,7 +84,7 @@ Lista os bloqueios de hoje em diante, da data mais próxima para a mais distante
 
 Incluir abre um diálogo: data, opção de dia inteiro ou trecho, e motivo opcional até 120 caracteres. `POST /professor/avaliacao-fisica/bloqueios` recusa data anterior a hoje, trecho com fim não posterior ao início, e bloqueio que cubra horário com agendamento `agendado`. Sucesso: "Bloqueio incluído."
 
-`DELETE /professor/avaliacao-fisica/bloqueios/{id}` pede confirmação e apaga o bloqueio. Sucesso: "Bloqueio removido."
+`DELETE /professor/avaliacao-fisica/bloqueios/{id}` pede confirmação e apaga o bloqueio. Enquanto a remoção está em andamento, o botão de confirmação fica indisponível. Sucesso: "Bloqueio removido."
 
 ## Aceite
 
@@ -98,3 +100,10 @@ Incluir abre um diálogo: data, opção de dia inteiro ou trecho, e motivo opcio
 - [x] Trocar o dia e salvar duração atualizam a mesma tela, com a aba e a rolagem no lugar
 - [x] O calendário marca o dia com agendamento
 - [x] Escolher o dia no calendário atualiza a lista da agenda
+- [x] Depois de mudar duração ou intervalo, horário que se sobrepõe a agendamento já feito não fica livre
+- [x] Linha ocupada mostra o início e o fim gravados no agendamento
+- [x] Cancelar e reagendar somem quando a avaliação já começou
+- [x] Abrir reagendar carrega os horários livres do horizonte
+- [x] As setas do teclado trocam a aba
+- [x] O diálogo de marcar mostra a data em `d/m/Y`
+- [x] Faixa menor que a duração avisa que não gera horário

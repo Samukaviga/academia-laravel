@@ -30,6 +30,7 @@ A agenda de avaliação física do professor fica em `GET /professor/avaliacao-f
 |--------|------|
 | Rotas | `routes/web.php`, `routes/auth.php` |
 | Regra e dados da tela | `app/Http/Controllers/ProfessorController.php`, `AlunoController.php`, `ConfiguracaoController.php`, `AvaliacaoFisicaController.php` |
+| Agenda de avaliação | `app/Support/AvaliacaoFisicaGrade.php`, `AvaliacaoFisicaMarcacao.php`, `AvaliacaoFisicaTela.php` |
 | Modelos | `app/Models` |
 | Páginas | `resources/js/pages` via Inertia |
 | Menu | `resources/js/components/layout/AppSidebar.tsx` |

@@ -152,7 +152,7 @@ Horário recorrente de um dia da semana. Várias faixas no mesmo dia são permit
 | `hora_inicio` | Início da faixa, `H:i` |
 | `hora_fim` | Fim da faixa, `H:i`. Posterior ao início |
 
-Os horários marcáveis nascem da faixa: o primeiro começa em `hora_inicio`, o seguinte avança duração mais intervalo, e o horário só entra se terminar até `hora_fim`. Sem faixa no dia, não há horário.
+Os horários marcáveis nascem da faixa: o primeiro começa em `hora_inicio`, o seguinte avança duração mais intervalo, e o horário só entra se terminar até `hora_fim`. Sem faixa no dia, não há horário. Horário da grade que se sobrepõe a agendamento `agendado` daquele dia não está livre.
 
 ## Avaliação física — bloqueio (`avaliacao_fisica_bloqueios`)
 
@@ -180,7 +180,7 @@ Horário marcado para um aluno. Não guarda o resultado da avaliação.
 | `status` | `agendado` ou `cancelado` |
 | `marcado_por` | `aluno` ou `professor` |
 
-Um aluno ativo tem no máximo um agendamento `agendado` cujo início ainda não passou. Inativo não agenda. O mesmo `data` e `hora_inicio` não aceita dois `agendado`. Cancelar grava `cancelado` e libera o horário. Reagendar troca data e hora do mesmo registro. Mudar duração, intervalo ou faixa não cancela agendamento já feito. O dia e a hora seguem o fuso da aplicação.
+Um aluno ativo tem no máximo um agendamento `agendado` cujo início ainda não passou. Inativo não agenda. O mesmo `data` e `hora_inicio` não aceita dois `agendado`. Dois `agendado` no mesmo dia não podem ter intervalos que se sobrepõem. Dois horários que só se encostam no limite (fim de um igual ao início do outro) não se sobrepõem. Cancelar grava `cancelado` e libera o horário. Reagendar troca data e hora do mesmo registro. Mudar duração, intervalo ou faixa não cancela agendamento já feito. O dia e a hora seguem o fuso da aplicação.
 
 ## Alteração de treino (`treino_alteracao`)
 

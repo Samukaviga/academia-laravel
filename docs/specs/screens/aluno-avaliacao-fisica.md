@@ -25,21 +25,21 @@ Aluno autenticado (`tipo_usuario = 0`). A tela usa o usuário da sessão. Profes
 
 Se o aluno tem agendamento `agendado` cujo início ainda não passou, a tela mostra data (`d/m/Y`) e horário (`H:i`–`H:i`) e a ação **Cancelar**. Sem esse agendamento: "Nenhuma avaliação agendada."
 
-A lista do dia mostra só horários **Disponível**: na grade, ainda não começaram, sem bloqueio e sem agendamento `agendado`. Dia sem horário livre: "Nenhum horário livre neste dia."
+A lista do dia mostra só horários **Disponível**: na grade, ainda não começaram, sem bloqueio e sem sobrepor agendamento `agendado`. Dia sem horário livre: "Nenhum horário livre neste dia."
 
 Aluno inativo vê a tela, mas não marca. A página informa que a avaliação só pode ser agendada com cadastro ativo.
 
 Com agendamento futuro, a lista não oferece nova marcação. Para mudar o horário, o aluno cancela e marca de novo, ou o professor reagenda.
 
-Trocar o dia, marcar e cancelar atualizam a mesma tela. A página não recarrega por inteiro: o agendamento e os horários livres são trocados no lugar, e a mensagem de sucesso aparece nessa mesma tela.
+Trocar o dia, marcar e cancelar atualizam a mesma tela. A página não recarrega por inteiro: o agendamento e os horários livres são trocados no lugar, e a mensagem de sucesso aparece nessa mesma tela. Data vazia ou igual ao dia já aberto não dispara nova consulta.
 
 ## Marcar
 
-`POST /alunos/avaliacao-fisica/agendamentos` grava `agendado` no aluno da sessão, com `marcado_por = aluno`. Recusa aluno inativo, aluno que já tem agendamento futuro, horário ocupado, bloqueado, fora da grade, fora do horizonte ou que já começou. Sucesso volta para a mesma tela: "Avaliação agendada."
+`POST /alunos/avaliacao-fisica/agendamentos` grava `agendado` no aluno da sessão, com `marcado_por = aluno`. Recusa aluno inativo, aluno que já tem agendamento futuro, horário ocupado, horário que se sobrepõe a agendamento `agendado`, bloqueado, fora da grade, fora do horizonte ou que já começou. Sucesso volta para a mesma tela: "Avaliação agendada."
 
 ## Cancelar
 
-**Cancelar** pede confirmação. `POST /alunos/avaliacao-fisica/agendamentos/{id}/cancelar` só aceita agendamento do próprio aluno, ainda `agendado` e ainda não iniciado. Outro id, de outro aluno, já cancelado ou já iniciado responde 404 ou erro e não grava. Sucesso volta para o dia da avaliação cancelada: "Avaliação cancelada."
+**Cancelar** pede confirmação. Enquanto o cancelamento está em andamento, o botão de confirmação fica indisponível. `POST /alunos/avaliacao-fisica/agendamentos/{id}/cancelar` só aceita agendamento do próprio aluno, ainda `agendado` e ainda não iniciado. Outro id, de outro aluno, já cancelado ou já iniciado responde 404 ou erro e não grava. Sucesso volta para o dia da avaliação cancelada: "Avaliação cancelada."
 
 ## Aceite
 
@@ -50,3 +50,4 @@ Trocar o dia, marcar e cancelar atualizam a mesma tela. A página não recarrega
 - [x] Cancelar o próprio libera o horário; id de outro aluno não cancela
 - [x] Professor autenticado vai para `/professor`
 - [x] Trocar o dia, marcar e cancelar atualizam a mesma tela
+- [x] Horário que se sobrepõe a agendamento já feito não aparece como livre

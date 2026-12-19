@@ -33,6 +33,7 @@ type Props = {
 export default function AvaliacaoFisica({ data, dataMin, dataMax, ativo, agendamento, slots }: Props) {
     const erros = usePage().props.errors as Partial<Record<string, string>>;
     const [cancelando, setCancelando] = useState(false);
+    const [cancelandoEnvio, setCancelandoEnvio] = useState(false);
     const [enviando, setEnviando] = useState(false);
     const [dia, setDia] = useState(data);
     const [atualizando, setAtualizando] = useState(false);
@@ -49,6 +50,10 @@ export default function AvaliacaoFisica({ data, dataMin, dataMax, ativo, agendam
     };
 
     const trocarData = (proxima: string) => {
+        if (!proxima || proxima === dia) {
+            return;
+        }
+
         setDia(proxima);
         setAtualizando(true);
         router.get('/alunos/avaliacao-fisica', { data: proxima }, {
@@ -156,13 +161,26 @@ export default function AvaliacaoFisica({ data, dataMin, dataMax, ativo, agendam
                 titulo="Cancelar avaliação"
                 descricao="Cancelar o seu agendamento de avaliação física?"
                 rotuloConfirmar="Cancelar avaliação"
+                rotuloProcessando="Cancelando..."
                 destrutivo
-                onFechar={() => setCancelando(false)}
+                processando={cancelandoEnvio}
+                onFechar={() => {
+                    if (!cancelandoEnvio) {
+                        setCancelando(false);
+                    }
+                }}
                 onConfirmar={() => {
-                    if (!agendamento) {
+                    if (!agendamento || cancelandoEnvio) {
                         return;
                     }
-                    router.post(`/alunos/avaliacao-fisica/agendamentos/${agendamento.id}/cancelar`, {}, { ...visita, onFinish: () => setCancelando(false) });
+                    setCancelandoEnvio(true);
+                    router.post(`/alunos/avaliacao-fisica/agendamentos/${agendamento.id}/cancelar`, {}, {
+                        ...visita,
+                        onFinish: () => {
+                            setCancelandoEnvio(false);
+                            setCancelando(false);
+                        },
+                    });
                 }}
             />
         </>
