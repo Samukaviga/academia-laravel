@@ -85,7 +85,7 @@ Aluno autenticado nessa rota recebe "Acesso negado." e vai para `/alunos`.
 
 ## Sininho
 
-O servidor calcula a lista a cada página do professor e envia em `alertasTroca`. O aluno recebe lista vazia. Não há registro permanente de leitura: o item sai de vez quando o aluno deixa de cumprir a regra.
+O servidor calcula a lista a cada página do professor e envia em `alertasTroca`. O aluno recebe `alertasTroca` vazia. O sino do aluno mostra o agendamento futuro de avaliação física, conforme a spec da home do aluno. Não há registro permanente de leitura: o item sai de vez quando o aluno deixa de cumprir a regra.
 
 Nesta sessão o professor pode tirar um item ou limpar a lista inteira sem recarregar a página. O painel pede JSON: as duas rotas respondem 204 e o sino tira o item na hora. Um POST comum continua voltando para a página anterior. `POST /professor/notificacoes/{id}/limpar` esconde aquele aluno; o `{id}` precisa estar na lista calculada, senão a rota responde 404. `POST /professor/notificacoes/limpar` esconde todos os itens visíveis agora. Quem entrar na janela depois continua aparecendo. Os ids ficam só na sessão. Sair invalida a sessão; o próximo login mostra de novo quem ainda cumpre a regra. Aluno autenticado nas duas rotas recebe "Acesso negado." e vai para `/alunos`.
 
@@ -108,7 +108,7 @@ A lista de alunos e o filtro Precisa trocar / Em dia não usam esta antecedênci
 - [x] Aluno autenticado recebe "Acesso negado." e vai para `/alunos`
 - [x] O sino do professor lista ativo atrasado, de hoje e dentro da antecedência, nessa ordem de data
 - [x] Sem data, inativo e data além da antecedência ficam de fora
-- [x] O sino do aluno permanece vazio
+- [x] O aluno recebe `alertasTroca` vazia
 - [x] Remover um item esconde só aquele aluno nas páginas seguintes da mesma sessão
 - [x] Limpar tudo esvazia o sino nesta sessão
 - [x] Sair e entrar de novo mostra de novo quem ainda está na janela

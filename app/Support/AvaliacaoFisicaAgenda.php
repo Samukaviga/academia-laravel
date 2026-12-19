@@ -135,6 +135,30 @@ class AvaliacaoFisicaAgenda
         return $this->tela->agendamentoParaTela($this->marcacao->agendamentoFuturo($aluno));
     }
 
+    /**
+     * @return array{id: int, data: string, data_exibicao: string, hora_inicio: string, hora_fim: string}|null
+     */
+    public function avisoAluno(?User $usuario): ?array
+    {
+        if (! $usuario || (int) $usuario->tipo_usuario !== 0) {
+            return null;
+        }
+
+        $agendamento = $this->agendamentoFuturo($usuario);
+
+        if (! $agendamento) {
+            return null;
+        }
+
+        return [
+            'id' => $agendamento['id'],
+            'data' => $agendamento['data'],
+            'data_exibicao' => $agendamento['data_exibicao'],
+            'hora_inicio' => $agendamento['hora_inicio'],
+            'hora_fim' => $agendamento['hora_fim'],
+        ];
+    }
+
     public function marcar(User $aluno, string $data, string $horaInicio, string $marcadoPor): AvaliacaoFisicaAgendamento
     {
         return $this->marcacao->marcar($aluno, $data, $horaInicio, $marcadoPor);

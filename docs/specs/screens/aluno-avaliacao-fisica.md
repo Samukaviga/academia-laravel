@@ -35,7 +35,7 @@ Trocar o dia, marcar e cancelar atualizam a mesma tela. A página não recarrega
 
 ## Marcar
 
-`POST /alunos/avaliacao-fisica/agendamentos` grava `agendado` no aluno da sessão, com `marcado_por = aluno`. Recusa aluno inativo, aluno que já tem agendamento futuro, horário ocupado, horário que se sobrepõe a agendamento `agendado`, bloqueado, fora da grade, fora do horizonte ou que já começou. Sucesso volta para a mesma tela: "Avaliação agendada."
+**Agendar** pede confirmação. O diálogo mostra a data (`d/m/Y`) e o horário (`H:i`–`H:i`). Enquanto a marcação está em andamento, o botão de confirmação fica indisponível. `POST /alunos/avaliacao-fisica/agendamentos` grava `agendado` no aluno da sessão, com `marcado_por = aluno`. Recusa aluno inativo, aluno que já tem agendamento futuro, horário ocupado, horário que se sobrepõe a agendamento `agendado`, bloqueado, fora da grade, fora do horizonte ou que já começou. Sucesso volta para a mesma tela: "Avaliação agendada."
 
 ## Cancelar
 
@@ -44,6 +44,7 @@ Trocar o dia, marcar e cancelar atualizam a mesma tela. A página não recarrega
 ## Aceite
 
 - [x] Aluno vê só horários livres do dia escolhido
+- [x] Agendar pede confirmação com data e horário antes de gravar
 - [x] Marcar grava o agendamento do próprio aluno e some o horário da lista livre
 - [x] Segundo agendamento futuro não grava
 - [x] Aluno inativo não marca

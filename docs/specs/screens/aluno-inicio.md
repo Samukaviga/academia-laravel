@@ -11,7 +11,7 @@ pagina: Aluno/Index
 
 ## Propósito
 
-O aluno escolhe o treino do dia, revê a própria ficha e o histórico de conclusões.
+O aluno escolhe o treino do dia, revê a própria ficha, o histórico de conclusões e o agendamento futuro de avaliação física.
 
 ## O que a tela mostra
 
@@ -19,6 +19,7 @@ O aluno escolhe o treino do dia, revê a própria ficha e o histórico de conclu
 - Ficha: nome, professor, plano, categoria, nascimento, início, troca, saúde/medicamento, objetivo. O plano e a categoria aparecem só para leitura. A categoria é **Academia**, ou o nome da assinatura.
 - Lista de treinos concluídos (tipo, data, hora). Vazia: "Nenhum treino concluído ainda."
 - Atalho Editar abre um diálogo na própria home, com nome, nascimento, saúde/medicamento e objetivo.
+- Se o aluno tem agendamento `agendado` cujo início ainda não passou, um bloco acima dos treinos mostra data (`d/m/Y`), horário (`H:i`–`H:i`) e atalho para **Avaliação física**. Sem esse agendamento, o bloco não aparece.
 
 Datas vazias aparecem como "—". Saúde vazia aparece como "Sem problemas de saúde".
 
@@ -26,6 +27,11 @@ Datas vazias aparecem como "—". Saúde vazia aparece como "Sem problemas de sa
 
 - A ficha é a do usuário autenticado.
 - O nome do professor vem de `id_professor`. Sem vínculo, mostrar "—".
+- O agendamento da home é o do próprio aluno. Cancelado ou já iniciado não aparece.
+
+## Sino
+
+O aluno com esse agendamento futuro vê um item no sino: **Avaliação física**, data e horário. O item abre `GET /alunos/avaliacao-fisica`. Sem esse agendamento, o sino do aluno fica vazio. O item não tem limpar: some quando o agendamento deixa de ser futuro. O sino aparece em qualquer tela do aluno.
 
 ## Aceite
 
@@ -35,3 +41,7 @@ Datas vazias aparecem como "—". Saúde vazia aparece como "Sem problemas de sa
 - [x] A ficha mostra o nome do plano do aluno e não oferece troca
 - [x] A ficha mostra a categoria do aluno e não oferece troca
 - [x] A home não mostra mensalidade, vencimento nem pagamento
+- [x] Com agendamento futuro, a home mostra data, horário e atalho para Avaliação física
+- [x] Sem agendamento futuro, a home não mostra o bloco
+- [x] Com agendamento futuro, o sino do aluno mostra o item e abre a tela de avaliação
+- [x] Cancelar o agendamento tira o bloco da home e o item do sino

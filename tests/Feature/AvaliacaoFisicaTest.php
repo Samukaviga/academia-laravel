@@ -982,6 +982,73 @@ class AvaliacaoFisicaTest extends TestCase
             ->assertSessionHasErrors('hora_inicio');
     }
 
+    public function test_home_e_sino_do_aluno_mostram_agendamento_futuro(): void
+    {
+        Carbon::setTestNow('2026-12-21 07:00:00');
+        $professor = User::factory()->create(['tipo_usuario' => 1]);
+        $aluno = User::factory()->create(['tipo_usuario' => 0, 'ativo' => 1]);
+        $this->criarFaixaSegunda();
+
+        $this->actingAs($aluno)
+            ->get('/alunos')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Aluno/Index')
+                ->where('agendamentoAvaliacao', null));
+
+        $this->actingAs($aluno)
+            ->post('/alunos/avaliacao-fisica/agendamentos', [
+                'data' => '2026-12-21',
+                'hora_inicio' => '08:00',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($aluno)
+            ->get('/alunos')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Aluno/Index')
+                ->where('agendamentoAvaliacao.data_exibicao', '21/12/2026')
+                ->where('agendamentoAvaliacao.hora_inicio', '08:00')
+                ->where('agendamentoAvaliacao.hora_fim', '09:00'));
+
+        $this->actingAs($aluno)
+            ->get('/alunos/avaliacao-fisica')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('agendamentoAvaliacao.data_exibicao', '21/12/2026')
+                ->where('agendamentoAvaliacao.hora_inicio', '08:00'));
+
+        $this->actingAs($professor)
+            ->get('/professor')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('agendamentoAvaliacao', null));
+
+        $agendamento = AvaliacaoFisicaAgendamento::query()->firstOrFail();
+
+        $this->actingAs($aluno)
+            ->post('/alunos/avaliacao-fisica/agendamentos/'.$agendamento->id.'/cancelar')
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($aluno)
+            ->get('/alunos')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('agendamentoAvaliacao', null));
+
+        $this->actingAs($aluno)
+            ->post('/alunos/avaliacao-fisica/agendamentos', [
+                'data' => '2026-12-21',
+                'hora_inicio' => '09:00',
+            ])
+            ->assertSessionHasNoErrors();
+
+        Carbon::setTestNow('2026-12-21 09:00:00');
+
+        $this->actingAs($aluno)
+            ->get('/alunos')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('agendamentoAvaliacao', null));
+    }
+
     public function test_aluno_inativo_abre_a_tela_sem_horarios(): void
     {
         Carbon::setTestNow('2026-12-21 07:00:00');

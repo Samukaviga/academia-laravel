@@ -1,5 +1,6 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useState, type ReactNode } from 'react';
+import { dataParaExibicao } from '@/components/avaliacao/tipos';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -34,6 +35,7 @@ export default function AvaliacaoFisica({ data, dataMin, dataMax, ativo, agendam
     const erros = usePage().props.errors as Partial<Record<string, string>>;
     const [cancelando, setCancelando] = useState(false);
     const [cancelandoEnvio, setCancelandoEnvio] = useState(false);
+    const [agendando, setAgendando] = useState<Slot | null>(null);
     const [enviando, setEnviando] = useState(false);
     const [dia, setDia] = useState(data);
     const [atualizando, setAtualizando] = useState(false);
@@ -46,7 +48,7 @@ export default function AvaliacaoFisica({ data, dataMin, dataMax, ativo, agendam
         preserveState: true,
         preserveScroll: true,
         async: true,
-        only: ['data', 'slots', 'agendamento', 'flash'],
+        only: ['data', 'slots', 'agendamento', 'flash', 'agendamentoAvaliacao'],
     };
 
     const trocarData = (proxima: string) => {
@@ -136,14 +138,7 @@ export default function AvaliacaoFisica({ data, dataMin, dataMax, ativo, agendam
                                             <Button
                                                 type="button"
                                                 disabled={enviando || atualizando}
-                                                onClick={() => {
-                                                    setEnviando(true);
-                                                    router.post(
-                                                        '/alunos/avaliacao-fisica/agendamentos',
-                                                        { data, hora_inicio: slot.hora_inicio },
-                                                        { ...visita, onFinish: () => setEnviando(false) },
-                                                    );
-                                                }}
+                                                onClick={() => setAgendando(slot)}
                                             >
                                                 Agendar
                                             </Button>
@@ -155,6 +150,42 @@ export default function AvaliacaoFisica({ data, dataMin, dataMax, ativo, agendam
                     </section>
                 ) : null}
             </div>
+
+            <ConfirmDialog
+                aberto={agendando !== null}
+                titulo="Agendar avaliação"
+                descricao={
+                    agendando
+                        ? `Agendar a avaliação física em ${dataParaExibicao(data)} · ${agendando.hora_inicio}–${agendando.hora_fim}?`
+                        : ''
+                }
+                rotuloConfirmar="Agendar"
+                rotuloProcessando="Agendando..."
+                processando={enviando}
+                onFechar={() => {
+                    if (!enviando) {
+                        setAgendando(null);
+                    }
+                }}
+                onConfirmar={() => {
+                    if (!agendando || enviando) {
+                        return;
+                    }
+
+                    setEnviando(true);
+                    router.post(
+                        '/alunos/avaliacao-fisica/agendamentos',
+                        { data, hora_inicio: agendando.hora_inicio },
+                        {
+                            ...visita,
+                            onFinish: () => {
+                                setEnviando(false);
+                                setAgendando(null);
+                            },
+                        },
+                    );
+                }}
+            />
 
             <ConfirmDialog
                 aberto={cancelando}

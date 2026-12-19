@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Treino;
 use App\Models\TreinoConcluido;
+use App\Support\AvaliacaoFisicaAgenda;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +16,7 @@ class AlunoController extends Controller
 {
 
 
-    public function index()
+    public function index(AvaliacaoFisicaAgenda $agenda)
     {
         Carbon::setLocale('pt_BR');
 
@@ -44,6 +45,7 @@ class AlunoController extends Controller
                 'categoria' => $user->rotuloCategoria(),
             ],
             'treinosConcluidos' => $treinosConcluidos,
+            'agendamentoAvaliacao' => $agenda->avisoAluno($user),
         ]);
     }
 

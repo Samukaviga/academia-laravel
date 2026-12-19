@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Support\AlertasTroca;
+use App\Support\AvaliacaoFisicaAgenda;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -59,6 +60,7 @@ class HandleInertiaRequests extends Middleware
                     (array) $request->session()->get(AlertasTroca::SESSAO_OCULTOS, []),
                 )
                 : [],
+            'agendamentoAvaliacao' => fn () => app(AvaliacaoFisicaAgenda::class)->avisoAluno($user),
         ];
     }
 }

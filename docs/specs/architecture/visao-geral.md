@@ -41,7 +41,7 @@ A página não chama a API por conta própria. O formulário Inertia posta na ro
 
 Professor: Alunos, Exercícios, Agrupamentos (A, B e C na mesma tela), Avaliação física e Configurações.
 
-Aluno: Início, Avaliação física e Treinos A, B e C. O treino D aparece no menu e na home só quando `treino_adicional` está ligado.
+Aluno: Início, Avaliação física e Treinos A, B e C. O treino D aparece no menu e na home só quando `treino_adicional` está ligado. Com agendamento futuro de avaliação física, a home e o sino do aluno mostram data e horário.
 
 ## Arquivos
 

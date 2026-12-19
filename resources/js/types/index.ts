@@ -14,6 +14,14 @@ export type AlertaTroca = {
     rotulo: string;
 };
 
+export type AgendamentoAvaliacaoAviso = {
+    id: number;
+    data: string;
+    data_exibicao: string;
+    hora_inicio: string;
+    hora_fim: string;
+};
+
 export type SharedProps = {
     auth: {
         user: AuthUser | null;
@@ -23,4 +31,5 @@ export type SharedProps = {
         status: string | null;
     };
     alertasTroca: AlertaTroca[];
+    agendamentoAvaliacao: AgendamentoAvaliacaoAviso | null;
 };
