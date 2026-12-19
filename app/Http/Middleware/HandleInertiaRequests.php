@@ -68,6 +68,7 @@ class HandleInertiaRequests extends Middleware
             'alertasMensalidade' => fn () => ($user && (int) $user->tipo_usuario === 1)
                 ? app(Mensalidade::class)->listaAtrasadas()
                 : [],
+            'alertasAvaliacao' => fn () => app(AvaliacaoFisicaAgenda::class)->avisosProfessor($user),
         ];
     }
 }

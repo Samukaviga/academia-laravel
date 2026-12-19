@@ -159,6 +159,45 @@ class AvaliacaoFisicaAgenda
         ];
     }
 
+    /**
+     * @return array<int, array{id: int, aluno_id: int, nome: string, data: string, data_exibicao: string, hora_inicio: string, hora_fim: string}>
+     */
+    public function avisosProfessor(?User $usuario): array
+    {
+        if (! $usuario || (int) $usuario->tipo_usuario !== 1) {
+            return [];
+        }
+
+        return $this->marcacao->consultaFuturos()
+            ->get()
+            ->sort(function (AvaliacaoFisicaAgendamento $a, AvaliacaoFisicaAgendamento $b) {
+                $cmp = $a->data <=> $b->data;
+
+                if ($cmp !== 0) {
+                    return $cmp;
+                }
+
+                $cmp = strcmp($this->hora($a->hora_inicio), $this->hora($b->hora_inicio));
+
+                if ($cmp !== 0) {
+                    return $cmp;
+                }
+
+                return strcasecmp($a->aluno?->name ?? '', $b->aluno?->name ?? '');
+            })
+            ->values()
+            ->map(fn (AvaliacaoFisicaAgendamento $agendamento) => [
+                'id' => $agendamento->id,
+                'aluno_id' => $agendamento->aluno_id,
+                'nome' => $agendamento->aluno?->name ?? '—',
+                'data' => $agendamento->data->toDateString(),
+                'data_exibicao' => $agendamento->data->format('d/m/Y'),
+                'hora_inicio' => $this->hora($agendamento->hora_inicio),
+                'hora_fim' => $this->hora($agendamento->hora_fim),
+            ])
+            ->all();
+    }
+
     public function marcar(User $aluno, string $data, string $horaInicio, string $marcadoPor): AvaliacaoFisicaAgendamento
     {
         return $this->marcacao->marcar($aluno, $data, $horaInicio, $marcadoPor);

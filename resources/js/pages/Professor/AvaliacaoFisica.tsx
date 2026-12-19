@@ -36,7 +36,7 @@ const VISITA = {
     async: true,
 } as const;
 
-const PROPS_AGENDA = ['data', 'slots', 'datasComAgendamento', 'flash'] as const;
+const PROPS_AGENDA = ['data', 'slots', 'datasComAgendamento', 'flash', 'alertasAvaliacao'] as const;
 const PROPS_FAIXA = ['faixas', 'slots', 'flash'] as const;
 const PROPS_BLOQUEIO_SEMANA = ['bloqueiosSemana', 'slots', 'flash'] as const;
 const PROPS_BLOQUEIO = ['bloqueios', 'slots', 'flash'] as const;

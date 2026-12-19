@@ -99,10 +99,15 @@ class AvaliacaoFisicaMarcacao
 
     public function consultaFuturo(int $alunoId)
     {
+        return $this->consultaFuturos()->where('aluno_id', $alunoId);
+    }
+
+    public function consultaFuturos()
+    {
         $agora = now();
 
         return AvaliacaoFisicaAgendamento::query()
-            ->where('aluno_id', $alunoId)
+            ->with('aluno')
             ->where('status', self::STATUS_AGENDADO)
             ->where(function ($consulta) use ($agora) {
                 $consulta->where('data', '>', $agora->toDateString())

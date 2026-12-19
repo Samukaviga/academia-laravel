@@ -85,9 +85,11 @@ Aluno autenticado nessa rota recebe "Acesso negado." e vai para `/alunos`.
 
 ## Sininho
 
-O servidor calcula a lista de troca a cada página do professor e envia em `alertasTroca`. A lista de mensalidade atrasada vai em `alertasMensalidade`. O aluno recebe as duas listas vazias. O sino do aluno mostra o agendamento futuro de avaliação física e a mensalidade atrasada, conforme a spec da home do aluno. Não há registro permanente de leitura: o item sai de vez quando o aluno deixa de cumprir a regra.
+O servidor calcula a lista de troca a cada página do professor e envia em `alertasTroca`. A lista de mensalidade atrasada vai em `alertasMensalidade`. A lista de avaliação física futura vai em `alertasAvaliacao`, conforme a spec da avaliação física do professor. O aluno recebe as três listas vazias. O sino do aluno mostra o agendamento futuro de avaliação física e a mensalidade atrasada, conforme a spec da home do aluno. Não há registro permanente de leitura: o item sai de vez quando o aluno deixa de cumprir a regra.
 
-Nesta sessão o professor pode tirar um item de troca ou limpar a lista de troca inteira sem recarregar a página. O painel pede JSON: as duas rotas respondem 204 e o sino tira o item na hora. Um POST comum continua voltando para a página anterior. `POST /professor/notificacoes/{id}/limpar` esconde aquele aluno da troca; o `{id}` precisa estar na lista calculada, senão a rota responde 404. `POST /professor/notificacoes/limpar` esconde todos os itens de troca visíveis agora. Quem entrar na janela depois continua aparecendo. Os ids ficam só na sessão. Sair invalida a sessão; o próximo login mostra de novo quem ainda cumpre a regra. Aluno autenticado nas duas rotas recebe "Acesso negado." e vai para `/alunos`. A mensalidade atrasada não entra nesse limpar.
+O painel do professor separa os avisos em três seções, nesta ordem: **Troca de treino**, **Avaliação física** e **Mensalidade**. Seção sem item não aparece. Sem nenhum aviso, o painel mostra "Nenhuma notificação."
+
+Nesta sessão o professor pode tirar um item de troca ou limpar a lista de troca inteira sem recarregar a página. O painel pede JSON: as duas rotas respondem 204 e o sino tira o item na hora. Um POST comum continua voltando para a página anterior. `POST /professor/notificacoes/{id}/limpar` esconde aquele aluno da troca; o `{id}` precisa estar na lista calculada, senão a rota responde 404. `POST /professor/notificacoes/limpar` esconde todos os itens de troca visíveis agora. Quem entrar na janela depois continua aparecendo. Os ids ficam só na sessão. Sair invalida a sessão; o próximo login mostra de novo quem ainda cumpre a regra. Aluno autenticado nas duas rotas recebe "Acesso negado." e vai para `/alunos`. A mensalidade atrasada e a avaliação física não entram nesse limpar.
 
 Entra na troca aluno ativo (`ativo = 1`) com `data_troca` preenchida e menor ou igual a hoje mais a antecedência. Aluno sem data, inativo ou com troca depois da janela não entra. Professor não entra. O dia segue o fuso da aplicação.
 
@@ -97,9 +99,9 @@ Entra na troca aluno ativo (`ativo = 1`) com `data_troca` preenchida e menor ou 
 | Data igual a hoje | Troca hoje |
 | Data posterior, dentro da antecedência | Em 1 dia, ou Em N dias |
 
-Ordem da troca: data de troca da mais antiga para a mais recente; no mesmo dia, nome. Cada item mostra nome, data (`d/m/Y`) e rótulo, e abre `GET /professor/{id}/aluno`. Ao lado de cada item há a ação de remover só aquele. Com a lista de troca visível não vazia, o painel também oferece limpar tudo.
+Ordem da troca: data de troca da mais antiga para a mais recente; no mesmo dia, nome. Cada item mostra nome, data (`d/m/Y`) e rótulo, e abre `GET /professor/{id}/aluno`. Ao lado de cada item há a ação de remover só aquele. Com a lista de troca visível não vazia, a seção **Troca de treino** oferece **Limpar tudo**.
 
-Entra na mensalidade o aluno com mensalidade atrasada, conforme o domínio. Cada item mostra nome, vencimento (`d/m/Y`) e o rótulo **Atrasada**, e abre `GET /professor/{id}/aluno`. O item não tem limpar: some quando a regra deixa de valer. Ordem: vencimento do mais antigo para o mais recente; no mesmo dia, nome. O sino mostra a quantidade dos itens de troca ainda visíveis mais os de mensalidade.
+Entra na mensalidade o aluno com mensalidade atrasada, conforme o domínio. Cada item mostra nome, vencimento (`d/m/Y`) e o rótulo **Atrasada**, e abre `GET /professor/{id}/aluno`. O item não tem limpar: some quando a regra deixa de valer. Ordem: vencimento do mais antigo para o mais recente; no mesmo dia, nome. O sino mostra a quantidade dos itens de troca ainda visíveis, mais os de avaliação física, mais os de mensalidade.
 
 A lista de alunos e o filtro Precisa trocar / Em dia não usam esta antecedência.
 
@@ -116,7 +118,9 @@ A lista de alunos e o filtro Precisa trocar / Em dia não usam esta antecedênci
 - [x] Marcar pago tira o aluno da lista de mensalidade
 - [x] O aluno recebe `alertasMensalidade` vazia
 - [x] Remover um item esconde só aquele aluno nas páginas seguintes da mesma sessão
-- [x] Limpar tudo esvazia o sino nesta sessão
+- [x] Limpar tudo esvazia a lista de troca nesta sessão
+- [x] O sino do professor separa Troca de treino, Avaliação física e Mensalidade; seção vazia some
+- [x] O aluno recebe `alertasAvaliacao` vazia
 - [x] Sair e entrar de novo mostra de novo quem ainda está na janela
 - [x] Aluno autenticado nas rotas de limpar recebe "Acesso negado." e vai para `/alunos`
 - [x] A tela lista Básico como padrão, com os alunos vinculados, e Pro sem alunos

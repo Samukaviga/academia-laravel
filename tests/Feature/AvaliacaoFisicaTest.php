@@ -994,7 +994,8 @@ class AvaliacaoFisicaTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Aluno/Index')
-                ->where('agendamentoAvaliacao', null));
+                ->where('agendamentoAvaliacao', null)
+                ->has('alertasAvaliacao', 0));
 
         $this->actingAs($aluno)
             ->post('/alunos/avaliacao-fisica/agendamentos', [
@@ -1021,7 +1022,13 @@ class AvaliacaoFisicaTest extends TestCase
         $this->actingAs($professor)
             ->get('/professor')
             ->assertInertia(fn (Assert $page) => $page
-                ->where('agendamentoAvaliacao', null));
+                ->where('agendamentoAvaliacao', null)
+                ->has('alertasAvaliacao', 1)
+                ->where('alertasAvaliacao.0.nome', $aluno->name)
+                ->where('alertasAvaliacao.0.data', '2026-12-21')
+                ->where('alertasAvaliacao.0.data_exibicao', '21/12/2026')
+                ->where('alertasAvaliacao.0.hora_inicio', '08:00')
+                ->where('alertasAvaliacao.0.hora_fim', '09:00'));
 
         $agendamento = AvaliacaoFisicaAgendamento::query()->firstOrFail();
 
@@ -1033,6 +1040,11 @@ class AvaliacaoFisicaTest extends TestCase
             ->get('/alunos')
             ->assertInertia(fn (Assert $page) => $page
                 ->where('agendamentoAvaliacao', null));
+
+        $this->actingAs($professor)
+            ->get('/professor')
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('alertasAvaliacao', 0));
 
         $this->actingAs($aluno)
             ->post('/alunos/avaliacao-fisica/agendamentos', [
@@ -1047,6 +1059,67 @@ class AvaliacaoFisicaTest extends TestCase
             ->get('/alunos')
             ->assertInertia(fn (Assert $page) => $page
                 ->where('agendamentoAvaliacao', null));
+
+        $this->actingAs($professor)
+            ->get('/professor')
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('alertasAvaliacao', 0));
+    }
+
+    public function test_sino_do_professor_lista_avaliacoes_futuras_na_ordem(): void
+    {
+        Carbon::setTestNow('2026-12-21 07:00:00');
+        $professor = User::factory()->create(['tipo_usuario' => 1]);
+        $bruno = User::factory()->create(['name' => 'Bruno Tarde', 'tipo_usuario' => 0, 'ativo' => 1]);
+        $ana = User::factory()->create(['name' => 'Ana Cedo', 'tipo_usuario' => 0, 'ativo' => 1]);
+        $carla = User::factory()->create(['name' => 'Carla Depois', 'tipo_usuario' => 0, 'ativo' => 1]);
+        $this->criarFaixaSegunda();
+        AvaliacaoFisicaFaixa::query()->create([
+            'dia_semana' => 2,
+            'hora_inicio' => '08:00:00',
+            'hora_fim' => '12:00:00',
+        ]);
+
+        $this->actingAs($professor)
+            ->post('/professor/avaliacao-fisica/agendamentos', [
+                'aluno_id' => $bruno->id,
+                'data' => '2026-12-21',
+                'hora_inicio' => '09:00',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($professor)
+            ->post('/professor/avaliacao-fisica/agendamentos', [
+                'aluno_id' => $ana->id,
+                'data' => '2026-12-21',
+                'hora_inicio' => '08:00',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($professor)
+            ->post('/professor/avaliacao-fisica/agendamentos', [
+                'aluno_id' => $carla->id,
+                'data' => '2026-12-22',
+                'hora_inicio' => '08:00',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($professor)
+            ->get('/professor')
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('alertasAvaliacao', 3)
+                ->where('alertasAvaliacao.0.nome', 'Ana Cedo')
+                ->where('alertasAvaliacao.0.hora_inicio', '08:00')
+                ->where('alertasAvaliacao.1.nome', 'Bruno Tarde')
+                ->where('alertasAvaliacao.1.hora_inicio', '09:00')
+                ->where('alertasAvaliacao.2.nome', 'Carla Depois')
+                ->where('alertasAvaliacao.2.data', '2026-12-22'));
+
+        $this->actingAs($ana)
+            ->get('/alunos')
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('alertasAvaliacao', 0)
+                ->where('agendamentoAvaliacao.hora_inicio', '08:00'));
     }
 
     public function test_aluno_inativo_abre_a_tela_sem_horarios(): void

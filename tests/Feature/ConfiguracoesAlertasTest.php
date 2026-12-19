@@ -293,6 +293,8 @@ class ConfiguracoesAlertasTest extends TestCase
         $this->actingAs($aluno)
             ->get('/alunos')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->has('alertasTroca', 0));
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('alertasTroca', 0)
+                ->has('alertasAvaliacao', 0));
     }
 }

@@ -1,6 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { Bell, Check, KeyRound, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -49,6 +49,26 @@ function initials(name: string): string {
         .toUpperCase();
 }
 
+function SecaoNotificacao({
+    titulo,
+    acao,
+    children,
+}: {
+    titulo: string;
+    acao?: ReactNode;
+    children: ReactNode;
+}) {
+    return (
+        <section className="py-1">
+            <div className="flex items-center justify-between gap-2 px-2 py-1">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{titulo}</h3>
+                {acao}
+            </div>
+            {children}
+        </section>
+    );
+}
+
 export function AppHeader() {
     const { collapsed, isMobile, mobileOpen, setMobileOpen } = useSidebar();
     const {
@@ -57,6 +77,7 @@ export function AppHeader() {
         agendamentoAvaliacao = null,
         mensalidadeAtrasada = null,
         alertasMensalidade = [],
+        alertasAvaliacao = [],
     } = usePage<SharedProps>().props;
     const { theme, setTheme } = useTheme();
     const user = auth.user;
@@ -66,7 +87,7 @@ export function AppHeader() {
     const visiveis = alertasTroca.filter((alerta) => !ocultos.includes(alerta.id));
     const totalAlertas = ehAluno
         ? (agendamentoAvaliacao ? 1 : 0) + (mensalidadeAtrasada ? 1 : 0)
-        : visiveis.length + alertasMensalidade.length;
+        : visiveis.length + alertasAvaliacao.length + alertasMensalidade.length;
 
     useEffect(() => {
         const ids = new Set(alertasTroca.map((alerta) => alerta.id));
@@ -142,17 +163,8 @@ export function AppHeader() {
                         </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-80">
-                        <div className="flex items-center justify-between gap-2 px-2 py-1.5">
+                        <div className="px-2 py-1.5">
                             <span className="text-sm font-semibold">Notificações</span>
-                            {!ehAluno && visiveis.length > 0 ? (
-                                <button
-                                    type="button"
-                                    className="text-xs font-medium text-muted-foreground hover:text-foreground"
-                                    onClick={limparTudo}
-                                >
-                                    Limpar tudo
-                                </button>
-                            ) : null}
                         </div>
                         <DropdownMenuSeparator />
                         {totalAlertas === 0 ? (
@@ -162,66 +174,102 @@ export function AppHeader() {
                         ) : (
                             <div className="max-h-80 overflow-y-auto">
                                 {ehAluno && agendamentoAvaliacao ? (
-                                    <Link
-                                        href="/alunos/avaliacao-fisica"
-                                        className="block cursor-pointer rounded-sm px-2 py-1.5 hover:bg-accent"
-                                    >
-                                        <span className="block truncate text-sm font-medium">Avaliação física</span>
-                                        <span className="text-xs text-muted-foreground">
-                                            {agendamentoAvaliacao.data_exibicao} · {agendamentoAvaliacao.hora_inicio}–
-                                            {agendamentoAvaliacao.hora_fim}
-                                        </span>
-                                    </Link>
+                                    <SecaoNotificacao titulo="Avaliação física">
+                                        <Link
+                                            href="/alunos/avaliacao-fisica"
+                                            className="block cursor-pointer rounded-sm px-2 py-1.5 hover:bg-accent"
+                                        >
+                                            <span className="block truncate text-sm font-medium">
+                                                {agendamentoAvaliacao.data_exibicao}
+                                            </span>
+                                            <span className="text-xs text-muted-foreground">
+                                                {agendamentoAvaliacao.hora_inicio}–{agendamentoAvaliacao.hora_fim}
+                                            </span>
+                                        </Link>
+                                    </SecaoNotificacao>
                                 ) : null}
                                 {ehAluno && mensalidadeAtrasada ? (
-                                    <div className="rounded-sm px-2 py-1.5">
-                                        <span className="block truncate text-sm font-medium">Mensalidade atrasada</span>
-                                        <span className="text-xs text-muted-foreground">
-                                            Vencimento {mensalidadeAtrasada.vencimento}
-                                        </span>
-                                    </div>
+                                    <SecaoNotificacao titulo="Mensalidade">
+                                        <div className="rounded-sm px-2 py-1.5">
+                                            <span className="block truncate text-sm font-medium">Mensalidade atrasada</span>
+                                            <span className="text-xs text-muted-foreground">
+                                                Vencimento {mensalidadeAtrasada.vencimento}
+                                            </span>
+                                        </div>
+                                    </SecaoNotificacao>
                                 ) : null}
-                                {!ehAluno
-                                    ? visiveis.map((alerta) => (
-                                          <div key={`troca-${alerta.id}`} className="flex items-start gap-1 rounded-sm hover:bg-accent">
-                                              <Link
-                                                  href={`/professor/${alerta.id}/aluno`}
-                                                  className="min-w-0 flex-1 cursor-pointer px-2 py-1.5"
-                                              >
-                                                  <span className="block truncate text-sm font-medium">{alerta.nome}</span>
-                                                  <span className="text-xs text-muted-foreground">
-                                                      Troca {alerta.data_troca} · {alerta.rotulo}
-                                                  </span>
-                                              </Link>
-                                              <button
-                                                  type="button"
-                                                  className="mr-1 mt-1.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-background hover:text-foreground disabled:opacity-50"
-                                                  aria-label={`Remover notificação de ${alerta.nome}`}
-                                                  onClick={(event) => {
-                                                      event.preventDefault();
-                                                      event.stopPropagation();
-                                                      limparUm(alerta.id);
-                                                  }}
-                                              >
-                                                  <X className="h-3.5 w-3.5" />
-                                              </button>
-                                          </div>
-                                      ))
-                                    : null}
-                                {!ehAluno
-                                    ? alertasMensalidade.map((alerta) => (
-                                          <Link
-                                              key={`mensalidade-${alerta.id}`}
-                                              href={`/professor/${alerta.id}/aluno`}
-                                              className="block cursor-pointer rounded-sm px-2 py-1.5 hover:bg-accent"
-                                          >
-                                              <span className="block truncate text-sm font-medium">{alerta.nome}</span>
-                                              <span className="text-xs text-muted-foreground">
-                                                  Mensalidade {alerta.vencimento} · Atrasada
-                                              </span>
-                                          </Link>
-                                      ))
-                                    : null}
+                                {!ehAluno && visiveis.length > 0 ? (
+                                    <SecaoNotificacao
+                                        titulo="Troca de treino"
+                                        acao={
+                                            <button
+                                                type="button"
+                                                className="text-xs font-medium text-muted-foreground hover:text-foreground"
+                                                onClick={limparTudo}
+                                            >
+                                                Limpar tudo
+                                            </button>
+                                        }
+                                    >
+                                        {visiveis.map((alerta) => (
+                                            <div key={`troca-${alerta.id}`} className="flex items-start gap-1 rounded-sm hover:bg-accent">
+                                                <Link
+                                                    href={`/professor/${alerta.id}/aluno`}
+                                                    className="min-w-0 flex-1 cursor-pointer px-2 py-1.5"
+                                                >
+                                                    <span className="block truncate text-sm font-medium">{alerta.nome}</span>
+                                                    <span className="text-xs text-muted-foreground">
+                                                        Troca {alerta.data_troca} · {alerta.rotulo}
+                                                    </span>
+                                                </Link>
+                                                <button
+                                                    type="button"
+                                                    className="mr-1 mt-1.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-background hover:text-foreground disabled:opacity-50"
+                                                    aria-label={`Remover notificação de ${alerta.nome}`}
+                                                    onClick={(event) => {
+                                                        event.preventDefault();
+                                                        event.stopPropagation();
+                                                        limparUm(alerta.id);
+                                                    }}
+                                                >
+                                                    <X className="h-3.5 w-3.5" />
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </SecaoNotificacao>
+                                ) : null}
+                                {!ehAluno && alertasAvaliacao.length > 0 ? (
+                                    <SecaoNotificacao titulo="Avaliação física">
+                                        {alertasAvaliacao.map((alerta) => (
+                                            <Link
+                                                key={`avaliacao-${alerta.id}`}
+                                                href={`/professor/avaliacao-fisica?data=${alerta.data}`}
+                                                className="block cursor-pointer rounded-sm px-2 py-1.5 hover:bg-accent"
+                                            >
+                                                <span className="block truncate text-sm font-medium">{alerta.nome}</span>
+                                                <span className="text-xs text-muted-foreground">
+                                                    {alerta.data_exibicao} · {alerta.hora_inicio}–{alerta.hora_fim}
+                                                </span>
+                                            </Link>
+                                        ))}
+                                    </SecaoNotificacao>
+                                ) : null}
+                                {!ehAluno && alertasMensalidade.length > 0 ? (
+                                    <SecaoNotificacao titulo="Mensalidade">
+                                        {alertasMensalidade.map((alerta) => (
+                                            <Link
+                                                key={`mensalidade-${alerta.id}`}
+                                                href={`/professor/${alerta.id}/aluno`}
+                                                className="block cursor-pointer rounded-sm px-2 py-1.5 hover:bg-accent"
+                                            >
+                                                <span className="block truncate text-sm font-medium">{alerta.nome}</span>
+                                                <span className="text-xs text-muted-foreground">
+                                                    Mensalidade {alerta.vencimento} · Atrasada
+                                                </span>
+                                            </Link>
+                                        ))}
+                                    </SecaoNotificacao>
+                                ) : null}
                             </div>
                         )}
                     </DropdownMenuContent>

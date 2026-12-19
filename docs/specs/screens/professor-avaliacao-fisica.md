@@ -98,6 +98,12 @@ Incluir abre um diálogo: data, opção de dia inteiro ou trecho, e motivo opcio
 
 `DELETE /professor/avaliacao-fisica/bloqueios/{id}` pede confirmação e apaga o bloqueio. Enquanto a remoção está em andamento, o botão de confirmação fica indisponível. Sucesso: "Bloqueio removido."
 
+## Sino
+
+O servidor calcula os agendamentos futuros a cada página do professor e envia em `alertasAvaliacao`. Entra agendamento `agendado` cujo início ainda não passou, de qualquer aluno. Cancelado ou já iniciado sai. O aluno recebe a lista vazia.
+
+Cada item mostra o nome do aluno, a data (`d/m/Y`) e o horário (`H:i`–`H:i`), e abre `GET /professor/avaliacao-fisica?data=` no dia do agendamento. O item não tem limpar: some quando o agendamento deixa de ser futuro. Ordem: data, hora de início, nome do aluno. O painel agrupa esses itens na seção **Avaliação física**, conforme a spec de configurações.
+
 ## Aceite
 
 - [x] Professor abre a tela e vê duração 60 e intervalo 0 quando nada foi gravado
@@ -123,3 +129,6 @@ Incluir abre um diálogo: data, opção de dia inteiro ou trecho, e motivo opcio
 - [x] Bloqueio semanal com fim não posterior ao início, fora de qualquer faixa, ou sobre agendamento futuro não grava
 - [x] Remover bloqueio semanal devolve o horário livre
 - [x] Aluno autenticado não inclui nem remove bloqueio semanal
+- [x] O sino do professor lista o agendamento futuro, com nome, data e horário, e abre a agenda daquele dia
+- [x] Cancelado e já iniciado ficam de fora do sino do professor
+- [x] O aluno recebe `alertasAvaliacao` vazia
