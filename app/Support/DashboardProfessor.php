@@ -59,7 +59,7 @@ class DashboardProfessor
                 'inativos' => $totalExercicios - $ativosExercicios,
             ],
             'agrupamentos' => [
-                'exercicios' => Agrupamento::query()->whereIn('tipo', ['A', 'B', 'C'])->count(),
+                'exercicios' => Agrupamento::query()->whereIn('tipo', ['A', 'B', 'C', 'D'])->count(),
             ],
             'avaliacoes' => [
                 'futuras' => $avaliacoesFuturas,

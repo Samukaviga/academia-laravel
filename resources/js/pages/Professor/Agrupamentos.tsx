@@ -32,11 +32,11 @@ export default function Agrupamentos({ quantidades }: Props) {
             <div className="space-y-6">
                 <PageHeader
                     title="Agrupamentos"
-                    description="Modelos prontos dos treinos A, B e C. Cada nível guarda os exercícios aplicados no aluno."
+                    description="Modelos prontos dos treinos A, B, C e D. Cada nível guarda os exercícios aplicados no aluno."
                     titleClassName="font-bold"
                 />
 
-                <div className="grid gap-4 lg:grid-cols-3">
+                <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
                     {tiposTreinoPronto.map((tipo) => (
                         <section key={tipo.value} className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
                             <header className="flex items-center gap-3 border-b border-border bg-muted/50 px-4 py-3">

@@ -112,7 +112,7 @@ Modelo reutilizável. Não é o treino de um aluno.
 
 | Campo | Uso |
 |-------|-----|
-| `tipo` | `A`, `B` ou `C` |
+| `tipo` | `A`, `B`, `C` ou `D` |
 | `nivel` | `1` Iniciante, `2` Intermediario, `3` Avançado |
 | `id_exercicio`, `serie`, `repeticao`, `obs` | O que será copiado |
 | `ordem` | Posição na lista daquele tipo e nível. Menor vem primeiro. Vazio fica depois dos numerados; o desempate é o `id` |

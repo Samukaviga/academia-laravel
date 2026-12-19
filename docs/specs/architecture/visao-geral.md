@@ -43,7 +43,7 @@ A página não chama a API por conta própria. O formulário Inertia posta na ro
 
 ## Menu
 
-Professor: Dashboard, Alunos, Exercícios, Agrupamentos (A, B e C na mesma tela), Avaliação física, Canais e Configurações. A home depois do login é o Dashboard. A lista de alunos fica em `GET /professor/alunos`.
+Professor: Dashboard, Alunos, Exercícios, Agrupamentos (A, B, C e D na mesma tela), Avaliação física, Canais e Configurações. A home depois do login é o Dashboard. A lista de alunos fica em `GET /professor/alunos`.
 
 Aluno: Início, Avaliação física, Canais e Treinos A, B e C. O treino D aparece no menu e na home só quando `treino_adicional` está ligado. Com agendamento futuro de avaliação física, a home e o sino do aluno mostram data e horário. Com mensalidade atrasada, o sino do aluno mostra o aviso. O sino do aluno separa Avaliação física e Mensalidade. O sino do professor mostra a troca de treino, os agendamentos futuros de avaliação física e a mensalidade atrasada, cada um na sua seção.
 

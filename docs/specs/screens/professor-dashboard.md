@@ -25,7 +25,7 @@ Cada cartão abre a tela do módulo.
 |--------|--------|------|
 | Alunos | Total, ativos e inativos. Mesma regra dos contadores da lista | `GET /professor/alunos` |
 | Exercícios | Total, ativos e inativos do catálogo | `GET /professor/exercicio` |
-| Agrupamentos | Quantidade de exercícios nos modelos A, B e C | `GET /professor/agrupamentos` |
+| Agrupamentos | Quantidade de exercícios nos modelos A, B, C e D | `GET /professor/agrupamentos` |
 | Avaliação física | Agendamentos `agendado` cujo início ainda não passou | `GET /professor/avaliacao-fisica` |
 | Canais | Quantidade de canais preenchidos, no formato `N de 8 canais` | `GET /professor/canais` |
 | Configurações | Valor da mensalidade, ou — | `GET /professor/configuracoes` |

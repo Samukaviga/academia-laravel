@@ -19,13 +19,13 @@ paginas:
 
 ## Propósito
 
-Manter os modelos A, B e C em três níveis: Iniciante (`1`), Intermediario (`2`) e Avançado (`3`).
+Manter os modelos A, B, C e D em três níveis: Iniciante (`1`), Intermediario (`2`) e Avançado (`3`). O D aparece sempre nesta tela, mesmo sem aluno com `treino_adicional`.
 
 ## Lista
 
-`GET /professor/agrupamentos` mostra A, B e C na mesma tela. Cada tipo lista Iniciante, Intermediario e Avançado, com a quantidade de exercícios daquele modelo e o link para editar. O menu do professor tem um único item, Agrupamentos.
+`GET /professor/agrupamentos` mostra A, B, C e D na mesma tela. Cada tipo lista Iniciante, Intermediario e Avançado, com a quantidade de exercícios daquele modelo e o link para editar. O menu do professor tem um único item, Agrupamentos.
 
-`GET /professor/agrupamentos/{tipo}` redireciona para essa lista. A, B e C continuam sendo listas distintas na edição.
+`GET /professor/agrupamentos/{tipo}` redireciona para essa lista. A, B, C e D continuam sendo listas distintas na edição.
 
 ## Editar um nível
 
@@ -47,7 +47,7 @@ O professor arrasta um exercício para cima ou para baixo. O pedido manda os `id
 - [ ] Excluir uma linha do modelo não apaga o exercício do catálogo
 - [ ] Excluir uma linha do modelo não altera o treino de quem já recebeu a cópia
 - [x] Editar série e observação grava só aquela linha do modelo e não altera o treino de quem já recebeu a cópia
-- [ ] O menu abre uma única lista com A, B e C
-- [ ] Tipo fora de A, B e C não entra no menu
+- [ ] O menu abre uma única lista com A, B, C e D
+- [ ] Tipo fora de A, B, C e D não entra no menu
 - [ ] Arrastar um exercício muda a ordem só daquele tipo e nível
 - [ ] Reordenar o modelo não altera o treino de quem já recebeu a cópia

@@ -21,6 +21,7 @@ export const tiposTreinoPronto = [
     { value: 'A', label: 'Treino A' },
     { value: 'B', label: 'Treino B' },
     { value: 'C', label: 'Treino C' },
+    { value: 'D', label: 'Treino D' },
 ];
 
 export const niveis = [

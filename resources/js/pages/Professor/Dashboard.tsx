@@ -175,7 +175,7 @@ export default function Dashboard({ modulos, financeiro, trocas, avaliacoes }: P
                         {contagem(modulos.exercicios.inativos, 'inativo', 'inativos')}
                     </CartaoModulo>
                     <CartaoModulo href="/professor/agrupamentos" titulo="Agrupamentos" icon={Layers}>
-                        {numero(modulos.agrupamentos.exercicios)} exercícios nos modelos A, B e C
+                        {numero(modulos.agrupamentos.exercicios)} exercícios nos modelos A, B, C e D
                     </CartaoModulo>
                     <CartaoModulo href="/professor/avaliacao-fisica" titulo="Avaliação física" icon={ClipboardList}>
                         {contagem(modulos.avaliacoes.futuras, 'agendamento futuro', 'agendamentos futuros')}
