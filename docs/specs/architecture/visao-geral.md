@@ -7,7 +7,7 @@ status: accepted
 
 ## Produto
 
-O professor cadastra exercícios, monta treinos prontos e atribui treinos aos alunos. O aluno abre o treino do dia, marca exercícios e conclui a sessão. A agenda de avaliação física é da academia: o professor define faixas, duração, intervalo, bloqueios semanais e bloqueios por data; aluno e professor marcam horário. A marca na interface é Academia FocusFit.
+O professor cadastra exercícios, monta treinos prontos e atribui treinos aos alunos. O aluno abre o treino do dia, marca exercícios e conclui a sessão. A agenda de avaliação física é da academia: o professor define faixas, duração, intervalo, bloqueios semanais e bloqueios por data; aluno e professor marcam horário. Os canais oficiais também são da academia: o professor define WhatsApp, telefone, e-mail e redes; o aluno consulta os preenchidos. A marca na interface é Academia FocusFit.
 
 ## Papéis
 
@@ -24,13 +24,16 @@ Configurações do professor incluem o catálogo de planos, o de assinaturas e o
 
 A agenda de avaliação física do professor fica em `GET /professor/avaliacao-fisica`, com gravação de duração e intervalo, faixas, bloqueios semanais, bloqueios por data, marcação, cancelamento e reagendamento. O aluno abre `GET /alunos/avaliacao-fisica`, marca o próprio horário e cancela o próprio agendamento.
 
+Os canais da academia ficam em `GET /professor/canais` e `PUT /professor/canais`. O aluno abre `GET /alunos/canais` e consulta os canais preenchidos.
+
 ## Camadas
 
 | Camada | Onde |
 |--------|------|
 | Rotas | `routes/web.php`, `routes/auth.php` |
-| Regra e dados da tela | `app/Http/Controllers/ProfessorController.php`, `AlunoController.php`, `ConfiguracaoController.php`, `AvaliacaoFisicaController.php`, `DashboardController.php` |
+| Regra e dados da tela | `app/Http/Controllers/ProfessorController.php`, `AlunoController.php`, `ConfiguracaoController.php`, `AvaliacaoFisicaController.php`, `CanaisController.php`, `DashboardController.php` |
 | Agenda de avaliação | `app/Support/AvaliacaoFisicaGrade.php`, `AvaliacaoFisicaMarcacao.php`, `AvaliacaoFisicaTela.php` |
+| Canais | `app/Support/CanaisComunicacao.php` |
 | Dashboard | `app/Support/DashboardProfessor.php` |
 | Modelos | `app/Models` |
 | Páginas | `resources/js/pages` via Inertia |
@@ -40,9 +43,9 @@ A página não chama a API por conta própria. O formulário Inertia posta na ro
 
 ## Menu
 
-Professor: Dashboard, Alunos, Exercícios, Agrupamentos (A, B e C na mesma tela), Avaliação física e Configurações. A home depois do login é o Dashboard. A lista de alunos fica em `GET /professor/alunos`.
+Professor: Dashboard, Alunos, Exercícios, Agrupamentos (A, B e C na mesma tela), Avaliação física, Canais e Configurações. A home depois do login é o Dashboard. A lista de alunos fica em `GET /professor/alunos`.
 
-Aluno: Início, Avaliação física e Treinos A, B e C. O treino D aparece no menu e na home só quando `treino_adicional` está ligado. Com agendamento futuro de avaliação física, a home e o sino do aluno mostram data e horário. Com mensalidade atrasada, o sino do aluno mostra o aviso. O sino do aluno separa Avaliação física e Mensalidade. O sino do professor mostra a troca de treino, os agendamentos futuros de avaliação física e a mensalidade atrasada, cada um na sua seção.
+Aluno: Início, Avaliação física, Canais e Treinos A, B e C. O treino D aparece no menu e na home só quando `treino_adicional` está ligado. Com agendamento futuro de avaliação física, a home e o sino do aluno mostram data e horário. Com mensalidade atrasada, o sino do aluno mostra o aviso. O sino do aluno separa Avaliação física e Mensalidade. O sino do professor mostra a troca de treino, os agendamentos futuros de avaliação física e a mensalidade atrasada, cada um na sua seção.
 
 ## Arquivos
 

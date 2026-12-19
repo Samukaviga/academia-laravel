@@ -4,6 +4,7 @@ import {
     ClipboardList,
     Dumbbell,
     Layers,
+    MessageCircle,
     Settings,
     Users,
     Wallet,
@@ -52,6 +53,7 @@ type Props = {
         exercicios: ContagemAlunos;
         agrupamentos: { exercicios: number };
         avaliacoes: { futuras: number };
+        canais: { preenchidos: number; total: number };
         mensalidade: { valor: string };
     };
     financeiro: {
@@ -159,11 +161,11 @@ export default function Dashboard({ modulos, financeiro, trocas, avaliacoes }: P
             <div className="space-y-6">
                 <PageHeader
                     title="Dashboard"
-                    description="Resumo da academia: alunos, mensalidade do mês, trocas de treino e avaliações físicas."
+                    description="Resumo da academia: alunos, mensalidade do mês, trocas de treino, avaliações físicas e canais."
                     titleClassName="font-bold"
                 />
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     <CartaoModulo href="/professor/alunos" titulo="Alunos" icon={Users}>
                         {numero(modulos.alunos.total)} no total · {contagem(modulos.alunos.ativos, 'ativo', 'ativos')} ·{' '}
                         {contagem(modulos.alunos.inativos, 'inativo', 'inativos')}
@@ -177,6 +179,9 @@ export default function Dashboard({ modulos, financeiro, trocas, avaliacoes }: P
                     </CartaoModulo>
                     <CartaoModulo href="/professor/avaliacao-fisica" titulo="Avaliação física" icon={ClipboardList}>
                         {contagem(modulos.avaliacoes.futuras, 'agendamento futuro', 'agendamentos futuros')}
+                    </CartaoModulo>
+                    <CartaoModulo href="/professor/canais" titulo="Canais" icon={MessageCircle}>
+                        {modulos.canais.preenchidos} de {modulos.canais.total} canais
                     </CartaoModulo>
                     <CartaoModulo href="/professor/configuracoes" titulo="Configurações" icon={Settings}>
                         Mensalidade {modulos.mensalidade.valor}

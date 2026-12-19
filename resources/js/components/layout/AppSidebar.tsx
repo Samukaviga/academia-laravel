@@ -9,6 +9,7 @@ import {
     LayoutGrid,
     ListChecks,
     Layers,
+    MessageCircle,
     Settings,
     X,
     type LucideIcon,
@@ -63,6 +64,7 @@ function menuFor(user: AuthUser): NavItem[] {
             { kind: 'link', label: 'Exercícios', href: '/professor/exercicio', icon: Dumbbell, exact: true },
             { kind: 'link', label: 'Agrupamentos', href: '/professor/agrupamentos', icon: Layers, exact: true },
             { kind: 'link', label: 'Avaliação física', href: '/professor/avaliacao-fisica', icon: ClipboardList, exact: true },
+            { kind: 'link', label: 'Canais', href: '/professor/canais', icon: MessageCircle, exact: true },
             { kind: 'link', label: 'Configurações', href: '/professor/configuracoes', icon: Settings, exact: true },
         ];
     }
@@ -80,6 +82,7 @@ function menuFor(user: AuthUser): NavItem[] {
     return [
         { kind: 'link', label: 'Início', href: '/alunos', icon: LayoutGrid, exact: true },
         { kind: 'link', label: 'Avaliação física', href: '/alunos/avaliacao-fisica', icon: ClipboardList, exact: true },
+        { kind: 'link', label: 'Canais', href: '/alunos/canais', icon: MessageCircle, exact: true },
         {
             kind: 'group',
             label: 'Treinos',

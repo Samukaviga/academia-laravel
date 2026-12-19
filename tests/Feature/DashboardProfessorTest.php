@@ -110,6 +110,8 @@ class DashboardProfessorTest extends TestCase
                 ->where('modulos.exercicios.ativos', 1)
                 ->where('modulos.exercicios.inativos', 1)
                 ->where('modulos.agrupamentos.exercicios', 1)
+                ->where('modulos.canais.preenchidos', 0)
+                ->where('modulos.canais.total', 8)
                 ->where('modulos.mensalidade.valor', 'R$ 120,50'));
     }
 

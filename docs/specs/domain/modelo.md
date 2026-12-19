@@ -148,6 +148,23 @@ Opção da academia, uma linha por chave. Não pertence a um professor.
 
 `mensalidade.valor` é o valor único da mensalidade de todos os alunos da academia. Número maior que zero, com até duas casas. Sem linha gravada, a tela mostra —. A regra de quem paga está na ficha do aluno.
 
+## Canais de comunicação (`canais_comunicacao`)
+
+Uma linha da academia. Não pertence a um professor. Sem linha gravada, os oito campos estão vazios.
+
+| Campo | Uso |
+|-------|-----|
+| `whatsapp` | WhatsApp oficial, gravado como `(11) 98888-7777` ou `(11) 3333-4444`. Vazio some na tela do aluno |
+| `telefone` | Telefone oficial, na mesma máscara do WhatsApp. Vazio some na tela do aluno |
+| `email` | E-mail oficial. Vazio some na tela do aluno |
+| `instagram` | URL do Instagram. Vazio some na tela do aluno |
+| `facebook` | URL do Facebook. Vazio some na tela do aluno |
+| `tiktok` | URL do TikTok. Vazio some na tela do aluno |
+| `youtube` | URL do YouTube. Vazio some na tela do aluno |
+| `site` | URL do site. Vazio some na tela do aluno |
+
+O professor grava os oito campos na spec de canais. O aluno só consulta os preenchidos.
+
 ## Avaliação física — configuração (`avaliacao_fisica_config`)
 
 Uma linha da academia. Não pertence a um professor. Sem linha gravada, a duração é 60 minutos e o intervalo é 0.

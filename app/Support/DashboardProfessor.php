@@ -17,6 +17,7 @@ class DashboardProfessor
         private Mensalidade $mensalidade,
         private AlertasTroca $alertasTroca,
         private AvaliacaoFisicaAgenda $agenda,
+        private CanaisComunicacao $canais,
     ) {}
 
     /**
@@ -62,6 +63,10 @@ class DashboardProfessor
             ],
             'avaliacoes' => [
                 'futuras' => $avaliacoesFuturas,
+            ],
+            'canais' => [
+                'preenchidos' => $this->canais->preenchidos(),
+                'total' => CanaisComunicacao::TOTAL,
             ],
             'mensalidade' => [
                 'valor' => $this->mensalidade->valorExibicao(),

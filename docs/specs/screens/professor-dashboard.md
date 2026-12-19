@@ -11,7 +11,7 @@ pagina: Professor/Dashboard
 
 ## Propósito
 
-Tela principal do professor depois do login. Resume alunos, exercícios, agrupamentos, avaliação física, mensalidade do mês e trocas de treino. Só consulta: pagamento, troca e agendamento continuam nas telas atuais. Cada cartão e cada item de lista abre a tela correspondente.
+Tela principal do professor depois do login. Resume alunos, exercícios, agrupamentos, avaliação física, canais, mensalidade do mês e trocas de treino. Só consulta: pagamento, troca, agendamento e canais continuam nas telas atuais. Cada cartão e cada item de lista abre a tela correspondente.
 
 ## Quem acessa
 
@@ -27,6 +27,7 @@ Cada cartão abre a tela do módulo.
 | Exercícios | Total, ativos e inativos do catálogo | `GET /professor/exercicio` |
 | Agrupamentos | Quantidade de exercícios nos modelos A, B e C | `GET /professor/agrupamentos` |
 | Avaliação física | Agendamentos `agendado` cujo início ainda não passou | `GET /professor/avaliacao-fisica` |
+| Canais | Quantidade de canais preenchidos, no formato `N de 8 canais` | `GET /professor/canais` |
 | Configurações | Valor da mensalidade, ou — | `GET /professor/configuracoes` |
 
 ## Financeiro do mês

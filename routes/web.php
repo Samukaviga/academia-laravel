@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AlunoController;
 use App\Http\Controllers\AvaliacaoFisicaController;
+use App\Http\Controllers\CanaisController;
 use App\Http\Controllers\ConfiguracaoController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfessorController;
@@ -44,6 +45,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/alunos', [AlunoController::class, 'index'])->middleware(['auth', 'verified'])->name('aluno');
 
     Route::get('/alunos/avaliacao-fisica', [AvaliacaoFisicaController::class, 'aluno'])->name('aluno.avaliacao-fisica');
+
+    Route::get('/alunos/canais', [CanaisController::class, 'aluno'])->name('aluno.canais');
 
     Route::post('/alunos/avaliacao-fisica/agendamentos', [AvaliacaoFisicaController::class, 'marcarAluno'])->name('aluno.avaliacao-fisica.marcar');
 
@@ -129,6 +132,10 @@ Route::middleware(['teste'])->group(function () {
         Route::post('/professor/avaliacao-fisica/agendamentos/{agendamento}/cancelar', [AvaliacaoFisicaController::class, 'cancelarProfessor'])->whereNumber('agendamento')->name('professor.avaliacao-fisica.agendamentos.cancelar');
 
         Route::put('/professor/avaliacao-fisica/agendamentos/{agendamento}/reagendar', [AvaliacaoFisicaController::class, 'reagendarProfessor'])->whereNumber('agendamento')->name('professor.avaliacao-fisica.agendamentos.reagendar');
+
+        Route::get('/professor/canais', [CanaisController::class, 'professor'])->name('professor.canais');
+
+        Route::put('/professor/canais', [CanaisController::class, 'atualizar'])->name('professor.canais.atualizar');
 
         Route::get('/professor/configuracoes', [ConfiguracaoController::class, 'index'])->name('professor.configuracoes');
 
