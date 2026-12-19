@@ -5,6 +5,7 @@ import {
     ChevronRight,
     ClipboardList,
     Dumbbell,
+    LayoutDashboard,
     LayoutGrid,
     ListChecks,
     Layers,
@@ -57,7 +58,8 @@ function isActive(path: string, href: string, exact = false): boolean {
 function menuFor(user: AuthUser): NavItem[] {
     if (user.tipo_usuario === 1) {
         return [
-            { kind: 'link', label: 'Alunos', href: '/professor', icon: LayoutGrid, exact: true },
+            { kind: 'link', label: 'Dashboard', href: '/professor', icon: LayoutDashboard, exact: true },
+            { kind: 'link', label: 'Alunos', href: '/professor/alunos', icon: LayoutGrid, exact: true },
             { kind: 'link', label: 'Exercícios', href: '/professor/exercicio', icon: Dumbbell, exact: true },
             { kind: 'link', label: 'Agrupamentos', href: '/professor/agrupamentos', icon: Layers, exact: true },
             { kind: 'link', label: 'Avaliação física', href: '/professor/avaliacao-fisica', icon: ClipboardList, exact: true },

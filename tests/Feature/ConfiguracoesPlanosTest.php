@@ -226,7 +226,7 @@ class ConfiguracoesPlanosTest extends TestCase
         $aluno = User::factory()->create(['tipo_usuario' => 0, 'name' => 'Aluno Basico']);
 
         $this->actingAs($professor)
-            ->get('/professor')
+            ->get('/professor/alunos')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('alunos.data.0.plano', 'Básico')
@@ -249,7 +249,7 @@ class ConfiguracoesPlanosTest extends TestCase
         User::factory()->create(['tipo_usuario' => 0, 'name' => 'Sem Plano', 'plano_id' => null]);
 
         $this->actingAs($professor)
-            ->get('/professor?plano='.$pro->id)
+            ->get('/professor/alunos?plano='.$pro->id)
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('plano', (string) $pro->id)
@@ -259,7 +259,7 @@ class ConfiguracoesPlanosTest extends TestCase
                 ->where('contadores.total', 3));
 
         $this->actingAs($professor)
-            ->get('/professor?plano=sem')
+            ->get('/professor/alunos?plano=sem')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('plano', 'sem')
@@ -267,7 +267,7 @@ class ConfiguracoesPlanosTest extends TestCase
                 ->where('alunos.data.0.name', 'Sem Plano'));
 
         $this->actingAs($professor)
-            ->get('/professor?plano=9999')
+            ->get('/professor/alunos?plano=9999')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('plano', '')
@@ -275,6 +275,6 @@ class ConfiguracoesPlanosTest extends TestCase
 
         $this->actingAs($professor)
             ->post('/professor/pesquisar', ['plano' => (string) $pro->id])
-            ->assertRedirect('/professor?plano='.$pro->id);
+            ->assertRedirect('/professor/alunos?plano='.$pro->id);
     }
 }

@@ -232,7 +232,7 @@ class MensalidadeTest extends TestCase
             ->assertNotFound();
 
         $this->actingAs($professor)
-            ->get('/professor')
+            ->get('/professor/alunos')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->has('alunos.data', 3)
@@ -248,7 +248,7 @@ class MensalidadeTest extends TestCase
                 ->where('contadores.total', 3));
 
         $this->actingAs($professor)
-            ->get('/professor?pagamento=pago')
+            ->get('/professor/alunos?pagamento=pago')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('pagamento', 'pago')
@@ -257,7 +257,7 @@ class MensalidadeTest extends TestCase
                 ->where('contadores.total', 3));
 
         $this->actingAs($professor)
-            ->get('/professor?pagamento=devendo')
+            ->get('/professor/alunos?pagamento=devendo')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('pagamento', 'devendo')
@@ -266,7 +266,7 @@ class MensalidadeTest extends TestCase
 
         $this->actingAs($professor)
             ->post('/professor/pesquisar', ['pagamento' => 'pago'])
-            ->assertRedirect('/professor?pagamento=pago');
+            ->assertRedirect('/professor/alunos?pagamento=pago');
 
         $this->assertSame('2026-03', $assinante->fresh()->mensalidade_paga_ate);
         $this->assertSame(12, $assinante->fresh()->dia_vencimento);

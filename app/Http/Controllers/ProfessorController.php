@@ -661,7 +661,7 @@ class ProfessorController extends Controller
         $categoria = $this->categoriaFiltro($request);
         $pagamento = $this->pagamentoFiltro($request);
 
-        return to_route('professor', array_filter([
+        return to_route('professor.alunos', array_filter([
             'nome' => $nome,
             'situacao' => $situacao,
             'troca' => $troca,

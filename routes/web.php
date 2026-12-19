@@ -3,6 +3,7 @@
 use App\Http\Controllers\AlunoController;
 use App\Http\Controllers\AvaliacaoFisicaController;
 use App\Http\Controllers\ConfiguracaoController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfessorController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Auth;
@@ -73,7 +74,9 @@ Route::middleware(['teste'])->group(function () {
 
         // Professor
 
-        Route::get('/professor', [ProfessorController::class, 'index'])->middleware(['auth', 'verified'])->name('professor');
+        Route::get('/professor', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('professor');
+
+        Route::get('/professor/alunos', [ProfessorController::class, 'index'])->middleware(['auth', 'verified'])->name('professor.alunos');
 
         Route::get('/professor/{id}/aluno', [ProfessorController::class, 'dadosAluno']);
 

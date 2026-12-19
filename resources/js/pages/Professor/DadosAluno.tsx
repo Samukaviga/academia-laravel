@@ -96,7 +96,7 @@ export default function DadosAluno({ aluno, planos, assinaturas, mensalidade, tr
             <Head title={aluno.name} />
             <div className="space-y-6">
                 <PageHeader
-                    backHref="/professor"
+                    backHref="/professor/alunos"
                     backLabel="Alunos"
                     title={aluno.name}
                     description={`ID ${aluno.id} · Treinos e dados deste aluno.`}

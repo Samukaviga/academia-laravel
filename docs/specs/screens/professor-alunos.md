@@ -5,7 +5,7 @@ id: SPEC-ACAD-SCREEN-PROFESSOR-ALUNOS
 status: accepted
 papel: professor
 rotas:
-  - GET /professor
+  - GET /professor/alunos
   - POST /professor/pesquisar
   - DELETE /professor/aluno/excluir/{id}
   - POST /professor/aluno/reativar/{id}
@@ -26,7 +26,7 @@ Só usuários com `tipo_usuario = 0`, ativos e inativos, do mais recente para o 
 
 ## Filtro
 
-`GET /professor` aceita `nome`, `situacao`, `troca`, `plano`, `categoria` e `pagamento`.
+`GET /professor/alunos` aceita `nome`, `situacao`, `troca`, `plano`, `categoria` e `pagamento`.
 
 | `situacao` | Lista |
 |------------|--------|
@@ -59,7 +59,7 @@ Só usuários com `tipo_usuario = 0`, ativos e inativos, do mais recente para o 
 | `pago` | Só alunos da academia com o mês atual pago |
 | `devendo` | Só alunos da academia com o mês atual em aberto |
 
-As opções do select de plano vêm de `planos`, em ordem de nome, mais **Sem plano**. As opções do select de categoria são **Academia**, **Assinantes** e cada assinatura, em ordem de nome. As opções do select de pagamento são **Pago** e **Devendo**. `nome` casa com `LIKE`. A digitação dispara a busca sozinha. Trocar a situação, o status, o plano, a categoria ou o pagamento também. A busca é parcial e assíncrona: só a lista é trocada, a página não recarrega. Não há botão Filtrar. **Limpar** volta para `GET /professor` sem query. A paginação conserva `nome`, `situacao`, `troca`, `plano`, `categoria` e `pagamento` e também troca só a lista.
+As opções do select de plano vêm de `planos`, em ordem de nome, mais **Sem plano**. As opções do select de categoria são **Academia**, **Assinantes** e cada assinatura, em ordem de nome. As opções do select de pagamento são **Pago** e **Devendo**. `nome` casa com `LIKE`. A digitação dispara a busca sozinha. Trocar a situação, o status, o plano, a categoria ou o pagamento também. A busca é parcial e assíncrona: só a lista é trocada, a página não recarrega. Não há botão Filtrar. **Limpar** volta para `GET /professor/alunos` sem query. A paginação conserva `nome`, `situacao`, `troca`, `plano`, `categoria` e `pagamento` e também troca só a lista.
 
 `POST /professor/pesquisar` redireciona para esse `GET`, com os mesmos parâmetros.
 

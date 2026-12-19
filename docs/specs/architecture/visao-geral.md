@@ -13,7 +13,7 @@ O professor cadastra exercícios, monta treinos prontos e atribui treinos aos al
 
 | `tipo_usuario` | Papel | Entrada após login |
 |----------------|-------|--------------------|
-| `1` | Professor | `GET /professor` |
+| `1` | Professor | `GET /professor` (Dashboard) |
 | `0` | Aluno | `GET /alunos` |
 
 `GET /` redireciona para o login se não houver sessão; com sessão, manda para a home do papel.
@@ -29,8 +29,9 @@ A agenda de avaliação física do professor fica em `GET /professor/avaliacao-f
 | Camada | Onde |
 |--------|------|
 | Rotas | `routes/web.php`, `routes/auth.php` |
-| Regra e dados da tela | `app/Http/Controllers/ProfessorController.php`, `AlunoController.php`, `ConfiguracaoController.php`, `AvaliacaoFisicaController.php` |
+| Regra e dados da tela | `app/Http/Controllers/ProfessorController.php`, `AlunoController.php`, `ConfiguracaoController.php`, `AvaliacaoFisicaController.php`, `DashboardController.php` |
 | Agenda de avaliação | `app/Support/AvaliacaoFisicaGrade.php`, `AvaliacaoFisicaMarcacao.php`, `AvaliacaoFisicaTela.php` |
+| Dashboard | `app/Support/DashboardProfessor.php` |
 | Modelos | `app/Models` |
 | Páginas | `resources/js/pages` via Inertia |
 | Menu | `resources/js/components/layout/AppSidebar.tsx` |
@@ -39,7 +40,7 @@ A página não chama a API por conta própria. O formulário Inertia posta na ro
 
 ## Menu
 
-Professor: Alunos, Exercícios, Agrupamentos (A, B e C na mesma tela), Avaliação física e Configurações.
+Professor: Dashboard, Alunos, Exercícios, Agrupamentos (A, B e C na mesma tela), Avaliação física e Configurações. A home depois do login é o Dashboard. A lista de alunos fica em `GET /professor/alunos`.
 
 Aluno: Início, Avaliação física e Treinos A, B e C. O treino D aparece no menu e na home só quando `treino_adicional` está ligado. Com agendamento futuro de avaliação física, a home e o sino do aluno mostram data e horário. Com mensalidade atrasada, o sino do aluno mostra o aviso. O sino do aluno separa Avaliação física e Mensalidade. O sino do professor mostra a troca de treino, os agendamentos futuros de avaliação física e a mensalidade atrasada, cada um na sua seção.
 

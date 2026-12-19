@@ -231,7 +231,7 @@ class ConfiguracoesAssinaturasTest extends TestCase
         ]);
 
         $this->actingAs($professor)
-            ->get('/professor')
+            ->get('/professor/alunos')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('alunos.data.0.categoria', 'Wellhub')
@@ -265,7 +265,7 @@ class ConfiguracoesAssinaturasTest extends TestCase
         ]);
 
         $this->actingAs($professor)
-            ->get('/professor?categoria=academia')
+            ->get('/professor/alunos?categoria=academia')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('categoria', 'academia')
@@ -274,14 +274,14 @@ class ConfiguracoesAssinaturasTest extends TestCase
                 ->where('contadores.total', 3));
 
         $this->actingAs($professor)
-            ->get('/professor?categoria=assinantes')
+            ->get('/professor/alunos?categoria=assinantes')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('categoria', 'assinantes')
                 ->has('alunos.data', 2));
 
         $this->actingAs($professor)
-            ->get('/professor?categoria='.$wellhub->id)
+            ->get('/professor/alunos?categoria='.$wellhub->id)
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('categoria', (string) $wellhub->id)
@@ -289,7 +289,7 @@ class ConfiguracoesAssinaturasTest extends TestCase
                 ->where('alunos.data.0.name', 'No Wellhub'));
 
         $this->actingAs($professor)
-            ->get('/professor?categoria=9999')
+            ->get('/professor/alunos?categoria=9999')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('categoria', '')
@@ -297,7 +297,7 @@ class ConfiguracoesAssinaturasTest extends TestCase
 
         $this->actingAs($professor)
             ->post('/professor/pesquisar', ['categoria' => 'academia'])
-            ->assertRedirect('/professor?categoria=academia');
+            ->assertRedirect('/professor/alunos?categoria=academia');
     }
 
     public function test_aluno_nao_altera_categoria_pelo_proprio_formulario(): void

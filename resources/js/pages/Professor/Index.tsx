@@ -204,7 +204,7 @@ export default function Index({ alunos, filtro, situacao, troca, plano, planos, 
         ) => {
         const id = ++buscaId.current;
         router.cancelAll({ async: true, sync: false, prefetch: false });
-        router.get('/professor', parametrosBusca(proximoNome, proximaSituacao, proximaTroca, proximoPlano, proximaCategoria, proximoPagamento), {
+        router.get('/professor/alunos', parametrosBusca(proximoNome, proximaSituacao, proximaTroca, proximoPlano, proximaCategoria, proximoPagamento), {
             only: [...PROPS_LISTA],
             preserveState: true,
             preserveScroll: true,
@@ -290,7 +290,7 @@ export default function Index({ alunos, filtro, situacao, troca, plano, planos, 
                         {filtrado ? (
                             <Button asChild type="button" variant="ghost" size="sm" className="text-muted-foreground">
                                 <Link
-                                    href="/professor"
+                                    href="/professor/alunos"
                                     async
                                     only={[...PROPS_LISTA]}
                                     preserveState
