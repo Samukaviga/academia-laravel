@@ -51,7 +51,7 @@ Mostra duração, intervalo e as faixas de cada dia da semana, de segunda a domi
 
 `PUT /professor/avaliacao-fisica/config` grava duração e intervalo. Fora do intervalo a página mostra o erro e não grava. Sucesso: "Duração e intervalo atualizados."
 
-Incluir e editar faixa abrem um diálogo. `POST /professor/avaliacao-fisica/faixas` e `PUT /professor/avaliacao-fisica/faixas/{id}` recusam faixa que se sobrepõe a outra do mesmo dia. Sucesso: "Faixa incluída." ou "Faixa atualizada."
+Incluir e editar faixa abrem um diálogo. `POST /professor/avaliacao-fisica/faixas` e `PUT /professor/avaliacao-fisica/faixas/{id}` recusam faixa que se sobrepõe a outra do mesmo dia. Enquanto a gravação está em andamento, o diálogo mostra o andamento e o botão de confirmação fica indisponível. Sucesso: "Faixa incluída." ou "Faixa atualizada."
 
 `DELETE /professor/avaliacao-fisica/faixas/{id}` pede confirmação e apaga a faixa. Agendamento já feito permanece. Sucesso: "Faixa removida."
 

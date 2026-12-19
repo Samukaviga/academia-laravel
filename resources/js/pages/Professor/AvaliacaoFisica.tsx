@@ -631,6 +631,7 @@ export default function AvaliacaoFisica({
                 aberto={faixaDialogo !== null}
                 titulo={faixaDialogo === 'nova' ? 'Nova faixa' : 'Editar faixa'}
                 rotuloConfirmar={faixaDialogo === 'nova' ? 'Incluir' : 'Salvar'}
+                rotuloProcessando={faixaDialogo === 'nova' ? 'Incluindo...' : 'Salvando...'}
                 processando={formFaixa.processing}
                 onSubmit={salvarFaixa}
                 onFechar={fecharFaixa}
